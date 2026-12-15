@@ -1,0 +1,30 @@
+---
+import { loadValidatedCatalog } from '../lib/catalog';
+
+const { entidades, incidentes } = await loadValidatedCatalog();
+---
+
+<!doctype html>
+<html lang="es-PA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Esclusas | Registro cívico de brechas de datos en Panamá</title>
+    <meta
+      name="description"
+      content="Registro cívico independiente que documenta brechas de seguridad y filtraciones de datos verificadas que afectan a personas en Panamá."
+    />
+  </head>
+  <body>
+    <main>
+      <h1>Esclusas</h1>
+      <p>Registro cívico independiente de brechas de seguridad y filtraciones de datos en Panamá.</p>
+      <dl>
+        <dt>Entidades registradas</dt>
+        <dd>{entidades.length}</dd>
+        <dt>Incidentes documentados</dt>
+        <dd>{incidentes.length}</dd>
+      </dl>
+    </main>
+  </body>
+</html>
