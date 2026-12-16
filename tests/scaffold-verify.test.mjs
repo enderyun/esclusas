@@ -117,13 +117,21 @@ describe('Esclusas scaffold, static assets output, and YAML catalog validation',
       assert.deepEqual(Object.keys(workerConfig.env), ['ASSETS']);
 
       const indexHtml = readFileSync(join(defaultWorkerDir, 'assets/index.html'), 'utf-8');
-      assert.match(indexHtml, /<meta http-equiv="content-security-policy"/i);
+      // The CSP travels as an HTTP header (public/_headers), never as a meta element.
+      assert.doesNotMatch(indexHtml, /http-equiv/i);
+      assert.match(indexHtml, /<link rel="stylesheet" href="\/_astro\/[\w.-]+\.css">/);
+      assert.doesNotMatch(indexHtml, /<(?:script|style)\b/i);
       assert.match(indexHtml, /<dt>Entidades registradas<\/dt><dd>1<\/dd>/);
       assert.match(indexHtml, /<dt>Incidentes documentados<\/dt><dd>1<\/dd>/);
 
       assert.equal(existsSync(join(defaultWorkerDir, 'assets/404.html')), true);
       const headers = readFileSync(join(defaultWorkerDir, 'assets/_headers'), 'utf-8');
-      assert.match(headers, /Content-Security-Policy:\s*frame-ancestors 'none'/);
+      assert.ok(
+        headers.includes(
+          "\n  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'\n",
+        ),
+        `Expected the full CSP header in _headers:\n${headers}`,
+      );
       assert.match(headers, /X-Frame-Options:\s*DENY/);
       assert.match(headers, /X-Content-Type-Options:\s*nosniff/);
     } finally {

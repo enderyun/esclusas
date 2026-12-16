@@ -6,7 +6,8 @@
  *   1. Layout: src/content holds only the known collections, as flat *.yaml files.
  *   2. Records: YAML 1.2 syntax and the per-record schemas.
  *   3. Catalog: the cross-record rules of checkCatalog().
- *   4. Hygiene: no personal data or leak links in src/content and src/pages.
+ *   4. Hygiene: no personal data or leak links in the records, pages, layouts,
+ *      components, and styles.
  *   5. Imports: `astro:content` is only imported where the catalog is validated.
  *
  * Every problem is printed as `path:line: [rule] message` and the exit code is 1.
@@ -25,7 +26,7 @@ import { listRecordFiles, parseRecord, type ParsedRecord } from '../src/lib/yaml
 const ROOT = process.cwd();
 const CONTENT_DIR = 'src/content';
 const COLLECTIONS = ['entidades', 'incidentes'];
-const HYGIENE_DIRS = ['src/content', 'src/pages'];
+const HYGIENE_DIRS = ['src/content', 'src/pages', 'src/layouts', 'src/components', 'src/styles'];
 const DIST_ASSETS_DIR = '.cloudflare/output/v1/workers/default/assets';
 const DIST_TEXT_FILE = /\.(?:html|json|csv|xml|txt)$/;
 const ASTRO_CONTENT_IMPORTERS = ['src/content.config.ts', 'src/lib/catalog.ts'];

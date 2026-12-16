@@ -1,0 +1,31 @@
+---
+import FilterNav from '../../components/FilterNav.astro';
+import IncidentList from '../../components/IncidentList.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadValidatedCatalog } from '../../lib/catalog';
+import { buildJsonExport, plainRecords } from '../../lib/export';
+import { countLabel } from '../../lib/labels';
+
+const { entidades, incidentes } = plainRecords(await loadValidatedCatalog());
+const catalog = buildJsonExport(entidades, incidentes, { site: Astro.site });
+---
+
+<BaseLayout
+  title="Incidentes"
+  description="Lista completa de los incidentes de seguridad y las filtraciones de datos documentados por Esclusas, del más reciente al más antiguo."
+>
+  <h1>Incidentes</h1>
+  {
+    catalog.total > 0 && (
+      <p class="lead">
+        {countLabel(catalog.total, 'incidente documentado', 'incidentes documentados')}, del más reciente al más
+        antiguo.
+      </p>
+    )
+  }
+  <section class="section">
+    <h2>Registro completo</h2>
+    <IncidentList incidentes={catalog.incidentes} emptyMessage="Aún no hay incidentes publicados." />
+  </section>
+  <FilterNav incidentes={catalog.incidentes} />
+</BaseLayout>

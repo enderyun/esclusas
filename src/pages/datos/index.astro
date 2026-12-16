@@ -1,69 +1,83 @@
 ---
+import BaseLayout from '../../layouts/BaseLayout.astro';
 import { loadValidatedCatalog } from '../../lib/catalog';
 import { buildJsonExport, plainRecords, RSS_ITEM_LIMIT } from '../../lib/export';
+import { formatDate } from '../../lib/labels';
+import { ROUTES } from '../../lib/routes';
 
 const { entidades, incidentes } = plainRecords(await loadValidatedCatalog());
 // The counts come from the export itself, so this page and the files always agree.
 const { total, actualizado } = buildJsonExport(entidades, incidentes, { site: Astro.site });
 ---
 
-<!doctype html>
-<html lang="es-PA">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Datos abiertos | Esclusas</title>
-    <meta
-      name="description"
-      content="Descargue el registro de Esclusas en JSON, CSV y RSS. Datos abiertos bajo la licencia CC BY 4.0."
-    />
-  </head>
-  <body>
-    <main>
-      <h1>Datos abiertos</h1>
-      <p>
-        Todo el registro de Esclusas se puede descargar, reutilizar y republicar. Los archivos se generan a partir de
-        las mismas fichas que alimentan este sitio.
-      </p>
-      <dl>
-        <dt>Entidades registradas</dt>
-        <dd>{entidades.length}</dd>
-        <dt>Incidentes documentados</dt>
-        <dd>{total}</dd>
-        <dt>Última revisión editorial</dt>
-        <dd>{actualizado ? <time datetime={actualizado}>{actualizado}</time> : 'Aún no hay incidentes publicados'}</dd>
-      </dl>
+<BaseLayout
+  title="Datos abiertos"
+  description="Descargue el registro de Esclusas en JSON, CSV y RSS. Datos abiertos bajo la licencia CC BY 4.0."
+>
+  <h1>Datos abiertos</h1>
+  <p class="lead">
+    Todo el registro de Esclusas se puede descargar, reutilizar y republicar. Los archivos se generan a partir de
+    las mismas fichas que alimentan este sitio.
+  </p>
+  <dl class="totals">
+    <div>
+      <dt>Entidades registradas</dt>
+      <dd>{entidades.length}</dd>
+    </div>
+    <div>
+      <dt>Incidentes documentados</dt>
+      <dd>{total}</dd>
+    </div>
+    <div>
+      <dt>Última revisión editorial</dt>
+      <dd class="total-date">
+        {
+          actualizado ? (
+            <time datetime={actualizado}>{formatDate(actualizado)}</time>
+          ) : (
+            'Aún no hay incidentes publicados'
+          )
+        }
+      </dd>
+    </div>
+  </dl>
 
-      <h2>Descargas</h2>
-      <ul>
-        <li>
-          <a href="/datos/incidentes.json">Registro completo en JSON</a>: todos los campos de cada incidente, con su
-          entidad, sus fuentes y sus correcciones.
-        </li>
-        <li>
-          <a href="/datos/incidentes.csv">Tabla resumida en CSV</a>: una fila por incidente, lista para abrir en una
-          hoja de cálculo.
-        </li>
-        <li>
-          <a href="/rss.xml">Canal RSS</a>: los {RSS_ITEM_LIMIT} incidentes más recientes, para lectores de noticias.
-        </li>
-      </ul>
+  <section class="section">
+    <h2>Descargas</h2>
+    <ul>
+      <li>
+        <a href={ROUTES.jsonExport}>Registro completo en JSON</a>: todos los campos de cada incidente, con su
+        entidad, sus fuentes y sus correcciones.
+      </li>
+      <li>
+        <a href={ROUTES.csvExport}>Tabla resumida en CSV</a>: una fila por incidente, lista para abrir en una
+        hoja de cálculo.
+      </li>
+      <li>
+        <a href={ROUTES.rss}>Canal RSS</a>: los {RSS_ITEM_LIMIT} incidentes más recientes, para lectores de noticias.
+      </li>
+    </ul>
+  </section>
 
-      <h2>Licencia</h2>
-      <p>
-        Los datos de Esclusas se publican bajo la licencia{' '}
-        <a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="license"
-          >Creative Commons Atribución 4.0 Internacional (CC BY 4.0)</a
-        >. El titular es Esclusas y colaboradores. Puede copiar, redistribuir y adaptar los datos para cualquier fin,
-        incluso comercial, siempre que cite la fuente e indique si hizo cambios. El código del sitio se publica aparte,
-        bajo la licencia MIT.
-      </p>
-      <p>Para citar la fuente, copie esta línea:</p>
-      <p><code>Fuente: Esclusas (esclusas.org), CC BY 4.0</code></p>
+  <section class="section">
+    <h2>Licencia</h2>
+    <p>
+      Los datos de Esclusas se publican bajo la licencia{' '}
+      <a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="license"
+        >Creative Commons Atribución 4.0 Internacional (CC BY 4.0)</a
+      >. El titular es Esclusas y colaboradores. Puede copiar, redistribuir y adaptar los datos para cualquier fin,
+      incluso comercial, siempre que cite la fuente e indique si hizo cambios. El código del sitio se publica aparte,
+      bajo la licencia MIT.
+    </p>
+    <p>Para citar la fuente, copie esta línea:</p>
+    <p><code>Fuente: Esclusas (esclusas.org), CC BY 4.0</code></p>
+  </section>
 
-      <h2>Diccionario de campos</h2>
-      <p>Las fechas usan el formato AAAA-MM-DD. Los campos opcionales no aparecen cuando no tienen valor.</p>
+  <section class="section">
+    <h2>Diccionario de campos</h2>
+    <p>Las fechas usan el formato AAAA-MM-DD. Los campos opcionales no aparecen cuando no tienen valor.</p>
 
+    <div class="table-scroll" role="region" aria-label="Campos generales del archivo JSON" tabindex="0">
       <table>
         <caption>Campos generales del archivo JSON</caption>
         <thead>
@@ -99,7 +113,9 @@ const { total, actualizado } = buildJsonExport(entidades, incidentes, { site: As
           </tr>
         </tbody>
       </table>
+    </div>
 
+    <div class="table-scroll" role="region" aria-label="Campos de cada incidente" tabindex="0">
       <table>
         <caption>Campos de cada incidente en el JSON y sus columnas en el CSV</caption>
         <thead>
@@ -234,28 +250,28 @@ const { total, actualizado } = buildJsonExport(entidades, incidentes, { site: As
           <tr>
             <th scope="row"><code>correcciones</code></th>
             <td>
-              Correcciones posteriores a la publicación, cada una con <code>fecha</code> y{' '}
-              <code>descripcion</code> (opcional).
+              Lista opcional de correcciones posteriores a la publicación. Cada corrección lleva <code>fecha</code> y{' '}
+              <code>descripcion</code>.
             </td>
             <td><code>correcciones_total</code> (cantidad de correcciones)</td>
           </tr>
         </tbody>
       </table>
+    </div>
+  </section>
 
-      <h2>Notas sobre el CSV</h2>
-      <ul>
-        <li>
-          Usa codificación UTF-8 con marca de orden de bytes (BOM), para que las hojas de cálculo muestren bien los
-          acentos, y fin de línea CRLF.
-        </li>
-        <li>Las celdas de texto van entre comillas dobles. Los números van sin comillas.</li>
-        <li>
-          Si un texto comienza con <code>=</code>, <code>+</code>, <code>-</code> o <code>@</code>, lleva un apóstrofo
-          delante para que ninguna hoja de cálculo lo ejecute como fórmula.
-        </li>
-      </ul>
-
-      <p><a href="/">Volver al inicio</a></p>
-    </main>
-  </body>
-</html>
+  <section class="section">
+    <h2>Notas sobre el CSV</h2>
+    <ul>
+      <li>
+        Usa codificación UTF-8 con marca de orden de bytes (BOM), para que las hojas de cálculo muestren bien los
+        acentos, y fin de línea CRLF.
+      </li>
+      <li>Las celdas de texto van entre comillas dobles. Los números van sin comillas.</li>
+      <li>
+        Si un texto comienza con <code>=</code>, <code>+</code>, <code>-</code> o <code>@</code>, lleva un apóstrofo
+        delante para que ninguna hoja de cálculo lo ejecute como fórmula.
+      </li>
+    </ul>
+  </section>
+</BaseLayout>

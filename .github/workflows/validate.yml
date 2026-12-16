@@ -52,8 +52,24 @@ jobs:
       - name: Validate built output
         run: pnpm validate:dist
 
+      # The end-to-end tests drive Chromium through Playwright. The version is
+      # the one pinned in pnpm-lock.yaml.
+      - name: Install Chromium for Playwright
+        run: pnpm exec playwright install --with-deps chromium
+
       - name: Test
         run: pnpm test
+
+      # Evidence of the end-to-end run: response headers, CSP violations, and
+      # the axe report. Uploaded even when a test fails.
+      - name: Upload the test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-results
+          path: test-results/
+          if-no-files-found: warn
+          retention-days: 14
 
       # A published record is a permanent URL: renaming or deleting its file
       # breaks every link to it. Corrections edit the record in place.

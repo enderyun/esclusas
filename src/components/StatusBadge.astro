@@ -1,0 +1,17 @@
+---
+import { capitalize, ESTADO_LABELS } from '../lib/labels';
+import { filterSlug } from '../lib/routes';
+import type { Incidente } from '../lib/schemas';
+
+interface Props {
+  estado: Incidente['estado'];
+}
+
+const { estado } = Astro.props;
+---
+
+{/* The text names the status; the mark repeats it as a shape, so color is never the only signal. */}
+<span class={`status status-${filterSlug(estado)}`}>
+  <span class="status-mark" aria-hidden="true"></span>
+  <span>{capitalize(ESTADO_LABELS[estado])}</span>
+</span>

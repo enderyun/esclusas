@@ -1,0 +1,76 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import IncidentList from '../../components/IncidentList.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadValidatedCatalog } from '../../lib/catalog';
+import { buildJsonExport, plainRecords } from '../../lib/export';
+import { capitalize, countLabel, TIPO_ENTIDAD_LABELS } from '../../lib/labels';
+import { entityTypeFilterUrl, ROUTES } from '../../lib/routes';
+
+export const getStaticPaths = (async () => {
+  const { entidades } = plainRecords(await loadValidatedCatalog());
+  return entidades.map((entidad) => ({ params: { id: entidad.id }, props: { entidad } }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { entidad } = Astro.props;
+const { entidades, incidentes } = plainRecords(await loadValidatedCatalog());
+const catalog = buildJsonExport(entidades, incidentes, { site: Astro.site });
+// The catalog is sorted newest first; a history reads from the oldest incident to the newest.
+const history = catalog.incidentes.filter((incidente) => incidente.entidad.id === entidad.id).toReversed();
+const isRepeat = history.filter(({ estado }) => estado !== 'desmentido').length > 1;
+---
+
+<BaseLayout
+  title={entidad.nombre}
+  description={`Ficha de ${entidad.nombre} en Esclusas: tipo de entidad, sector e historial de incidentes de seguridad documentados.`}
+>
+  <p class="crumb"><a href={ROUTES.entities}>Entidades</a></p>
+  <h1>{entidad.nombre}</h1>
+
+  <section class="section">
+    <h2>Ficha de la entidad</h2>
+    <dl class="facts">
+      {
+        entidad.siglas && (
+          <>
+            <dt>Siglas</dt>
+            <dd>{entidad.siglas}</dd>
+          </>
+        )
+      }
+      {
+        entidad.nombres_anteriores && entidad.nombres_anteriores.length > 0 && (
+          <>
+            <dt>Nombres anteriores</dt>
+            <dd>
+              <ul>
+                {entidad.nombres_anteriores.map((nombre) => (
+                  <li>{nombre}</li>
+                ))}
+              </ul>
+            </dd>
+          </>
+        )
+      }
+      <dt>Tipo de entidad</dt>
+      <dd><a href={entityTypeFilterUrl(entidad.tipo)}>{capitalize(TIPO_ENTIDAD_LABELS[entidad.tipo])}</a></dd>
+      <dt>Sector</dt>
+      <dd>{entidad.sector}</dd>
+      <dt>Incidentes documentados</dt>
+      <dd>
+        <span class="badges">
+          <strong class="tally">{countLabel(history.length, 'incidente', 'incidentes')}</strong>
+          {isRepeat && <span class="repeat">Reincidente</span>}
+        </span>
+      </dd>
+    </dl>
+  </section>
+
+  <section class="section">
+    <h2>Historial de incidentes</h2>
+    {history.length > 1 && <p class="note">Del más antiguo al más reciente.</p>}
+    <IncidentList incidentes={history} emptyMessage="Esta entidad no tiene incidentes documentados." />
+  </section>
+</BaseLayout>

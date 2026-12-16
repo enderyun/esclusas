@@ -1,0 +1,16 @@
+---
+import { RIESGO_LABELS } from '../lib/labels';
+import type { Incidente } from '../lib/schemas';
+
+interface Props {
+  riesgo: Incidente['riesgo'];
+}
+
+const { riesgo } = Astro.props;
+---
+
+{/* The text names the level; the gauge repeats it as a shape, so color is never the only signal. */}
+<span class={`risk risk-${riesgo}`}>
+  <span class="gauge" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+  <span>Riesgo {RIESGO_LABELS[riesgo]}</span>
+</span>

@@ -15,3 +15,5 @@
 # Consumer email providers (gmail, hotmail, outlook, live, yahoo, icloud,
 # proton, and similar) can never be allowlisted. Oversized files cannot be
 # allowlisted either. Blank lines and lines starting with "#" are ignored.
+
+src/pages/criterios.astro|contacto@esclusas.org|Public contact mailbox for corrections and right of reply

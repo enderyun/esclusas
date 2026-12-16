@@ -1,0 +1,26 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import FilterPage from '../../../components/FilterPage.astro';
+import { loadValidatedCatalog } from '../../../lib/catalog';
+import { buildJsonExport, plainRecords } from '../../../lib/export';
+import { DATOS_EXPUESTOS_LABELS } from '../../../lib/labels';
+import { exposedDataFilterUrl, filterSlug } from '../../../lib/routes';
+import { EXPOSED_DATA_CATEGORIES } from '../../../lib/schemas';
+
+// Every category has a page, even when no incident exposed that category.
+export const getStaticPaths = (() =>
+  EXPOSED_DATA_CATEGORIES.map((dato) => ({ params: { dato: filterSlug(dato) }, props: { dato } }))) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { dato } = Astro.props;
+const { entidades, incidentes } = plainRecords(await loadValidatedCatalog());
+const catalog = buildJsonExport(entidades, incidentes, { site: Astro.site });
+---
+
+<FilterPage
+  title={`Incidentes por dato expuesto: ${DATOS_EXPUESTOS_LABELS[dato]}`}
+  description={`Incidentes de seguridad documentados por Esclusas. Categoría de datos expuestos: ${DATOS_EXPUESTOS_LABELS[dato]}.`}
+  current={exposedDataFilterUrl(dato)}
+  incidentes={catalog.incidentes}
+/>

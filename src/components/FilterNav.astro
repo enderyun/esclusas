@@ -1,0 +1,67 @@
+---
+import type { ExportedIncident } from '../lib/export';
+import { capitalize, DATOS_EXPUESTOS_LABELS, RIESGO_LABELS, TIPO_ENTIDAD_LABELS } from '../lib/labels';
+import {
+  entityTypeFilterUrl,
+  exposedDataFilterUrl,
+  filterUrlsOf,
+  publicationYear,
+  riskFilterUrl,
+  yearFilterUrl,
+} from '../lib/routes';
+import { ENTITY_TYPES, EXPOSED_DATA_CATEGORIES, RISK_LEVELS } from '../lib/schemas';
+
+interface Props {
+  /** Every incident of the catalog: the counts and the years come from them. */
+  incidentes: readonly ExportedIncident[];
+  /** Address of the filter page that is open, if any. */
+  current?: string;
+}
+
+const { incidentes, current } = Astro.props;
+
+// Only the years with incidents have a page. The other dimensions are closed
+// vocabularies, so each of their values has a page even without incidents.
+const years = [...new Set(incidentes.map(publicationYear))].sort().reverse();
+const groups = [
+  { title: 'Por año', options: years.map((year) => ({ label: year, href: yearFilterUrl(year) })) },
+  {
+    title: 'Por nivel de riesgo',
+    options: RISK_LEVELS.map((riesgo) => ({ label: capitalize(RIESGO_LABELS[riesgo]), href: riskFilterUrl(riesgo) })),
+  },
+  {
+    title: 'Por tipo de entidad',
+    options: ENTITY_TYPES.map((tipo) => ({ label: capitalize(TIPO_ENTIDAD_LABELS[tipo]), href: entityTypeFilterUrl(tipo) })),
+  },
+  {
+    title: 'Por dato expuesto',
+    options: EXPOSED_DATA_CATEGORIES.map((dato) => ({
+      label: capitalize(DATOS_EXPUESTOS_LABELS[dato]),
+      href: exposedDataFilterUrl(dato),
+    })),
+  },
+].filter((group) => group.options.length > 0);
+
+const countOf = (href: string) => incidentes.filter((incidente) => filterUrlsOf(incidente).includes(href)).length;
+---
+
+<nav class="section" aria-label="Filtros del registro">
+  <h2>Explorar el registro</h2>
+  <div class="filter-groups">
+    {
+      groups.map(({ title, options }) => (
+        <div class="filter-group">
+          <h3>{title}</h3>
+          <ul>
+            {options.map(({ label, href }) => (
+              <li>
+                <a href={href} aria-current={href === current ? 'page' : undefined}>{label}</a>{' '}
+                <span class="count">({countOf(href)})</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</nav>

@@ -1,0 +1,27 @@
+---
+import type { ExportedIncident } from '../lib/export';
+import IncidentCard from './IncidentCard.astro';
+
+interface Props {
+  /** Incidents in the order in which they are shown. */
+  incidentes: readonly ExportedIncident[];
+  /** Shown instead of the list when there is no incident. */
+  emptyMessage: string;
+}
+
+const { incidentes, emptyMessage } = Astro.props;
+---
+
+{
+  incidentes.length === 0 ? (
+    <p>{emptyMessage}</p>
+  ) : (
+    <ol class="entries" role="list">
+      {incidentes.map((incidente) => (
+        <li>
+          <IncidentCard incidente={incidente} />
+        </li>
+      ))}
+    </ol>
+  )
+}

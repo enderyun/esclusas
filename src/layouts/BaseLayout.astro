@@ -1,0 +1,88 @@
+---
+import '../styles/global.css';
+import { ROUTES } from '../lib/routes';
+
+interface Props {
+  /** Title of the page, without the site name. */
+  title: string;
+  description: string;
+  /** Open Graph type: a record page is an article. */
+  ogType?: 'website' | 'article';
+  /** Keeps the page out of search engines and leaves out its canonical address. */
+  noindex?: boolean;
+}
+
+const SITE_NAME = 'Esclusas';
+const SECTIONS = [
+  { href: ROUTES.incidents, label: 'Incidentes' },
+  { href: ROUTES.entities, label: 'Entidades' },
+  { href: ROUTES.openData, label: 'Datos abiertos' },
+  { href: ROUTES.criteria, label: 'Criterios' },
+  { href: ROUTES.manifesto, label: 'Manifiesto' },
+];
+
+const { title, description, ogType = 'website', noindex = false } = Astro.props;
+const pageTitle = `${title} | ${SITE_NAME}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<!doctype html>
+<html lang="es-PA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    {!noindex && <meta property="og:url" content={canonical} />}
+    <meta property="og:locale" content="es_PA" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <link rel="alternate" type="application/rss+xml" title="Esclusas: brechas de datos en Panamá" href={ROUTES.rss} />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <header class="site-header">
+      <div class="frame site-header-inner">
+        <a class="brand" href={ROUTES.home}>
+          <img src="/favicon.svg" alt="" width="32" height="32" />
+          <span>{SITE_NAME}</span>
+        </a>
+        <nav class="site-nav" aria-label="Principal">
+          <ul>
+            {
+              SECTIONS.map(({ href, label }) => (
+                <li>
+                  <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>
+                    {label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="contenido" class="frame">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="frame">
+        <nav aria-label="Pie de página">
+          <ul>
+            <li><a href={ROUTES.openData}>Datos abiertos</a></li>
+            <li><a href={ROUTES.manifesto}>Manifiesto</a></li>
+            <li><a href={ROUTES.criteria}>Criterios</a></li>
+            <li><a href={ROUTES.rss}>Canal RSS</a></li>
+          </ul>
+        </nav>
+        <p>Código bajo la licencia MIT. Datos bajo la licencia CC BY 4.0, de Esclusas y colaboradores.</p>
+        <p>Registro cívico independiente. Sin cookies, sin rastreadores y sin recursos de terceros.</p>
+      </div>
+    </footer>
+  </body>
+</html>

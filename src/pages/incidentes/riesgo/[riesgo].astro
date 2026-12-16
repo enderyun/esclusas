@@ -1,0 +1,26 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import FilterPage from '../../../components/FilterPage.astro';
+import { loadValidatedCatalog } from '../../../lib/catalog';
+import { buildJsonExport, plainRecords } from '../../../lib/export';
+import { RIESGO_LABELS } from '../../../lib/labels';
+import { filterSlug, riskFilterUrl } from '../../../lib/routes';
+import { RISK_LEVELS } from '../../../lib/schemas';
+
+// Every level has a page, even when no incident has that level.
+export const getStaticPaths = (() =>
+  RISK_LEVELS.map((riesgo) => ({ params: { riesgo: filterSlug(riesgo) }, props: { riesgo } }))) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { riesgo } = Astro.props;
+const { entidades, incidentes } = plainRecords(await loadValidatedCatalog());
+const catalog = buildJsonExport(entidades, incidentes, { site: Astro.site });
+---
+
+<FilterPage
+  title={`Incidentes por riesgo: ${RIESGO_LABELS[riesgo]}`}
+  description={`Incidentes de seguridad documentados por Esclusas. Nivel de riesgo para las personas afectadas: ${RIESGO_LABELS[riesgo]}.`}
+  current={riskFilterUrl(riesgo)}
+  incidentes={catalog.incidentes}
+/>

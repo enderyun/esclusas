@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://esclusas.org/sitemap-index.xml
