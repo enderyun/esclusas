@@ -1,0 +1,7 @@
+# Synthetic test fixture. This entity does not exist.
+id: municipio-rio-claro
+nombre: Municipio de Río Claro (entidad ficticia)
+nombres_anteriores:
+  - Alcaldía de Río Claro
+tipo: publica
+sector: gobierno local

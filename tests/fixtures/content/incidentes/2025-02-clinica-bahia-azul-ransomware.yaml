@@ -1,0 +1,29 @@
+# Synthetic test fixture. The entity, the incident, and every source are invented.
+id: 2025-02-clinica-bahia-azul-ransomware
+entidad_id: clinica-bahia-azul
+estado: confirmado
+tipo_incidente: ransomware
+fecha_publicacion: 2025-02-20
+fecha_incidente: 2025-02-17
+riesgo: alto
+personas_afectadas: "+12000 pacientes (estimación preliminar de la clínica)"
+titulo: Ataque de ransomware interrumpe la atención en la Clínica Bahía Azul
+resumen: Un ataque de ransomware cifró los sistemas de citas e historias clínicas de la clínica ficticia.
+hechos: |
+  La clínica informó que sus sistemas quedaron fuera de servicio durante tres días.
+  El aviso publicado en su sitio mostró por error el texto literal <script>alert("prueba")</script> en el encabezado.
+datos_expuestos:
+  - salud
+  - contacto
+respuesta_entidad: |
+  La clínica restableció el servicio desde copias de seguridad y afirmó que no pagó ningún rescate.
+recomendaciones: |
+  - Pida a la clínica una copia de su historia clínica y verifique que esté completa.
+  - Esté atento a correos o llamadas que mencionen sus citas médicas.
+fuentes:
+  - titulo: Aviso a pacientes sobre la interrupción del servicio
+    url: https://clinica-bahia-azul.example.com/avisos/interrupcion-del-servicio
+    medio: Clínica Bahía Azul
+    fecha: 2025-02-20
+    tipo: oficial
+fecha_revision: 2025-03-05

@@ -1,0 +1,29 @@
+# Synthetic test fixture. The entity, the incident, and every source are invented.
+id: 2026-03-municipio-rio-claro-exposicion
+entidad_id: municipio-rio-claro
+estado: confirmado
+tipo_incidente: exposicion_configuracion
+fecha_publicacion: 2026-03-09
+fecha_incidente: 2026-03-02
+riesgo: bajo
+personas_afectadas: 340
+titulo: Carpeta de permisos municipales expuesta por una mala configuración
+resumen: Una carpeta compartida con solicitudes de permisos quedó visible sin restricciones durante una semana.
+hechos: |
+  El municipio ficticio reconoció que una carpeta de almacenamiento quedó configurada como pública.
+  La carpeta contenía solicitudes de permisos comerciales con datos de contacto.
+datos_expuestos:
+  - contacto
+  - otros
+respuesta_entidad: |
+  El municipio corrigió la configuración y publicó una resolución con las medidas adoptadas.
+recomendaciones: |
+  - Verifique con el municipio si su solicitud estaba en la carpeta expuesta.
+fuentes:
+  - titulo: Resolución sobre la exposición de la carpeta de permisos
+    url: https://rioclaro.example.org/resoluciones/2026-014
+    url_archivo: https://web.archive.org/web/20260309180000/https://rioclaro.example.org/resoluciones/2026-014
+    medio: Municipio de Río Claro
+    fecha: 2026-03-09
+    tipo: resolucion
+fecha_revision: 2026-03-15

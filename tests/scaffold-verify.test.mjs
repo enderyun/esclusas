@@ -35,7 +35,7 @@ function createScratchWorkspace() {
 
 function runAstroBuild(cwd) {
   try {
-    const stdout = execFileSync(ASTRO_BIN, ['build'], {
+    const stdout = execFileSync(ASTRO_BIN, ['build', '--force'], {
       cwd,
       encoding: 'utf-8',
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -79,7 +79,7 @@ function makeIncidentYaml(overrides = {}) {
     datos_expuestos: '\n  - cedula\n  - contacto',
     respuesta_entidad: '|\n  Sin respuesta oficial documentada.',
     recomendaciones: '|\n  Cambiar contrasenas.',
-    fuentes: `\n  - titulo: Comunicado oficial\n    url: https://example.org/comunicado\n    url_archivo: https://web.archive.org/web/20260315/https://example.org/comunicado\n    medio: Medio de prueba\n    fecha: 2026-03-15\n    tipo: oficial`,
+    fuentes: `\n  - titulo: Comunicado oficial\n    url: https://example.org/comunicado\n    url_archivo: https://web.archive.org/web/20260315000000/https://example.org/comunicado\n    medio: Medio de prueba\n    fecha: 2026-03-15\n    tipo: oficial`,
     fecha_revision: '2026-03-16',
     ...overrides,
   };
