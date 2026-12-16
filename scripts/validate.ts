@@ -10,6 +10,9 @@
  *   5. Imports: `astro:content` is only imported where the catalog is validated.
  *
  * Every problem is printed as `path:line: [rule] message` and the exit code is 1.
+ *
+ * With `--dist` (`pnpm validate:dist`) it runs the hygiene scan over the files
+ * that `pnpm build` publishes instead; see scanBuiltOutput().
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join, relative } from 'node:path';
@@ -23,6 +26,8 @@ const ROOT = process.cwd();
 const CONTENT_DIR = 'src/content';
 const COLLECTIONS = ['entidades', 'incidentes'];
 const HYGIENE_DIRS = ['src/content', 'src/pages'];
+const DIST_ASSETS_DIR = '.cloudflare/output/v1/workers/default/assets';
+const DIST_TEXT_FILE = /\.(?:html|json|csv|xml|txt)$/;
 const ASTRO_CONTENT_IMPORTERS = ['src/content.config.ts', 'src/lib/catalog.ts'];
 const ASTRO_CONTENT_IMPORT = /\b(?:from\s+|import\s*\(?\s*|require\s*\(\s*)['"`]astro:content['"`]/g;
 const CODE_FILE = /\.(?:astro|[cm]?[jt]sx?|mdx?)$/;
@@ -92,6 +97,46 @@ async function loadCollection<T>(
   }
   return records;
 }
+
+/**
+ * Scans the text files that the build publishes. They also carry what the
+ * source scan cannot see: layouts, components, and the generated exports.
+ *
+ * Allowlist entries name source files, and one source text is published in
+ * several built files (a page, the JSON, the CSV, the feed). A literal
+ * reviewed for any source file is therefore accepted in every built file.
+ * Consumer email addresses are still never accepted.
+ */
+function scanBuiltOutput(): never {
+  const files = listFiles(DIST_ASSETS_DIR).filter((file) => DIST_TEXT_FILE.test(file));
+  if (files.length === 0) {
+    console.error(`validate: no built files found in ${DIST_ASSETS_DIR}; run "pnpm build" first`);
+    process.exit(1);
+  }
+
+  const allowlist = loadAllowlist(join(ROOT, 'config/hygiene-allowlist.txt'));
+  const findings = files.flatMap((file) =>
+    scanText(file, readFileSync(join(ROOT, file), 'utf-8'), allowlist.map((entry) => ({ ...entry, path: file }))),
+  );
+  for (const finding of findings) {
+    console.error(`${finding.file}:${finding.line}: [${finding.rule}] ${finding.message}`);
+  }
+  if (findings.length > 0) {
+    console.error(`validate: ${findings.length} problem(s) found`);
+    process.exit(1);
+  }
+  console.log(`validate: OK (${files.length} built files scanned)`);
+  process.exit(0);
+}
+
+// A mistyped flag must not fall back to a different check that passes.
+const args = process.argv.slice(2);
+const unknownArgs = args.filter((arg) => arg !== '--dist');
+if (unknownArgs.length > 0) {
+  console.error(`validate: unknown argument: ${unknownArgs.join(' ')}`);
+  process.exit(1);
+}
+if (args.includes('--dist')) scanBuiltOutput();
 
 // 1. Layout of src/content.
 if (existsSync(join(ROOT, CONTENT_DIR))) {

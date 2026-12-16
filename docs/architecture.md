@@ -125,17 +125,26 @@ Run `pnpm validate` before committing a record. It needs no build, finishes in u
 | Record schema | `src/lib/schemas.ts` | Strict objects: unknown keys are errors. Text is trimmed, non-empty, NFC, and free of control, zero-width, and bidirectional characters. Short fields (`titulo`, `nombre`, `siglas`, `sector`, `medio`) cannot start with a spreadsheet formula trigger (`=`, `+`, `-`, `@`). Dates are real calendar dates. Incident ids start with `YYYY-MM-`. |
 | Source URLs | `src/lib/schemas.ts`, `src/lib/blocked-domains.ts` | `url`: canonical `http(s)` URL on a public domain name, without credentials or port, and not on the blocked domain list. `url_archivo`: `https` only, on `web.archive.org`, `archive.ph`, `archive.today`, `archive.is`, `perma.cc`, or `ghostarchive.org`. Wayback links must be immutable snapshots with a 14-digit timestamp whose archived host matches `url`. |
 | Cross-record rules | `src/lib/rules.ts` | Filename equals `id`. `entidad_id` exists. `alcance_panama` is present for multinational entities. Entity `nombre`, `siglas`, and `nombres_anteriores` are unique across entities, ignoring case and accents. `fecha_incidente <= fecha_publicacion <= fecha_revision <= today`, source dates are not in the future, and corrections fall inside `[fecha_publicacion, fecha_revision]` in order. No source URL repeats inside an incident. |
-| Data hygiene | `src/lib/hygiene.ts` | Scans `src/content/**` and `src/pages/**` for Panama cedulas, email addresses, blocked domains in prose, hex strings of 32 or more characters, bcrypt prefixes, and YAML files over 64 KB. |
-| Collection access | `scripts/validate.ts` | Only `src/content.config.ts` and `src/lib/catalog.ts` may import `astro:content`. Pages call `loadValidatedCatalog()`, so the cross-record rules always run. |
+| Data hygiene | `src/lib/hygiene.ts` | Scans `src/content/**` and `src/pages/**` (`pnpm validate`), and built text assets `.html`, `.json`, `.csv`, `.xml`, `.txt` under `.cloudflare/output/v1/workers/default/assets/**` (`pnpm validate:dist`), for Panama cedulas, email addresses, blocked domains in prose, hex strings of 32 or more characters, bcrypt prefixes, and YAML files over 64 KB. |
+| Collection access | `scripts/validate.ts` | Only `src/content.config.ts` and `src/lib/catalog.ts` may import `astro:content`. Pages and endpoints call `loadValidatedCatalog()`, so cross-record rules always run. Unknown CLI arguments fail closed with exit 1. |
 
 What to know when a check fails:
 
-- **Hygiene false positives.** The cedula rule also flags numeric dates such as `8-12-2026` and file numbers such as `12-345-2025`. Write dates in ISO form or in words. A real exception goes in `config/hygiene-allowlist.txt` as `path|literal|reason`, where it stays visible in review. Consumer email providers can never be allowlisted.
+- **Hygiene false positives.** The cedula rule also flags numeric dates such as `8-12-2026` and file numbers such as `12-345-2025`. Write dates in ISO form or in words. A real exception goes in `config/hygiene-allowlist.txt` as `path|literal|reason`, where it stays visible in review. In `pnpm validate:dist`, an allowlisted literal reviewed for a source file is accepted across the generated files where that text appears; consumer email providers can still never be allowlisted.
 - **Missing `url_archivo`.** The validator prints how many incidents have a source without an archived snapshot. It is a reminder, not an error.
 - **Stale content cache.** The loader revalidates every record on every run and `pnpm build` runs `astro build --force`, so Astro's persisted content store cannot hide a tightened rule.
 - **Cedula format.** The pattern follows third-party references. It has not been confirmed against an official Tribunal Electoral specification.
 
-CI (`.github/workflows/validate.yml`) runs `pnpm validate`, `pnpm check`, `pnpm build`, and `pnpm test` on every pull request and on `main`. It also rejects pull requests that rename or delete a record under `src/content`, because slugs are permanent URLs, and scans the full Git history with gitleaks.
+CI (`.github/workflows/validate.yml`) runs `pnpm validate`, `pnpm check`, `pnpm build`, `pnpm validate:dist`, and `pnpm test` on every pull request and on `main`. It also rejects pull requests that rename or delete a `.yaml` record under `src/content`, because slugs are permanent URLs, and scans the full Git history with gitleaks.
+
+### Open data export contracts (`src/lib/export.ts`)
+
+All open data outputs are deterministic (zero build-time timestamps; incidents ordered by `fecha_publicacion` descending and `id` ascending) and built from `loadValidatedCatalog()`.
+
+- **JSON (`/datos/incidentes.json`)**: versioned schema `esclusas/incidentes@1`, `licencia: "CC-BY-4.0"`, `atribucion: "Esclusas (https://esclusas.org)"`, `actualizado` set to the latest `fecha_revision` (or `null` when empty), `total`, and flat `incidentes[]` records with canonical `url` and embedded `entidad` object replacing `entidad_id`.
+- **CSV (`/datos/incidentes.csv`)**: UTF-8 with BOM, CRLF line endings, RFC 4180 quoting, 21 tabular columns (`datos_expuestos` joined with `|`; long multiline prose fields stay JSON-only), and OWASP spreadsheet formula neutralization (non-numeric text cells starting with `=`, `+`, `-`, `@`, tab, or CR receive a leading `'`).
+- **RSS (`/rss.xml`)**: RSS 2.0 via `@astrojs/rss`, latest 30 incidents, `<language>es-PA</language>`, `<pubDate>` at Panama noon (`12:00:00 -0500`) so UTC never shifts the day, deterministic `<lastBuildDate>`, permalink `<guid>`, and HTML-escaped `<description>` text before XML encoding so feed readers never interpret literal markup from summaries.
+- **Headers (`public/_headers`, equivalent to a CloudFront Response Headers Policy)**: baseline security headers under `/*` (HSTS without `preload`, `Permissions-Policy` without deprecated `interest-cohort`), plus `Access-Control-Allow-Origin: *` and explicit `Content-Type` rules scoped strictly to `/datos/incidentes.json`, `/datos/incidentes.csv`, and `/rss.xml` (not the `/datos/` HTML index page).
 
 ## MVP v1 scope
 
@@ -173,7 +182,7 @@ CI (`.github/workflows/validate.yml`) runs `pnpm validate`, `pnpm check`, `pnpm 
   - If any code from `midudev/brechas.es` is copied or adapted, preserve the MIT copyright and license notice.
   - Build a distinct UI and identity tailored to `esclusas.org`.
   - Never copy Spain incident datasets, third-party logos, or encryption keys.
-  - Licenses (approved 2026-12-15): MIT for the code and CC BY 4.0 for catalog records and generated exports, both under "Esclusas y colaboradores". Attribution line for reuse: `Fuente: Esclusas (esclusas.org), CC BY 4.0`.
+  - Licenses (approved 2026-12-15, published in `LICENSE` and `DATA-LICENSE`): MIT for the code and CC BY 4.0 for catalog records and generated exports, both under "Esclusas y colaboradores". Attribution line for reuse: `Fuente: Esclusas (esclusas.org), CC BY 4.0`.
 
 ## Checklist before scaffolding
 
@@ -181,5 +190,6 @@ CI (`.github/workflows/validate.yml`) runs `pnpm validate`, `pnpm check`, `pnpm 
 - [x] Scaffold Astro 7.5 + TypeScript + `@astrojs/cloudflare` 15 + `cf` (`cloudflare.config.ts`) using `pnpm`.
 - [x] Verify empirically during scaffold that prerendered routes serve via Workers Static Assets without invoking a Worker (assets-only `.cloudflare/output/v1/workers/default/` with `notFoundHandling: "404-page"`, `runWorkerFirst: false`, and `_headers` active in `workerd` preview), and that Content Collection schema violations fail `astro build` (exit 1).
 - [x] Add synthetic fixtures (`tests/fixtures/content/`), the strict data contract, cross-record validation, automated data-hygiene checks (`pnpm validate`), and the `validate` CI workflow.
-- [ ] Implement MVP v1 static routes, client-side search over `/datos/incidentes.json`, CSV/RSS exports, and an E2E test against `astro build && astro preview`.
+- [x] Build open data exports (`/datos/incidentes.json`, `/datos/incidentes.csv`, `/rss.xml`, `/datos/`), MIT and CC BY 4.0 licenses (`LICENSE`, `DATA-LICENSE`), updated `_headers` (CORS on data files, HSTS without `preload`), and `pnpm validate:dist`.
+- [ ] Implement MVP v1 static routes, HTTP-header CSP with external CSS/JS, client-side search over `/datos/incidentes.json`, and Playwright + axe E2E tests against `astro build && astro preview`.
 - [ ] Purchase `esclusas.org` in Cloudflare Registrar early to secure the domain.

@@ -13,11 +13,13 @@
     "preview": "astro preview",
     "check": "astro check",
     "validate": "node scripts/validate.ts",
+    "validate:dist": "node scripts/validate.ts --dist",
     "test": "node --test --test-concurrency=1 tests/*.test.mjs",
     "cf-typegen": "cf workers types"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^15.0.0",
+    "@astrojs/rss": "^4.0.20",
     "astro": "^7.5.2",
     "yaml": "^2.9.1"
   },

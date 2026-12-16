@@ -49,6 +49,9 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Validate built output
+        run: pnpm validate:dist
+
       - name: Test
         run: pnpm test
 

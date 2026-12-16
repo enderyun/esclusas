@@ -1,0 +1,27 @@
+Esclusas data license
+
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+SPDX-License-Identifier: CC-BY-4.0
+
+Copyright (c) 2026 Esclusas y colaboradores
+
+This license covers the data of the Esclusas registry:
+
+  - the catalog records in src/content/**
+  - the open data exports published at /datos/*
+  - the feed published at /rss.xml
+
+The source code of the site is licensed separately under the MIT License.
+See the LICENSE file.
+
+You may copy, redistribute, and adapt the data for any purpose, including
+commercial use, as long as you give appropriate credit, provide a link to the
+license, and indicate whether you made changes.
+
+Full legal text:
+
+  https://creativecommons.org/licenses/by/4.0/legalcode.es
+
+Attribution line:
+
+  Fuente: Esclusas (esclusas.org), CC BY 4.0
