@@ -20,6 +20,15 @@ Esclusas is an independent civic registry documenting verified security breaches
 - Code license: [LICENSE](LICENSE) (MIT, Esclusas y colaboradores).
 - Open data license: [DATA-LICENSE](DATA-LICENSE) (CC BY 4.0, covering `src/content/**`, `/datos/*`, and `/rss.xml`).
 
+### Third-party trademarks and logo attributions
+
+Entity names, emblems, and logos displayed on the site belong to their respective holders, are used solely to identify registry entries, and are excluded from both the MIT code license and the CC BY 4.0 open data license.
+
+The following emblems originate from Wikimedia Commons, have been resized and converted to WebP under `public/logos/`, and retain their original Creative Commons ShareAlike licenses:
+
+- [Metro de Panama](https://commons.wikimedia.org/wiki/File:Metro_de_Panama_Logo.svg) (`public/logos/metro-de-panama.webp`), by AntoFran, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- [Policia Nacional de Panama](https://commons.wikimedia.org/wiki/File:Escudo_de_la_Policia_Nacional_de_Panam%C3%A1.svg) (`public/logos/policia-nacional.webp`), by AnelGTR, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)
+
 ## Common commands
 
 | Command | Purpose |
