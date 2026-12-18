@@ -52,6 +52,11 @@ jobs:
       - name: Validate built output
         run: pnpm validate:dist
 
+      # Checks that the build output is a deployable Cloudflare static assets
+      # bundle. The dry run uploads nothing and needs no credentials.
+      - name: Dry-run Cloudflare deploy
+        run: pnpm exec cf deploy --prebuilt --dry-run
+
       # The end-to-end tests drive Chromium through Playwright. The version is
       # the one pinned in pnpm-lock.yaml.
       - name: Install Chromium for Playwright
