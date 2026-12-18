@@ -112,9 +112,15 @@ test('deploy.yml deploys main only, from a build job without secrets to the prod
   assert.doesNotMatch(text, ACCOUNT_ID, 'The Cloudflare account ID belongs in a secret, not in the workflow');
 });
 
-test('links.yml runs weekly, reads the code, writes issues only, and reads no secret', () => {
+test('links.yml runs weekly, reads the code, writes issues only, scopes issue lookup to github-actions, and reads no secret', () => {
   const { workflow } = load('links.yml');
   assert.deepEqual(workflow.permissions, { contents: 'read', issues: 'write' });
   assert.deepEqual(sorted(triggersOf(workflow)), ['schedule', 'workflow_dispatch']);
   assert.deepEqual(secretsReadBy(workflow), []);
+
+  const issueStep = stepsOf(workflow).find((step) => (step.run ?? '').includes('gh issue list'));
+  assert.ok(issueStep, 'Expected a step that looks up the tracking issue with gh issue list');
+  assert.match(issueStep.run, /--app\s+github-actions/, 'Issue lookup must filter by --app github-actions on public repos');
+  assert.match(issueStep.run, /\.author\.is_bot\s*==\s*true/, 'Issue lookup jq filter must verify author.is_bot');
+  assert.match(issueStep.run, /\.author\.login\s*==\s*"app\/github-actions"/, 'Issue lookup jq filter must verify app/github-actions author');
 });

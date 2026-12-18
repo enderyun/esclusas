@@ -43,8 +43,8 @@ jobs:
       - name: Check source and archive links
         run: pnpm check:links --format markdown --output "${RUNNER_TEMP}/links.md" --json-summary "${RUNNER_TEMP}/links.json"
 
-      # One open issue with a fixed title: updated or created while links are
-      # broken, and closed with a comment once none is.
+      # One open issue authored by github-actions with a fixed title: updated or
+      # created while links are broken, and closed with a comment once none is.
       - name: Update the tracking issue
         env:
           GH_TOKEN: ${{ github.token }}
@@ -53,8 +53,8 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           broken="$(jq --raw-output '.summary.broken' "${RUNNER_TEMP}/links.json")"
-          number="$(gh issue list --state open --search "\"${ISSUE_TITLE}\" in:title" --json number,title \
-            --jq 'map(select(.title == env.ISSUE_TITLE)) | first | .number // empty')"
+          number="$(gh issue list --state open --app github-actions --search "\"${ISSUE_TITLE}\" in:title" --json number,title,author \
+            --jq 'map(select(.title == env.ISSUE_TITLE and .author.is_bot == true and .author.login == "app/github-actions")) | first | .number // empty')"
           body="${RUNNER_TEMP}/issue.md"
           { cat "${RUNNER_TEMP}/links.md"; printf '\nWorkflow run: %s\n' "${RUN_URL}"; } > "${body}"
           if [ "${broken}" -gt 0 ]; then

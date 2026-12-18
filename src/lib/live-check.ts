@@ -83,7 +83,10 @@ const redirectsTo =
   (_body: Uint8Array, response: Response, url: URL): string[] => {
     const location = response.headers.get('location');
     const resolved = location !== null && URL.canParse(location, url) ? new URL(location, url) : undefined;
-    return resolved?.origin === url.origin && resolved.pathname === target
+    return resolved?.origin === url.origin &&
+      resolved.pathname === target &&
+      resolved.search === '' &&
+      resolved.hash === ''
       ? []
       : [`location must resolve to ${target} on the same origin, got ${describe(location)}`];
   };
@@ -170,31 +173,41 @@ export function cspFromHeadersFile(text: string): string | undefined {
   return undefined;
 }
 
-/** Directive name to source list, as written. */
-function parseCsp(policy: string): Map<string, string> {
+/** Directive name to first source list (matching browser CSP3 precedence) plus any duplicates. */
+function parseCsp(policy: string): { directives: Map<string, string>; duplicates: string[] } {
   const directives = new Map<string, string>();
+  const duplicates: string[] = [];
   for (const part of policy.split(';')) {
     const [name, ...sources] = part.trim().split(/\s+/);
-    if (name) directives.set(name.toLowerCase(), sources.join(' '));
+    if (!name) continue;
+    const key = name.toLowerCase();
+    if (directives.has(key)) {
+      if (!duplicates.includes(key)) duplicates.push(key);
+      continue;
+    }
+    directives.set(key, sources.join(' '));
   }
-  return directives;
+  return { directives, duplicates };
 }
 
 function cspProblems(served: string, declared: string): string[] {
-  const expected = parseCsp(declared);
+  const expected = parseCsp(declared).directives;
   const actual = parseCsp(served);
   const sameSources = (a: string, b: string) => a.split(' ').sort().join(' ') === b.split(' ').sort().join(' ');
   const problems: string[] = [];
   for (const [name, sources] of expected) {
-    const servedSources = actual.get(name);
+    const servedSources = actual.directives.get(name);
     if (servedSources === undefined) {
       problems.push(`content-security-policy: missing directive ${name} ${sources}`.trimEnd());
     } else if (!sameSources(servedSources, sources)) {
       problems.push(`content-security-policy: ${name} is "${servedSources}", expected "${sources}"`);
     }
   }
-  for (const name of actual.keys()) {
+  for (const name of actual.directives.keys()) {
     if (!expected.has(name)) problems.push(`content-security-policy: unexpected directive ${name}`);
+  }
+  for (const name of actual.duplicates) {
+    problems.push(`content-security-policy: duplicate directive ${name}`);
   }
   return problems;
 }

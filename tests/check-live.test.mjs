@@ -150,6 +150,15 @@ test('each broken contract fails the check that owns it, and only that check', a
       problem: /content-security-policy: missing directive frame-ancestors 'none'/,
     },
     {
+      name: 'a CSP directive is duplicated with a weaker first value',
+      path: '/criterios/',
+      mutate: (response) => ({
+        ...response,
+        headers: { ...response.headers, 'content-security-policy': `script-src 'unsafe-inline'; ${CSP}` },
+      }),
+      problem: /content-security-policy: script-src is "'unsafe-inline'", expected "'self'"[\s\S]*duplicate directive script-src/,
+    },
+    {
       name: 'HSTS asks for preload',
       path: '/',
       mutate: (response) => ({
@@ -202,6 +211,18 @@ test('each broken contract fails the check that owns it, and only that check', a
       path: '/declaracion',
       mutate: (response) => ({ ...response, headers: { ...response.headers, location: '/otra-ruta/' } }),
       problem: /location must resolve to \/declaracion\/ on the same origin, got "\/otra-ruta\/"/,
+    },
+    {
+      name: 'the trailing slash redirect appends a query string',
+      path: '/declaracion',
+      mutate: (response) => ({ ...response, headers: { ...response.headers, location: '/declaracion/?extra=1' } }),
+      problem: /location must resolve to \/declaracion\/ on the same origin, got "\/declaracion\/\?extra=1"/,
+    },
+    {
+      name: 'the trailing slash redirect appends a fragment',
+      path: '/declaracion',
+      mutate: (response) => ({ ...response, headers: { ...response.headers, location: '/declaracion/#section' } }),
+      problem: /location must resolve to \/declaracion\/ on the same origin, got "\/declaracion\/#section"/,
     },
   ];
 
