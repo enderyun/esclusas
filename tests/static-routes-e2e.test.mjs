@@ -813,16 +813,22 @@ test('the built site serves every static route without JavaScript, under a stric
       }
     });
 
-    await t.test('without JavaScript, /criterios/ explains every status and risk level and publishes the contact mailbox', async () => {
+    await t.test('without JavaScript, /criterios/ explains every status and risk level and publishes the contact mailbox, and /declaracion/ explains visitor privacy', async () => {
       await open(page, '/criterios/');
       const main = page.locator('main');
       const text = (await textOf(main)).toLowerCase();
-      for (const label of [...Object.values(ESTADO_TEXT), ...Object.values(RIESGO_TEXT), 'Multinacional', 'Cloudflare', 'cookies']) {
+      for (const label of [...Object.values(ESTADO_TEXT), ...Object.values(RIESGO_TEXT), 'Multinacional']) {
         assert.ok(text.includes(label.toLowerCase()), `Expected /criterios/ to explain "${label}"`);
       }
       const mailbox = main.locator(`a[href="mailto:${CONTACT_MAILBOX}"]`);
       assert.equal(await mailbox.count(), 1);
       assert.equal(await textOf(mailbox), CONTACT_MAILBOX);
+
+      await open(page, '/declaracion/');
+      const declaracionText = (await textOf(page.locator('main'))).toLowerCase();
+      for (const label of ['Cloudflare', 'cookies']) {
+        assert.ok(declaracionText.includes(label.toLowerCase()), `Expected /declaracion/ to explain "${label}"`);
+      }
     });
 
     await noScript.close();
