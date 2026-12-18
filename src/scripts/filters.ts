@@ -15,6 +15,17 @@ function setValidSelectValue(select: HTMLSelectElement | null, value: string | n
   }
 }
 
+function syncSelectState(select: HTMLSelectElement | null): void {
+  if (!select) return;
+  const active = Boolean(select.value);
+  select.classList.toggle('is-active', active);
+  const emptyOption = select.querySelector<HTMLOptionElement>('option[value=""]');
+  if (!emptyOption) return;
+  emptyOption.hidden = !active;
+  const nextLabel = active ? emptyOption.dataset.resetLabel : emptyOption.dataset.placeholder;
+  if (nextLabel) emptyOption.textContent = nextLabel;
+}
+
 function buildQueryUrl(basePath: string, params: Record<string, string>): string {
   const search = new URLSearchParams();
   for (const [key, val] of Object.entries(params)) {
@@ -62,7 +73,7 @@ function initIncidentFilters(): void {
   const selects = [yearSelect, riskSelect, typeSelect, dataSelect];
   const syncActiveStyles = () => {
     for (const select of selects) {
-      select?.classList.toggle('is-active', Boolean(select.value));
+      syncSelectState(select);
     }
   };
 
@@ -173,7 +184,7 @@ function initEntityFilters(): void {
   const selects = [typeSelect, sectorSelect, riskSelect, repeatSelect];
   const syncActiveStyles = () => {
     for (const select of selects) {
-      select?.classList.toggle('is-active', Boolean(select.value));
+      syncSelectState(select);
     }
   };
 

@@ -2161,6 +2161,7 @@ tbody th {
   border-right: 1.5px solid var(--ink-soft);
   border-bottom: 1.5px solid var(--ink-soft);
   transform: translateY(-65%) rotate(45deg);
+  transition: transform 0.14s ease, border-color 0.14s ease;
   pointer-events: none;
 }
 
@@ -2196,6 +2197,127 @@ tbody th {
   border-color: var(--navy);
   outline: 2px solid rgba(7, 35, 87, 0.16);
   outline-offset: 1px;
+}
+
+/* Progressive customizable <select> picker (Chrome/Edge 135+, Safari 27+); degrades to native select elsewhere. */
+@supports (appearance: base-select) {
+  .filter-select-wrap select,
+  .filter-select-wrap select::picker(select) {
+    appearance: base-select;
+  }
+
+  .filter-select-wrap select {
+    display: inline-flex;
+    align-items: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .filter-select-wrap select::picker-icon {
+    display: none;
+  }
+
+  .filter-select-wrap select:open {
+    border-color: var(--navy);
+    background: #f8fafd;
+    color: var(--navy);
+  }
+
+  .filter-select-wrap select.is-active:open {
+    background: #eef3fb;
+  }
+
+  .filter-select-wrap:has(select.is-active)::after,
+  .filter-select-wrap:has(select:open)::after {
+    border-color: var(--navy);
+  }
+
+  .filter-select-wrap:has(select:open)::after {
+    transform: translateY(-25%) rotate(225deg);
+  }
+
+  .filter-select-wrap select::picker(select) {
+    min-width: max(anchor-size(width), 12rem);
+    max-width: min(20rem, calc(100vw - 2rem));
+    max-height: 18rem;
+    overflow-y: auto;
+    margin-block: 0.375rem;
+    padding: 0.3125rem;
+    border: 1px solid #d5dde8;
+    border-radius: 0.75rem;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 12px 28px rgba(7, 35, 87, 0.1);
+  }
+
+  .filter-select-wrap select option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4375rem 0.6875rem;
+    border-radius: 0.4375rem;
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 0.84375rem;
+    font-weight: 400;
+    line-height: 1.35;
+    cursor: pointer;
+    transition: background-color 0.1s ease, color 0.1s ease;
+  }
+
+  .filter-select-wrap select option:hover,
+  .filter-select-wrap select option:focus-visible {
+    background: #f4f7fc;
+    color: var(--navy);
+  }
+
+  .filter-select-wrap select option:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: -2px;
+  }
+
+  .filter-select-wrap select option:checked {
+    background: var(--tint);
+    color: var(--navy);
+    font-weight: 600;
+  }
+
+  .filter-select-wrap select option::checkmark {
+    order: 1;
+    margin-left: auto;
+    color: var(--navy);
+    font-size: 0.75rem;
+  }
+
+  .filter-select-wrap select option[value='']:not([hidden]) {
+    position: relative;
+    margin-bottom: 0.5625rem;
+    color: var(--blue);
+    font-weight: 500;
+  }
+
+  .filter-select-wrap select option[value='']:not([hidden])::after {
+    content: '';
+    position: absolute;
+    right: 0.5rem;
+    bottom: -0.3125rem;
+    left: 0.5rem;
+    height: 1px;
+    background: var(--rule);
+    pointer-events: none;
+  }
+
+  .filter-select-wrap select option[value='']::checkmark {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filter-select-wrap::after,
+  .filter-select-wrap select option {
+    transition: none;
+  }
 }
 
 .filter-reset {

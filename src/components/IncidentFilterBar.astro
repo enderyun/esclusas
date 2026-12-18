@@ -61,7 +61,7 @@ if (current) {
         <label class="visually-hidden" for="filtro-inc-anio">Año</label>
         <div class="filter-select-wrap">
           <select id="filtro-inc-anio" name="anio" data-filter-select="anio">
-            <option value="">Año</option>
+            <option value="" data-placeholder="Año" data-reset-label="Todos los años" hidden>Año</option>
             {years.map((year) => (
               <option value={year} selected={lockedDim === 'anio' && lockedValue === year}>
                 {year} ({countYear(year)})
@@ -77,7 +77,7 @@ if (current) {
     <label class="visually-hidden" for="filtro-inc-riesgo">Nivel de riesgo</label>
     <div class="filter-select-wrap">
       <select id="filtro-inc-riesgo" name="riesgo" data-filter-select="riesgo">
-        <option value="">Riesgo</option>
+        <option value="" data-placeholder="Riesgo" data-reset-label="Todos los riesgos" hidden>Riesgo</option>
         {RISK_LEVELS.map((riesgo) => (
           <option value={riesgo} selected={lockedDim === 'riesgo' && lockedValue === riesgo}>
             {capitalize(RIESGO_LABELS[riesgo])} ({countRisk(riesgo)})
@@ -91,7 +91,7 @@ if (current) {
     <label class="visually-hidden" for="filtro-inc-tipo">Tipo de entidad</label>
     <div class="filter-select-wrap">
       <select id="filtro-inc-tipo" name="tipo" data-filter-select="tipo">
-        <option value="">Tipo de entidad</option>
+        <option value="" data-placeholder="Tipo de entidad" data-reset-label="Todos los tipos" hidden>Tipo de entidad</option>
         {ENTITY_TYPES.map((tipo) => (
           <option value={tipo} selected={lockedDim === 'tipo' && lockedValue === tipo}>
             {capitalize(TIPO_ENTIDAD_LABELS[tipo])} ({countType(tipo)})
@@ -105,7 +105,7 @@ if (current) {
     <label class="visually-hidden" for="filtro-inc-dato">Dato expuesto</label>
     <div class="filter-select-wrap">
       <select id="filtro-inc-dato" name="dato" data-filter-select="dato">
-        <option value="">Dato expuesto</option>
+        <option value="" data-placeholder="Dato expuesto" data-reset-label="Todos los datos" hidden>Dato expuesto</option>
         {EXPOSED_DATA_CATEGORIES.map((dato) => (
           <option value={dato} selected={lockedDim === 'dato' && lockedValue === dato}>
             {capitalize(DATOS_EXPUESTOS_LABELS[dato])} ({countData(dato)})

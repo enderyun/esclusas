@@ -956,12 +956,26 @@ test('the built site serves every static route without JavaScript, under a stric
       assert.equal(await textOf(strict.locator('[data-filter-count]')), '1');
 
       // Combinable <select> filters on /entidades/ must not shift the table position.
+      // Category placeholder options stay hidden while unselected and turn into clear reset labels when active.
       await open(strict, '/entidades/');
       const entForm = strict.locator('[data-entity-filters]');
       assert.equal(await entForm.isVisible(), true, '/entidades/: combinable select filter bar should be visible with JS');
+      const entRiskSelect = entForm.locator('[data-filter-select="riesgo"]');
+      const entRiskPlaceholder = entRiskSelect.locator('option[value=""]');
+      assert.equal(await entRiskPlaceholder.getAttribute('hidden'), '', '/entidades/: inactive risk placeholder must stay hidden in the picker');
+      assert.equal(await entRiskPlaceholder.textContent(), 'Riesgo');
+      const baseSelectCheck = await entRiskSelect.evaluate((el) => ({
+        supported: CSS.supports('appearance', 'base-select'),
+        appearance: getComputedStyle(el).appearance,
+      }));
+      if (baseSelectCheck.supported) {
+        assert.equal(baseSelectCheck.appearance, 'base-select', 'Expected built stylesheet to apply appearance: base-select');
+      }
       const tableBefore = await strict.locator('[data-entity-table]').boundingBox();
       await entForm.locator('[data-filter-select="tipo"]').selectOption('publica');
-      await entForm.locator('[data-filter-select="riesgo"]').selectOption('critico');
+      await entRiskSelect.selectOption('critico');
+      assert.equal(await entRiskPlaceholder.getAttribute('hidden'), null, '/entidades/: active risk select must reveal its reset option');
+      assert.equal(await entRiskPlaceholder.textContent(), 'Todos los riesgos');
       const tableAfter = await strict.locator('[data-entity-table]').boundingBox();
       assert.equal(tableAfter?.x, tableBefore?.x, '/entidades/: table must not shift horizontally when filtering');
       assert.equal(tableAfter?.y, tableBefore?.y, '/entidades/: table must not shift vertically when filtering');
@@ -970,6 +984,9 @@ test('the built site serves every static route without JavaScript, under a stric
         await hrefsOf(strict.locator('[data-entity-row]:not([hidden]) th a')),
         ['/entidad/autoridad-tramites-ficticia/'],
       );
+      await entRiskSelect.selectOption('');
+      assert.equal(await entRiskPlaceholder.getAttribute('hidden'), '', '/entidades/: clearing risk filter must re-hide placeholder');
+      assert.equal(await entRiskPlaceholder.textContent(), 'Riesgo');
       await entForm.locator('[data-filter-reset]').click();
       assert.equal(await textOf(strict.locator('[data-filter-count]')), String(oracle.entidades.length));
 
@@ -1078,11 +1095,17 @@ test('the built site serves every static route without JavaScript, under a stric
         assert.equal(response.status(), route === '/ruta-inexistente/' ? 404 : 200, route);
         recordAxe(route, await new AxeBuilder({ page: axePage }).withTags(WCAG_TAGS).analyze());
       }
-      // Also run axe on / with live search results open.
+      // Also run axe on / with live search results open, and on /entidades/ with a base-select picker open.
       await open(axePage, '/');
       await axePage.locator('[data-search-input]').fill('tramites');
       await axePage.locator('[data-search-panel]').waitFor({ state: 'visible' });
       recordAxe('/?search=tramites', await new AxeBuilder({ page: axePage }).withTags(WCAG_TAGS).analyze());
+
+      await open(axePage, '/entidades/');
+      const axeRiskSelect = axePage.locator('[data-entity-filters] [data-filter-select="riesgo"]');
+      await axeRiskSelect.click();
+      recordAxe('/entidades/?picker=riesgo', await new AxeBuilder({ page: axePage }).withTags(WCAG_TAGS).analyze());
+      await axePage.keyboard.press('Escape');
 
       // Mobile viewport (375x812): compact single-row header with zero-JS native menu button and accessible panel.
       const mobileContext = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
