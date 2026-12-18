@@ -4,14 +4,14 @@ estado: confirmado
 tipo_incidente: acceso_no_autorizado
 fecha_publicacion: 2026-12-07
 riesgo: alto
-personas_afectadas: "Sin cifra oficial. Un usuario de un foro clandestino afirma tener unos 2.4 millones de registros atribuidos al MINSA, cifra que las autoridades no han confirmado."
+personas_afectadas: "Sin cifra oficial. El MINSA advirtió que las cifras que circulan en foros y redes no están confirmadas. Un usuario de un foro clandestino afirma tener unos 2.4 millones de registros atribuidos al MINSA, cifra que las autoridades no han confirmado."
 titulo: Acceso no autorizado a los sistemas de vigilancia epidemiológica y del Registro de Vacunación del MINSA
 resumen: El MINSA confirmó accesos no autorizados a servidores de aplicaciones y bases de datos de sus sistemas de vigilancia epidemiológica y del Registro de Vacunación que comprometieron datos personales. La cantidad de personas afectadas sigue sin confirmarse.
 hechos: |
   El 7 de diciembre de 2026, La Estrella de Panamá reportó una alerta sobre un usuario de un foro clandestino que afirmaba haber extraído datos de pacientes atribuidos al MINSA y publicó una muestra de unos 10,000 registros. Ese día, el ministerio respondió al diario que sus análisis no habían detectado intrusiones en sus plataformas.
-  El Centro de Operaciones de Seguridad (SOC) Gubernamental de la Autoridad Nacional para la Innovación Gubernamental (AIG) reportó el incidente al MINSA. Después, el ministerio confirmó accesos no autorizados a servidores de aplicaciones y bases de datos de los sistemas de vigilancia epidemiológica y del Registro de Vacunación.
+  El 9 de diciembre, antes de la confirmación oficial del ministerio, la Autoridad Nacional para la Innovación Gubernamental (AIG) indicó a La Prensa que la información disponible presentaba contradicciones y que consideraba prematuro confirmar el alcance de la posible filtración. Esa noche, tras el aviso del Centro de Operaciones de Seguridad (SOC) Gubernamental de la AIG, el MINSA confirmó accesos no autorizados a servidores de aplicaciones y bases de datos de los sistemas de vigilancia epidemiológica y del Registro de Vacunación.
   Según el MINSA, entre los datos comprometidos figuran nombres, números de cédula, fechas de nacimiento, direcciones, teléfonos, correos electrónicos y registros de vacunación, además de información de usuarios internos. También informó que desde una cuenta de correo institucional se enviaron mensajes sin autorización.
-  El ministro de Salud declaró que el sistema vulnerado era un programa antiguo que la institución tenía previsto reemplazar en las siguientes tres o cuatro semanas. El Ministerio Público abrió una investigación de oficio. La AIG indicó que la información disponible presentaba contradicciones y que consideraba prematuro confirmar el alcance de la posible filtración.
+  El 10 de diciembre, según La Prensa y TVN, el ministro de Salud declaró que el sistema vulnerado era un programa antiguo que la institución tenía previsto reemplazar en las siguientes tres o cuatro semanas, que según los reportes recibidos hasta ese momento se habrían expuesto nombres y cédulas de algunas personas, que aún no se conocía el grado de penetración y que la información comunicada hasta entonces no apuntaba a una exposición mayor. El Ministerio Público confirmó una investigación de oficio.
 datos_expuestos:
   - cedula
   - salud
@@ -52,4 +52,14 @@ fuentes:
     medio: Estrategia & Negocios (EFE)
     fecha: 2026-12-10
     tipo: prensa
-fecha_revision: 2026-12-17
+  - titulo: "Ministerio Público investiga vulneración de datos al Minsa; Boyd Galindo asegura que se trata de un sistema 'viejo'"
+    url: https://www.tvn-2.com/nacionales/ministerio-publico-investiga-vulneracion-datos-minsa-fernandoboydgalindo_1_2274856.html
+    medio: TVN
+    fecha: 2026-12-10
+    tipo: prensa
+  - titulo: "Cédulas, teléfonos y registros de vacunación: estos son los datos comprometidos en los sistemas del MINSA"
+    url: https://www.telemetro.com/nacionales/cedulas-telefonos-y-registros-vacunacion-estos-son-los-datos-comprometidos-los-sistemas-del-minsa-n6100971
+    medio: Telemetro
+    fecha: 2026-12-10
+    tipo: prensa
+fecha_revision: 2026-12-18

@@ -10,7 +10,8 @@ titulo: Afectación a las plataformas de MiniMed Panamá reportada en registros 
 resumen: "La Estrella de Panamá reportó, con base en un informe de la firma de ciberseguridad Vecert Analyzer, que registros del mercado negro señalaban afectaciones a las plataformas de MiniMed Panamá el 2 de mayo de 2026. Según Destino Panamá, la clínica reconoció haber activado protocolos internos tras un incidente técnico asociado a servicios externos."
 hechos: |
   El 14 de mayo de 2026, Destino Panamá publicó que la clínica privada MiniMed reconoció haber activado protocolos internos tras un incidente técnico asociado a servicios externos. El mismo reportaje señaló que otras entidades mencionadas en reportes periodísticos no habían emitido declaraciones públicas verificables.
-  El 29 de mayo de 2026, La Estrella de Panamá publicó que un informe regional de la firma de ciberseguridad Vecert Analyzer registró, entre los incidentes de Panamá en mayo, afectaciones directas a las plataformas de MiniMed Panamá el 2 de mayo. La nota añadió que MiniMed emitió comunicados preventivos en semanas previas.
+  El 29 de mayo de 2026, La Estrella de Panamá publicó que un informe regional de la firma de ciberseguridad Vecert Analyzer registró, entre los incidentes de Panamá en mayo, afectaciones directas a las plataformas de MiniMed Panamá reportadas el 2 de mayo (fecha del registro en el mercado negro, no de una intrusión confirmada). La nota añadió que MiniMed emitió comunicados preventivos en semanas previas.
+  El 10 de diciembre de 2026, La Estrella de Panamá, con base en el monitoreo de la firma Soluciones Seguras, volvió a mencionar los incidentes registrados en mayo en las clínicas privadas MiniMed y Radimagen.
   Las fuentes revisadas no identifican al responsable ni el tipo de ataque, tampoco precisan qué datos o cuántas personas resultaron afectadas y no vinculan de forma explícita el incidente técnico reconocido por la clínica con el registro del mercado negro. No se localizó el texto de los comunicados de MiniMed.
 datos_expuestos:
   - otros
@@ -33,5 +34,11 @@ fuentes:
     url_archivo: https://web.archive.org/web/20260519213941/https://destinopanama.com.pa/2026/05/la-historia-clinica-en-la-mira/
     medio: Destino Panamá
     fecha: "2026-05-14"
+    tipo: prensa
+  - titulo: "Brecha en el Minsa: sistemas viejos y riesgo de estafas familiares"
+    url: https://www.laestrella.com.pa/panama/nacional/brecha-en-el-minsa-sistemas-viejos-y-riesgo-de-estafas-familiares-FI27949518
+    url_archivo: https://web.archive.org/web/20261211024247/https://www.laestrella.com.pa/panama/nacional/brecha-en-el-minsa-sistemas-viejos-y-riesgo-de-estafas-familiares-FI27949518
+    medio: La Estrella de Panamá
+    fecha: "2026-12-10"
     tipo: prensa
 fecha_revision: "2026-12-18"

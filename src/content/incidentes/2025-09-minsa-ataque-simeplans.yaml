@@ -3,26 +3,43 @@ entidad_id: ministerio-de-salud
 estado: confirmado
 tipo_incidente: acceso_no_autorizado
 fecha_publicacion: 2025-09-25
-riesgo: bajo
+riesgo: medio
 titulo: Ataque cibernético al Sistema de Monitoreo y Evaluación del Plan Nacional de Salud (SIMEPLANS)
-resumen: El MINSA confirmó un ataque cibernético contra el SIMEPLANS, una plataforma de planificación con documentos públicos, y descartó la filtración de expedientes clínicos.
+resumen: El MINSA confirmó un ataque cibernético contra el SIMEPLANS, una plataforma de planificación con documentos públicos, y descartó la filtración de expedientes clínicos. Medios reportaron además una alerta, no confirmada por el ministerio, sobre la supuesta publicación de credenciales y cédulas en un foro.
 hechos: |
   El 25 de septiembre de 2025, el Ministerio de Salud (MINSA) informó que una de sus plataformas digitales fue blanco de un ataque cibernético durante el fin de semana anterior.
   Según el comunicado, la afectación se registró en el Sistema de Monitoreo y Evaluación del Plan Nacional de Salud (SIMEPLANS), que contiene políticas, normativas y planes anuales de gestión de carácter público. El MINSA afirmó que el incidente no comprometió los sistemas de atención médica ni las bases de datos con información personal de pacientes.
-  En abril de 2026, La Prensa describió este caso como una vulneración en la que se habría accedido a nombres de usuario, contraseñas, correos electrónicos y números de cédula. El comunicado del MINSA de septiembre de 2025 no menciona esos datos.
+  El mismo 25 de septiembre de 2025, La Prensa informó que circulaba en redes sociales una alerta sobre la supuesta publicación, en un foro de hackers, de datos atribuidos al ministerio: nombres de usuario, contraseñas, correos electrónicos y números de cédula. El comunicado del MINSA no menciona ni desmiente esa publicación, cuyo contenido no ha sido verificado de forma independiente. En abril de 2026, La Prensa repitió esa descripción en un reportaje de contexto.
 datos_expuestos:
   - otros
-datos_expuestos_detalle: Documentos de carácter público del SIMEPLANS, según el MINSA. Una nota posterior de La Prensa mencionó además credenciales, correos electrónicos y números de cédula, sin confirmación oficial del ministerio.
+datos_expuestos_detalle: Documentos de carácter público del SIMEPLANS, según el MINSA. El 25 de septiembre de 2025 circuló en redes sociales una alerta sobre la supuesta publicación en un foro de nombres de usuario, contraseñas, correos electrónicos y números de cédula, según La Prensa; el MINSA no ha confirmado ni desmentido esa afirmación.
 respuesta_entidad: |
   El MINSA informó que su Oficina de Informática trasladó el SIMEPLANS a un entorno que describió como más moderno y seguro, y anunció que presentaría una denuncia ante el Ministerio Público.
 recomendaciones: |
   - Si tuvo una cuenta en el SIMEPLANS, cambie su contraseña y no la reutilice en otros servicios.
   - Desconfíe de mensajes en nombre del MINSA que soliciten credenciales o datos personales.
 fuentes:
+  - titulo: Comunicado del Ministerio de Salud sobre acceso no autorizado a una plataforma informática (SIMEPLANS)
+    url: https://www.minsa.gob.pa/centro-de-prensa/noticias/comunicado-151
+    medio: Ministerio de Salud
+    fecha: 2025-09-25
+    tipo: oficial
   - titulo: Minsa confirma hackeo en una de sus plataformas y descarta fuga de datos médicos
     url: https://www.laestrella.com.pa/panama/nacional/minsa-confirma-hackeo-en-una-de-sus-plataformas-y-descarta-fuga-de-datos-medicos-PA16256988
     url_archivo: https://web.archive.org/web/20250925162306/https://www.laestrella.com.pa/panama/nacional/minsa-confirma-hackeo-en-una-de-sus-plataformas-y-descarta-fuga-de-datos-medicos-PA16256988
     medio: La Estrella de Panamá
+    fecha: 2025-09-25
+    tipo: prensa
+  - titulo: Base de datos del Minsa fue vulnerada por ‘hackers’
+    url: https://www.prensa.com/sociedad/base-de-datos-del-minsa-habria-sido-vulnerada-por-hackers/
+    url_archivo: https://web.archive.org/web/20260817225244/https://www.prensa.com/sociedad/base-de-datos-del-minsa-habria-sido-vulnerada-por-hackers/
+    medio: La Prensa
+    fecha: 2025-09-25
+    tipo: prensa
+  - titulo: MINSA reporta hackeo en SIMEPLANS, información médica segura
+    url: https://www.telemetro.com/nacionales/minsa-reporta-hackeo-simeplans-informacion-medica-segura-n6055359
+    url_archivo: https://web.archive.org/web/20251012010052/https://www.telemetro.com/nacionales/minsa-reporta-hackeo-simeplans-informacion-medica-segura-n6055359
+    medio: Telemetro
     fecha: 2025-09-25
     tipo: prensa
   - titulo: "Datos expuestos, millones en riesgo: la crisis digital que enfrenta el gobierno panameño"
@@ -31,4 +48,4 @@ fuentes:
     medio: La Prensa
     fecha: 2026-04-19
     tipo: prensa
-fecha_revision: 2026-12-17
+fecha_revision: 2026-12-18

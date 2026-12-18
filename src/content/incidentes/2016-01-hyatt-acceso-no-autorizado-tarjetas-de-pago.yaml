@@ -5,7 +5,7 @@ tipo_incidente: acceso_no_autorizado
 fecha_publicacion: "2016-01-14"
 fecha_incidente: "2015-08-13"
 riesgo: medio
-personas_afectadas: "Sin cifra oficial. Hyatt no informó cuántas tarjetas ni cuántos clientes del hotel de Ciudad de Panamá estuvieron en riesgo. Krebs on Security reportó que el incidente abarcó unos 250 hoteles en cerca de 50 países."
+personas_afectadas: "Sin cifra oficial. Hyatt no informó cuántas tarjetas ni cuántos clientes del hotel de Ciudad de Panamá estuvieron en riesgo. Según Hyatt, citada por Krebs on Security, el incidente abarcó unos 250 hoteles en cerca de 50 países."
 titulo: Software malicioso en los sistemas de pago de Hyatt puso en riesgo tarjetas usadas en un hotel de Ciudad de Panamá
 resumen: Hyatt Hotels Corporation informó el 23 de diciembre de 2015 que detectó software malicioso en los sistemas de pago de establecimientos que administra y, el 14 de enero de 2016, que había indicios de acceso no autorizado a datos de tarjetas utilizadas de forma presencial, principalmente en restaurantes. La lista de hoteles afectados que publicó incluye el Hyatt Place Panama City/Downtown, con tarjetas en riesgo entre el 13 de agosto y el 14 de octubre de 2015. La empresa no precisó cuántas tarjetas resultaron afectadas.
 hechos: |
@@ -18,7 +18,7 @@ datos_expuestos:
 datos_expuestos_detalle: "Según Hyatt, datos de tarjetas de pago utilizadas de forma presencial en sus establecimientos: nombre del titular, número de tarjeta, fecha de vencimiento y código interno de verificación. La empresa indicó que no había indicios de que otra información de clientes resultara afectada."
 alcance_panama: |
   Según la lista de hoteles afectados que Hyatt publicó en su sitio web (copia archivada el 6 de febrero de 2016), el Hyatt Place Panama City/Downtown, en Ciudad de Panamá, figura con tarjetas de pago en riesgo entre el 13 de agosto y el 14 de octubre de 2015. Es el único hotel de Panamá en esa lista.
-  Hyatt no informó cuántas tarjetas resultaron afectadas ni de qué países eran los clientes, y no se encontró cobertura de la prensa panameña sobre el caso. Por ello, no es posible determinar cuántas personas residentes en Panamá se vieron afectadas.
+  Hyatt no informó cuántas tarjetas resultaron afectadas ni de qué países eran los clientes, y no se encontró cobertura de la prensa panameña que mencione el hotel de Ciudad de Panamá (La Prensa informó el 14 de enero de 2016 sobre el anuncio global de Hyatt sin citar a Panamá). Por ello, no es posible determinar cuántas personas residentes en Panamá se vieron afectadas.
 respuesta_entidad: |
   Hyatt informó que trabajó con especialistas externos en ciberseguridad para resolver el problema y reforzar sus sistemas, y que notificó a las autoridades policiales y a las redes de pago con tarjeta. Además, publicó la lista de hoteles afectados con sus fechas de riesgo y habilitó líneas de atención, incluida una internacional. También recomendó a los clientes revisar con atención los estados de cuenta de sus tarjetas y reportar de inmediato al emisor cualquier cargo no autorizado.
 recomendaciones: |

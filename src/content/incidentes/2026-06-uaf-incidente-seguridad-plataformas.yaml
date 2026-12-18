@@ -4,21 +4,38 @@ estado: confirmado
 tipo_incidente: acceso_no_autorizado
 fecha_publicacion: 2026-06-30
 riesgo: medio
-titulo: Incidente de seguridad en la UAF con extracción de datos de usuarios de una plataforma
-resumen: La UAF detectó un incidente de seguridad informática y suspendió temporalmente sus plataformas. Según la AIG, se extrajeron datos de usuarios de un sistema no crítico, sin comprometer la información financiera.
+titulo: "Incidente de seguridad en la UAF; la AIG confirma extracción de datos de usuarios de una plataforma"
+resumen: La UAF detectó un incidente de seguridad informática y suspendió temporalmente sus plataformas. Según la AIG, se extrajeron datos de usuarios de un sistema no crítico, sin comprometer la información financiera; medios reportaron además una presunta oferta de 87,592 registros e imágenes de cédulas que la UAF no ha confirmado.
 hechos: |
   El 30 de junio de 2026, la Unidad de Análisis Financiero (UAF) informó que identificó un incidente de seguridad de la información, activó sus protocolos de respuesta y suspendió temporalmente sus plataformas y servicios tecnológicos mientras verificaba sus sistemas.
-  La UAF indicó después que el sistema afectado era una plataforma no crítica para sus operaciones y que sus verificaciones no mostraban afectación a los datos que administra.
+  Ese mismo día, según La Prensa e Infobae, un ciberdelincuente afirmó tener en su poder 87,592 registros y 37.17 gigabytes de imágenes escaneadas (entre ellas nombres, correos electrónicos, estados de cuenta y documentos personales), publicó fotografías difuminadas de cédulas como prueba y ofreció los datos a la venta por 500 dólares. La Prensa reportó haber confirmado que el actor poseía información que estaba bajo resguardo de la UAF; la entidad no ha confirmado la autenticidad ni el volumen de ese material.
+  Horas después, la UAF comunicó que el incidente había sido contenido y controlado, señaló que el sistema afectado era una plataforma no crítica para sus operaciones y afirmó que sus verificaciones técnicas no evidenciaban afectación a la información que administra.
   El administrador de la Autoridad Nacional para la Innovación Gubernamental (AIG) declaró a La Estrella de Panamá que en la UAF sí hubo extracción de datos de los usuarios del sistema y que la segmentación de la red impidió que los atacantes accedieran a la información financiera.
 datos_expuestos:
   - otros
-datos_expuestos_detalle: Información de los usuarios registrados de la plataforma afectada, según la AIG. No se ha precisado qué campos incluía. La UAF afirmó que no hay indicios de que se haya comprometido información sensible o clasificada.
+datos_expuestos_detalle: Información de los usuarios registrados de la plataforma afectada, según la AIG, sin precisión oficial de campos. Por su parte, La Prensa e Infobae reportaron la presunta oferta de 87,592 registros y 37.17 gigabytes con nombres, correos, estados de cuenta e imágenes difuminadas de cédulas; la UAF no ha confirmado ese volumen ni la autenticidad del material y sostiene que sus verificaciones no muestran afectación a la información administrada.
 respuesta_entidad: |
-  La UAF suspendió temporalmente sus plataformas y, mediante la Resolución Administrativa No. 006-2026, interrumpió el plazo para presentar los Reportes de Transacciones en Efectivo o Cuasiefectivo a través de UAF en Línea y otorgó prórrogas a los sujetos obligados. También informó que reforzaba la seguridad de sus sistemas.
+  La UAF suspendió temporalmente sus plataformas, informó posteriormente que el incidente había sido contenido y controlado y, mediante la Resolución Administrativa No. 006-2026, suspendió temporalmente el plazo para presentar los Reportes de Transacciones en Efectivo o Cuasiefectivo a través de UAF en Línea y otorgó prórrogas a los sujetos obligados. También informó que reforzaba la seguridad de sus sistemas.
 recomendaciones: |
-  - Si utiliza la plataforma UAF en Línea y aún no ha cambiado su contraseña tras el incidente, hágalo y no la reutilice en otros servicios.
+  - Si tiene una cuenta en alguna plataforma de la UAF, cambie por precaución su contraseña y no la reutilice en otros servicios.
   - Desconfíe de correos o llamadas en nombre de la UAF que soliciten credenciales o documentos.
+  - Esté atento a solicitudes de crédito, contratos o servicios a su nombre que no haya autorizado.
 fuentes:
+  - titulo: Comunicado oficial de la UAF sobre contención del incidente de seguridad de la información
+    url: https://www.uaf.gob.pa/comunicado-3/
+    medio: Unidad de Análisis Financiero
+    fecha: 2026-06-30
+    tipo: oficial
+  - titulo: La UAF suspende sus plataformas, luego que un hacker exhibiera documentos obtenidos en un presunto ciberataque
+    url: https://www.prensa.com/judiciales/la-uaf-suspende-sus-plataformas-luego-que-un-hacker-exhibiera-documentos-obtenidos-en-un-presunto-ciberataque/
+    medio: La Prensa
+    fecha: 2026-06-30
+    tipo: prensa
+  - titulo: Un ciberataque golpea a la UAF, la entidad que rastrea operaciones sospechosas en Panamá
+    url: https://www.infobae.com/panama/2026/06/30/un-ciberataque-golpea-a-la-uaf-la-entidad-que-rastrea-operaciones-sospechosas-en-panama/
+    medio: Infobae
+    fecha: 2026-06-30
+    tipo: prensa
   - titulo: UAF investiga vulneración a su sistema informático y suspende sus plataformas
     url: https://www.tvn-2.com/nacionales/uaf-detecta-incidente-seguridad-asegura-indicios-informacion-coprometida_1_2248680.html
     url_archivo: https://web.archive.org/web/20260701065553/https://www.tvn-2.com/nacionales/uaf-detecta-incidente-seguridad-asegura-indicios-informacion-coprometida_1_2248680.html
@@ -37,4 +54,4 @@ fuentes:
     medio: La Estrella de Panamá
     fecha: 2026-07-03
     tipo: prensa
-fecha_revision: 2026-12-17
+fecha_revision: 2026-12-18

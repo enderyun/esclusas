@@ -9,10 +9,10 @@ resumen: El Ministerio Público imputó cargos por delitos contra la seguridad i
 hechos: |
   El 28 de agosto de 2026, la Procuraduría General de la Nación informó que su Fiscalía Superior Especializada en Delitos contra la Propiedad Intelectual y Seguridad Informática logró la detención provisional de una ciudadana extranjera en una investigación relacionada con la presunta venta y comercialización de bases de datos que contenían información del Tribunal Electoral (TE) y de otras entidades del Estado.
   En una audiencia de solicitudes múltiples, la Fiscalía le imputó cargos por la presunta comisión de delitos contra la seguridad informática y blanqueo de capitales, y el Juzgado de Garantías ordenó su detención provisional. Según el Ministerio Público, la mujer fue aprehendida al ingresar al país por el Aeropuerto Internacional de Tocumen, en atención a una alerta roja emitida como parte de una investigación iniciada en 2020.
-  Según Infobae, el Ministerio Público no había detallado públicamente qué datos resultaron comprometidos, cuántos registros incluían las bases ni quiénes habrían adquirido la información. La imputación no equivale a una condena y la imputada conserva la presunción de inocencia.
+  Según Infobae, el Ministerio Público no había detallado públicamente qué datos resultaron comprometidos, cuántos registros incluían las bases ni quiénes habrían adquirido la información, y los fiscales aún debían establecer el origen de las bases, su contenido y la ruta seguida para comercializarlas; las fuentes no precisan si la información proviene de sistemas del TE. La imputación no equivale a una condena y la imputada conserva la presunción de inocencia.
 datos_expuestos:
   - otros
-datos_expuestos_detalle: Bases de datos con información del TE y de otras entidades del Estado, según el Ministerio Público. No se ha informado qué campos incluían ni cuántos registros contenían.
+datos_expuestos_detalle: Bases de datos con información del TE y de otras entidades del Estado, según el Ministerio Público. No se ha informado qué campos incluían, cuántos registros contenían ni si provienen de sistemas del TE.
 respuesta_entidad: |
   Las fuentes consultadas no recogen un pronunciamiento del TE sobre la investigación. El caso quedó a cargo de la Fiscalía Superior Especializada en Delitos contra la Propiedad Intelectual y Seguridad Informática.
 recomendaciones: |

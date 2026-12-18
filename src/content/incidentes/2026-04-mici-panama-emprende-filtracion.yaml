@@ -5,16 +5,16 @@ tipo_incidente: filtracion
 fecha_publicacion: 2026-04-25
 riesgo: medio
 titulo: Incidente de ciberseguridad en la plataforma Panamá Emprende tras alertas de filtración de datos
-resumen: El MICI inició una verificación técnica tras alertas sobre datos vinculados a Panamá Emprende publicados en foros. La AIG confirmó el incidente, aunque no se ha precisado qué información se divulgó.
+resumen: El MICI inició una verificación técnica tras una alerta sobre la presunta publicación en foros de datos vinculados a Panamá Emprende. El administrador de la AIG confirmó el incidente y afirmó que la información que pudo quedar expuesta no estaba actualizada e incluye datos ya públicos; esa descripción no ha sido verificada de forma independiente.
 hechos: |
   El 25 de abril de 2026, el Ministerio de Comercio e Industrias (MICI) informó que inició, en coordinación con la Autoridad Nacional para la Innovación Gubernamental (AIG), una verificación técnica tras una alerta sobre la presunta publicación de información vinculada a Panamá Emprende.
   Panamá Emprende es la plataforma oficial para tramitar el Aviso de Operación al iniciar actividades comerciales o industriales; también se utiliza para inscribir a transportistas en el subsidio al combustible.
-  Según Newsroom Panama, el administrador de la AIG confirmó el incidente y calificó su impacto como bajo. En mayo de 2026, la AIG incluyó al MICI entre cinco instituciones del Estado afectadas por incidentes cibernéticos de alto impacto y afirmó que la información sustraída en esos casos era de dominio público.
+  Según La Prensa, el administrador de la AIG confirmó el incidente, calificó su impacto como bajo y explicó que se investigaba un patrón de intrusiones prolongadas en servidores del Estado. Añadió que la información que pudo quedar expuesta no estaba actualizada e incluye datos ya públicos, como nombres de empresas y avisos de operación. En mayo de 2026, la prensa incluyó al MICI entre cinco instituciones del Estado citadas por la AIG tras incidentes cibernéticos con potencial de mayor impacto, aunque la AIG sostuvo que la información sustraída en esos casos era de dominio público.
 datos_expuestos:
   - otros
-datos_expuestos_detalle: No se ha informado públicamente qué datos contenía la publicación. La plataforma gestiona avisos de operación de negocios y el registro de transportistas para el subsidio al combustible.
+datos_expuestos_detalle: La alerta se refería a la presunta publicación de la base de datos de Panamá Emprende, que gestiona avisos de operación de negocios y el registro de transportistas para el subsidio al combustible. Según el administrador de la AIG, la información que pudo quedar expuesta no estaba actualizada e incluye datos ya públicos, como nombres de empresas y avisos de operación; esa descripción no ha sido verificada de forma independiente y no se ha informado qué datos contenía la publicación.
 respuesta_entidad: |
-  El MICI indicó en abril de 2026 que la revisión buscaba determinar la veracidad y el alcance de los datos divulgados y que comunicaría los resultados por sus canales oficiales. La AIG calificó el impacto como bajo y afirmó que el Gobierno no negociaría pagos por datos extraídos.
+  El MICI indicó en abril de 2026 que la revisión buscaba determinar la veracidad y el alcance de los datos divulgados y que comunicaría los resultados por sus canales oficiales. La AIG calificó el impacto como bajo. En mayo de 2026, la AIG afirmó en términos generales que el Gobierno no negociaría ni pagaría por la recuperación de datos extraídos.
 recomendaciones: |
   - Si registró un negocio o se inscribió en el subsidio al combustible a través de Panamá Emprende, desconfíe de mensajes que mencionen esos trámites para pedirle datos o pagos.
   - Verifique cualquier comunicación sobre su Aviso de Operación directamente en los canales oficiales del MICI.
@@ -36,4 +36,10 @@ fuentes:
     medio: Panamá América
     fecha: 2026-05-11
     tipo: prensa
-fecha_revision: 2026-12-17
+  - titulo: "Panamá Emprende sufre ataque cibernético; MICI y la AIG investigan"
+    url: https://www.prensa.com/economia/panama-emprende-sufre-ataque-cibernetico-mici-y-la-aig-investigan/
+    url_archivo: https://web.archive.org/web/20260516091402/https://www.prensa.com/economia/panama-emprende-sufre-ataque-cibernetico-mici-y-la-aig-investigan/
+    medio: La Prensa
+    fecha: 2026-04-25
+    tipo: prensa
+fecha_revision: 2026-12-18

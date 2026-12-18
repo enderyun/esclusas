@@ -8,8 +8,8 @@ titulo: Incidente de ciberseguridad en parte de la infraestructura tecnológica 
 resumen: El Metro de Panamá confirmó un incidente de ciberseguridad en parte de su infraestructura tecnológica. No informó qué sistemas fueron afectados ni si hubo acceso a datos de usuarios.
 hechos: |
   El 1 de agosto de 2026, el Metro de Panamá informó en un comunicado que había detectado un incidente de ciberseguridad en parte de su infraestructura tecnológica, sin precisar la fecha.
-  La empresa estatal indicó que activó sus protocolos de respuesta y aplicó medidas de contención y mitigación con apoyo de su equipo de seguridad informática y de las autoridades competentes. Según La Estrella de Panamá, la entidad aseguró que el incidente no afectó la operación de los trenes ni el servicio a los usuarios.
-  El comunicado no detalló qué sistemas fueron afectados ni si hubo acceso no autorizado a información institucional o de usuarios. En agosto de 2026, la investigación técnica para determinar el alcance seguía abierta.
+  La empresa estatal indicó que activó sus protocolos de respuesta y aplicó medidas de contención y mitigación con apoyo de su equipo de seguridad informática y de las autoridades competentes. La Prensa reportó, citando fuentes no identificadas, que el servicio operaba con normalidad; el comunicado del Metro no precisó si hubo impacto en la operación.
+  El comunicado no detalló qué sistemas fueron afectados ni si hubo acceso no autorizado a información institucional o de usuarios. Al 3 de agosto de 2026, fecha de la última fuente consultada, la investigación técnica para determinar el alcance seguía abierta.
 datos_expuestos:
   - otros
 datos_expuestos_detalle: El Metro de Panamá no ha informado qué sistemas o datos resultaron afectados. Esta ficha se actualizará si la entidad divulga el alcance del incidente.
@@ -42,4 +42,4 @@ fuentes:
     medio: Estrategia & Negocios (EFE)
     fecha: 2026-08-03
     tipo: prensa
-fecha_revision: 2026-12-17
+fecha_revision: 2026-12-18
