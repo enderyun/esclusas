@@ -14,15 +14,78 @@
  *
  * This module must not import `astro:content`: Node runs it directly.
  */
+import { lookup as dnsLookup, type LookupAddress, type LookupAllOptions, type LookupOneOptions } from 'node:dns';
 import { readFileSync } from 'node:fs';
-import { incidenteSchema } from './schemas.ts';
+import http from 'node:http';
+import https from 'node:https';
+import { BlockList, isIP } from 'node:net';
+import { FORBIDDEN_URL_CHARS, incidenteSchema, publicUrlProblem } from './schemas.ts';
 import { listRecordFiles, parseRecord } from './yaml-loader.ts';
 
 export const USER_AGENT = 'EsclusasLinkChecker/1.0 (+https://esclusas.org/criterios/)';
 export const MAX_REDIRECTS = 5;
 
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
-const DEFAULT_OPTIONS: Required<CheckOptions> = { concurrency: 3, timeoutMs: 15_000, hostDelayMs: 1_000 };
+const NON_PUBLIC_IP_CODE = 'ERR_NON_PUBLIC_IP';
+const DEFAULT_OPTIONS = { concurrency: 3, timeoutMs: 15_000, hostDelayMs: 1_000, allowPrivateTargets: false };
+
+// RFC 6890 / IANA special-purpose IPv4 and IPv6 ranges that must never be contacted by the link checker.
+const NON_PUBLIC_IPS = new BlockList();
+for (const [address, prefix] of [
+  ['0.0.0.0', 8],
+  ['10.0.0.0', 8],
+  ['100.64.0.0', 10],
+  ['127.0.0.0', 8],
+  ['169.254.0.0', 16],
+  ['172.16.0.0', 12],
+  ['192.0.0.0', 24],
+  ['192.0.2.0', 24],
+  ['192.88.99.0', 24],
+  ['192.168.0.0', 16],
+  ['198.18.0.0', 15],
+  ['198.51.100.0', 24],
+  ['203.0.113.0', 24],
+  ['224.0.0.0', 4],
+  ['240.0.0.0', 4],
+] as const) {
+  NON_PUBLIC_IPS.addSubnet(address, prefix, 'ipv4');
+}
+for (const [address, prefix] of [
+  ['::', 96],
+  ['::ffff:0:0:0', 96],
+  ['64:ff9b::', 96],
+  ['64:ff9b:1::', 48],
+  ['100::', 64],
+  ['2001::', 32],
+  ['2001:2::', 48],
+  ['2001:10::', 28],
+  ['2001:20::', 28],
+  ['2001:db8::', 32],
+  ['2002::', 16],
+  ['3fff::', 20],
+  ['5f00::', 16],
+  ['fc00::', 7],
+  ['fe80::', 10],
+  ['fec0::', 10],
+  ['ff00::', 8],
+] as const) {
+  NON_PUBLIC_IPS.addSubnet(address, prefix, 'ipv6');
+}
+
+/** Returns true when `address` is loopback, link-local, private, reserved, zone-scoped, or not a valid IP. */
+export function isNonPublicIp(address: string): boolean {
+  if (address.includes('%')) return true;
+  const family = isIP(address);
+  if (family === 4) return NON_PUBLIC_IPS.check(address, 'ipv4');
+  if (family === 6) return NON_PUBLIC_IPS.check(address, 'ipv6');
+  return true;
+}
+
+export type LookupFn = (
+  hostname: string,
+  options: LookupOneOptions | LookupAllOptions,
+  callback: (error: NodeJS.ErrnoException | null, address: string | LookupAddress[], family?: number) => void,
+) => void;
 
 export type LinkKind = 'source' | 'archive';
 export type LinkStatus = 'ok' | 'blocked' | 'broken';
@@ -70,6 +133,10 @@ export interface CheckOptions {
   timeoutMs?: number;
   /** Pause between two requests to the same host. */
   hostDelayMs?: number;
+  /** Allow loopback, private, and explicit-port targets (local tests only). */
+  allowPrivateTargets?: boolean;
+  /** Custom DNS lookup function (tests only). */
+  lookup?: LookupFn;
 }
 
 /**
@@ -138,53 +205,168 @@ function createHostQueue(delayMs: number): HostQueue {
   };
 }
 
-async function request(url: URL, method: 'HEAD' | 'GET', timeoutMs: number): Promise<Response> {
-  const response = await fetch(url, {
-    method,
-    redirect: 'manual',
-    headers: { 'user-agent': USER_AGENT },
-    signal: AbortSignal.timeout(timeoutMs),
-  });
-  // Only the status line and the headers matter: drop the body at once.
-  await response.body?.cancel();
-  return response;
+const defaultLookup: LookupFn = (hostname, options, callback) => {
+  if (options.all) {
+    dnsLookup(hostname, options, (error, addresses) => callback(error, addresses));
+  } else {
+    dnsLookup(hostname, options, (error, address, family) => callback(error, address, family));
+  }
+};
+
+function nonPublicIpError(): NodeJS.ErrnoException {
+  return Object.assign(new Error('non-public resolved address'), { code: NON_PUBLIC_IP_CODE });
 }
 
-/** The next URL of a redirect, or undefined when the Location header is missing, invalid, or not http(s). */
-function redirectTarget(location: string | null, base: URL): URL | undefined {
-  if (location === null || !URL.canParse(location, base)) return undefined;
+/** Wraps `baseLookup` so every resolved address is checked against `isNonPublicIp` before connecting. */
+function createSafeLookup(baseLookup: LookupFn): LookupFn {
+  return (hostname, options, callback) => {
+    const wantAll = Boolean(options && typeof options === 'object' && options.all);
+    const query: LookupAllOptions = {
+      ...(options && typeof options === 'object' ? options : {}),
+      all: true,
+    };
+    baseLookup(hostname, query, (error, result, family) => {
+      if (error) {
+        callback(error, wantAll ? [] : '', 4);
+        return;
+      }
+      const entries: LookupAddress[] = Array.isArray(result)
+        ? result
+        : result
+          ? [{ address: result, family: family ?? (isIP(result) || 4) }]
+          : [];
+      if (entries.length === 0 || entries.some((entry) => isNonPublicIp(entry.address))) {
+        callback(nonPublicIpError(), wantAll ? [] : '', 4);
+        return;
+      }
+      if (wantAll) {
+        callback(null, entries);
+      } else {
+        const first = entries[0] as LookupAddress;
+        callback(null, first.address, first.family);
+      }
+    });
+  };
+}
+
+interface HttpAnswer {
+  status: number;
+  location: string | null;
+}
+
+interface RequestOptions {
+  allowPrivateTargets: boolean;
+  lookup: LookupFn;
+}
+
+function request(url: URL, method: 'HEAD' | 'GET', timeoutMs: number, options: RequestOptions): Promise<HttpAnswer> {
+  if (!options.allowPrivateTargets) {
+    const bareHost =
+      url.hostname.startsWith('[') && url.hostname.endsWith(']') ? url.hostname.slice(1, -1) : url.hostname;
+    if (isIP(bareHost) !== 0 && isNonPublicIp(bareHost)) {
+      return Promise.reject(nonPublicIpError());
+    }
+  }
+  const transport = url.protocol === 'https:' ? https : http;
+  const lookup = options.allowPrivateTargets ? options.lookup : createSafeLookup(options.lookup);
+  return new Promise<HttpAnswer>((resolve, reject) => {
+    let settled = false;
+    const finish = (fn: () => void) => {
+      if (settled) return;
+      settled = true;
+      fn();
+    };
+    const req = transport.request(
+      url,
+      {
+        method,
+        headers: { 'user-agent': USER_AGENT },
+        lookup,
+        signal: AbortSignal.timeout(timeoutMs),
+      },
+      (res) => {
+        const status = res.statusCode ?? 0;
+        const location = typeof res.headers.location === 'string' ? res.headers.location : null;
+        res.on('error', () => {});
+        finish(() => resolve({ status, location }));
+        // Only the status line and the headers matter: drop the body at once.
+        res.destroy();
+      },
+    );
+    req.on('error', (error) => finish(() => reject(error)));
+    req.end();
+  });
+}
+
+function isAcceptableTargetUrl(url: URL, allowPrivateTargets: boolean): boolean {
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
+  if (allowPrivateTargets) return true;
+  return publicUrlProblem(url.href, ['http:', 'https:']) === undefined;
+}
+
+/** The next URL of a redirect, or undefined when the Location header is missing, invalid, or disallowed. */
+function redirectTarget(location: string | null, base: URL, allowPrivateTargets: boolean): URL | undefined {
+  if (location === null || location.trim() === '') return undefined;
+  if (!allowPrivateTargets && FORBIDDEN_URL_CHARS.test(location)) return undefined;
+  if (!URL.canParse(location, base)) return undefined;
   const next = new URL(location, base);
-  if (next.protocol !== 'http:' && next.protocol !== 'https:') return undefined;
   next.hash = '';
+  if (!isAcceptableTargetUrl(next, allowPrivateTargets)) return undefined;
   return next;
 }
 
-function failureReason(error: unknown, timeoutMs: number): string {
-  if (error instanceof Error && error.name === 'TimeoutError') return `timeout after ${timeoutMs} ms`;
+function errorCodeOf(error: unknown): string | undefined {
+  if (error !== null && typeof error === 'object' && 'code' in error && typeof error.code === 'string' && error.code !== '') {
+    return error.code;
+  }
+  if (error instanceof AggregateError) {
+    for (const inner of error.errors) {
+      const innerCode = errorCodeOf(inner);
+      if (innerCode) return innerCode;
+    }
+  }
   const cause = error instanceof Error ? error.cause : undefined;
-  const code =
-    cause !== null && typeof cause === 'object' && 'code' in cause && typeof cause.code === 'string' && cause.code !== ''
-      ? cause.code
-      : undefined;
+  if (cause !== null && typeof cause === 'object' && 'code' in cause && typeof cause.code === 'string' && cause.code !== '') {
+    return cause.code;
+  }
+  return undefined;
+}
+
+function failureReason(error: unknown, timeoutMs: number): string {
+  if (
+    error instanceof Error &&
+    (error.name === 'TimeoutError' || (error.cause instanceof Error && error.cause.name === 'TimeoutError'))
+  ) {
+    return `timeout after ${timeoutMs} ms`;
+  }
+  const code = errorCodeOf(error);
+  if (code === NON_PUBLIC_IP_CODE) return 'non-public resolved address';
+  const cause = error instanceof Error ? error.cause : undefined;
   const detail = code ?? (cause instanceof Error ? cause.message : error instanceof Error ? error.message : String(error));
   return `network error (${detail})`;
 }
 
 type Outcome = Omit<LinkResult, keyof LinkTarget>;
 
-async function checkLink(url: string, timeoutMs: number, onHost: HostQueue): Promise<Outcome> {
-  let current = new URL(url);
+async function checkLink(url: string, timeoutMs: number, onHost: HostQueue, options: RequestOptions): Promise<Outcome> {
   let method: 'HEAD' | 'GET' = 'HEAD';
   let httpStatus: number | null = null;
   let redirects = 0;
-  const visited = new Set([current.href]);
   const outcome = (status: LinkStatus, reason: string): Outcome => ({ status, httpStatus, method, redirects, reason });
+
+  if ((!options.allowPrivateTargets && FORBIDDEN_URL_CHARS.test(url)) || !URL.canParse(url)) {
+    return outcome('broken', 'invalid target URL');
+  }
+  let current = new URL(url);
+  current.hash = '';
+  if (!isAcceptableTargetUrl(current, options.allowPrivateTargets)) return outcome('broken', 'invalid target URL');
+  const visited = new Set([current.href]);
 
   for (;;) {
     const target = current;
-    let response: Response;
+    let response: HttpAnswer;
     try {
-      response = await onHost(target.host, () => request(target, method, timeoutMs));
+      response = await onHost(target.host, () => request(target, method, timeoutMs, options));
     } catch (error) {
       return outcome('broken', failureReason(error, timeoutMs));
     }
@@ -195,7 +377,7 @@ async function checkLink(url: string, timeoutMs: number, onHost: HostQueue): Pro
       continue;
     }
     if (REDIRECT_STATUSES.has(response.status)) {
-      const next = redirectTarget(response.headers.get('location'), target);
+      const next = redirectTarget(response.location, target, options.allowPrivateTargets);
       if (!next) return outcome('broken', 'invalid redirect target');
       if (visited.has(next.href)) return outcome('broken', 'redirect loop');
       if (redirects === MAX_REDIRECTS) return outcome('broken', `more than ${MAX_REDIRECTS} redirects`);
@@ -214,7 +396,8 @@ async function checkLink(url: string, timeoutMs: number, onHost: HostQueue): Pro
 
 /** Checks every target and returns one result per target, in the same order. */
 export async function checkLinks(targets: readonly LinkTarget[], options: CheckOptions = {}): Promise<LinkResult[]> {
-  const { concurrency, timeoutMs, hostDelayMs } = { ...DEFAULT_OPTIONS, ...options };
+  const { concurrency, timeoutMs, hostDelayMs, allowPrivateTargets } = { ...DEFAULT_OPTIONS, ...options };
+  const requestOptions: RequestOptions = { allowPrivateTargets, lookup: options.lookup ?? defaultLookup };
   const onHost = createHostQueue(hostDelayMs);
   const results: LinkResult[] = [];
   let next = 0;
@@ -223,7 +406,7 @@ export async function checkLinks(targets: readonly LinkTarget[], options: CheckO
       const index = next;
       next += 1;
       const target = targets[index] as LinkTarget;
-      results[index] = { ...target, ...(await checkLink(target.url, timeoutMs, onHost)) };
+      results[index] = { ...target, ...(await checkLink(target.url, timeoutMs, onHost, requestOptions)) };
     }
   };
   await Promise.all(Array.from({ length: Math.min(concurrency, targets.length) }, worker));

@@ -17,7 +17,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
-import { checkLinks, collectLinks } from '../src/lib/link-check.ts';
+import { checkLinks, collectLinks, isNonPublicIp } from '../src/lib/link-check.ts';
 
 const REPO_ROOT = resolve(import.meta.dirname, '..');
 const CHECK_LINKS = join(REPO_ROOT, 'scripts', 'check-links.ts');
@@ -129,7 +129,7 @@ test('HEAD comes first, GET only after 405 or 501, and every answer is ok, block
 
   try {
     const urls = Object.keys(expected).map((path) => `${site.origin}${path}`);
-    const results = await checkLinks(urls.map(target), { timeoutMs: 300, hostDelayMs: 0 });
+    const results = await checkLinks(urls.map(target), { timeoutMs: 300, hostDelayMs: 0, allowPrivateTargets: true });
 
     assert.deepEqual(
       results.map((result) => result.url),
@@ -190,7 +190,12 @@ test('at most three requests run at once, one per host, and each host waits betw
   try {
     // Interleaved by host, so that three workers can run on three hosts at once.
     const targets = [0, 1, 2].flatMap((index) => hosts.map(({ server }) => target(`${server.origin}/nota-${index}`)));
-    const results = await checkLinks(targets, { concurrency: 3, hostDelayMs: HOST_DELAY_MS, timeoutMs: 5_000 });
+    const results = await checkLinks(targets, {
+      concurrency: 3,
+      hostDelayMs: HOST_DELAY_MS,
+      timeoutMs: 5_000,
+      allowPrivateTargets: true,
+    });
 
     assert.deepEqual(new Set(results.map((result) => result.status)), new Set(['ok']));
     assert.equal(maxInFlight, 3, 'Expected three requests in flight at most, and at least once');
@@ -426,5 +431,311 @@ test('the command line checks the records, writes the Markdown and JSON reports,
     await proxy.close();
     rmSync(workspace, { recursive: true, force: true });
     rmSync(healthy, { recursive: true, force: true });
+  }
+});
+
+test('non-public IP classifier blocks loopback, link-local, private, mapped, and invalid addresses while allowing public IPs', () => {
+  const blocked = [
+    '0.0.0.0',
+    '10.0.0.1',
+    '100.64.0.1',
+    '127.0.0.1',
+    '127.255.255.254',
+    '169.254.169.254',
+    '172.16.0.1',
+    '172.31.255.255',
+    '192.168.1.1',
+    '198.18.0.1',
+    '224.0.0.1',
+    '240.0.0.1',
+    '255.255.255.255',
+    '::',
+    '::1',
+    '::127.0.0.1',
+    '::ffff:127.0.0.1',
+    '::ffff:7f00:1',
+    '::ffff:169.254.169.254',
+    '::ffff:a9fe:a9fe',
+    '::ffff:10.0.0.1',
+    '::ffff:0:127.0.0.1',
+    '64:ff9b::127.0.0.1',
+    '64:ff9b::a9fe:a9fe',
+    'fe80::1',
+    'fe80::1%eth0',
+    'fc00::1',
+    'fd12:3456::1',
+    'ff02::1',
+    '2001:db8::1',
+    'not-an-ip',
+  ];
+  for (const ip of blocked) {
+    assert.equal(isNonPublicIp(ip), true, `Expected ${ip} to be classified as non-public`);
+  }
+
+  const allowed = [
+    '1.1.1.1',
+    '8.8.8.8',
+    '93.184.216.34',
+    '172.32.0.1',
+    '100.128.0.1',
+    '2001:4860:4860::8888',
+    '2606:4700:4700::1111',
+    '::ffff:93.184.216.34',
+  ];
+  for (const ip of allowed) {
+    assert.equal(isNonPublicIp(ip), false, `Expected ${ip} to be classified as public`);
+  }
+});
+
+test('default options refuse non-public initial URLs and non-public DNS resolutions before connecting', async () => {
+  let lookupCalls = 0;
+  const blockedUrls = [
+    'http://127.0.0.1/secret',
+    'http://[::1]/secret',
+    'http://169.254.169.254/latest/meta-data/',
+    'http://localhost/admin',
+    'http://sub.localhost/admin',
+    'http://intranet/health',
+    'https://diario.example.org:8443/probe',
+    'https://user:pass@diario.example.org/private',
+    'https://pastebin.com/raw/abc',
+    'ftp://files.example.org/nota',
+  ];
+  const initialResults = await checkLinks(blockedUrls.map(target), {
+    hostDelayMs: 0,
+    lookup: (_host, _opts, cb) => {
+      lookupCalls += 1;
+      cb(null, [{ address: '93.184.216.34', family: 4 }]);
+    },
+  });
+  assert.equal(lookupCalls, 0, 'Expected non-public target URLs to be rejected before DNS resolution');
+  for (const result of initialResults) {
+    assert.equal(result.status, 'broken', result.url);
+    assert.equal(result.httpStatus, null, result.url);
+    assert.equal(result.reason, 'invalid target URL', result.url);
+  }
+
+  // Public hostnames that resolve to loopback, link-local, private, or mixed addresses are refused before connecting.
+  const answersByHost = new Map([
+    ['loopback.example.org', [{ address: '127.0.0.1', family: 4 }]],
+    ['imds.example.org', [{ address: '169.254.169.254', family: 4 }]],
+    ['v6loopback.example.org', [{ address: '::1', family: 6 }]],
+    ['v4mapped.example.org', [{ address: '::ffff:127.0.0.1', family: 6 }]],
+    [
+      'mixed.example.org',
+      [
+        { address: '93.184.216.34', family: 4 },
+        { address: '127.0.0.1', family: 4 },
+      ],
+    ],
+  ]);
+  const dnsTargets = [...answersByHost.keys()].map((host) => target(`http://${host}/nota`));
+  const dnsResults = await checkLinks(dnsTargets, {
+    hostDelayMs: 0,
+    timeoutMs: 1_000,
+    lookup: (host, opts, cb) => {
+      const addresses = answersByHost.get(host) ?? [];
+      if (opts && typeof opts === 'object' && opts.all) cb(null, addresses);
+      else if (addresses[0]) cb(null, addresses[0].address, addresses[0].family);
+      else cb(Object.assign(new Error('not found'), { code: 'ENOTFOUND' }), '', 4);
+    },
+  });
+  for (const result of dnsResults) {
+    assert.equal(result.status, 'broken', result.url);
+    assert.equal(result.httpStatus, null, result.url);
+    assert.equal(result.reason, 'non-public resolved address', result.url);
+    assert.doesNotMatch(result.reason, /127\.0\.0\.1|169\.254\.169\.254|::1/);
+  }
+});
+
+test('the CLI refuses redirects to IP literals, localhost, single labels, explicit ports, credentials, and blocked domains', async () => {
+  const disallowedRedirects = [
+    ['loopback-port', 'http://127.0.0.1:8080/secret'],
+    ['ipv6-loopback', 'http://[::1]/secret'],
+    ['imds', 'http://169.254.169.254/latest/meta-data/'],
+    ['localhost', 'http://localhost/admin'],
+    ['sub-localhost', 'http://app.localhost/admin'],
+    ['single-label', 'http://intranet/health'],
+    ['explicit-port', 'https://diario.example.org:8443/probe'],
+    ['port-mismatch', 'https://diario.example.org:80/probe'],
+    ['credentials', 'https://user:pass@diario.example.org/private'],
+    ['blocked-domain', 'https://pastebin.com/raw/abc'],
+    ['ftp-scheme', 'ftp://files.example.org/nota'],
+    ['empty-location', ''],
+  ];
+  const answers = Object.fromEntries(
+    disallowedRedirects.map(([slug, location]) => [`http://${slug}.example.org/nota`, [302, { location }]]),
+  );
+  const proxy = await startServer((req, res) => {
+    const [status, headers] = answers[req.url] ?? [404];
+    res.writeHead(status, headers).end();
+  });
+  const workspace = mkdtempSync(join(tmpdir(), 'esclusas-links-ssrf-'));
+
+  try {
+    writeIncident(
+      join(workspace, 'src', 'content', 'incidentes'),
+      '2026-01-ssrf-prueba',
+      disallowedRedirects.map(([slug]) => ({
+        titulo: `Redireccion ${slug}`,
+        url: `http://${slug}.example.org/nota`,
+      })),
+    );
+    const jsonPath = join(workspace, 'report.json');
+    const run = await checkLinksCli(['--format', 'json', '--json-summary', jsonPath], {
+      cwd: workspace,
+      proxy: proxy.origin,
+    });
+    assert.equal(run.status, 0, run.output);
+
+    const report = JSON.parse(readFileSync(jsonPath, 'utf-8'));
+    assert.equal(report.summary.checked, disallowedRedirects.length);
+    assert.equal(report.summary.broken, disallowedRedirects.length);
+    for (const result of report.results) {
+      assert.equal(result.status, 'broken', result.url);
+      assert.equal(result.httpStatus, 302, result.url);
+      assert.equal(result.redirects, 0, result.url);
+      assert.equal(result.reason, 'invalid redirect target', result.url);
+    }
+
+    // No request was ever sent for any disallowed redirect target.
+    assert.deepEqual(
+      proxy.requests.map((request) => request.url).sort(),
+      Object.keys(answers).sort(),
+    );
+    assert.deepEqual(proxy.tunnels, []);
+  } finally {
+    await proxy.close();
+    rmSync(workspace, { recursive: true, force: true });
+  }
+});
+
+test('initial URLs and redirects reject forbidden URL chars, exotic IPv4, trailing dots, and scheme-relative/backslash bypasses while allowing uppercase and relative redirects', async () => {
+  let lookupCalls = 0;
+  const badInitialUrls = [
+    'http://0x7f000001/secret',
+    'http://2130706433/secret',
+    'http://0177.0.0.1/secret',
+    'http://127.1/secret',
+    'http://93.184.216.34/public-ip-literal',
+    'http://[2606:4700:4700::1111]/public-v6-literal',
+    'http://localhost./admin',
+    'http://diario.example.org./nota',
+    'http://diario.ex\tample.org/nota',
+    'http://diario.example.org/nota\u202erlo',
+    'http://diario.example.org/nota\u0000null',
+    'http://diario.example.org/nota\u0085c1',
+    'http://diario.example.org/nota\u200bzwsp',
+    'http://diario.example.org/nota con espacio',
+    '  http://diario.example.org/nota  ',
+  ];
+  const initial = await checkLinks(badInitialUrls.map(target), {
+    hostDelayMs: 0,
+    lookup: (_host, _opts, cb) => {
+      lookupCalls += 1;
+      cb(null, [{ address: '93.184.216.34', family: 4 }]);
+    },
+  });
+  assert.equal(lookupCalls, 0);
+  for (const result of initial) {
+    assert.equal(result.status, 'broken', result.url);
+    assert.equal(result.reason, 'invalid target URL', result.url);
+  }
+
+  const disallowed = [
+    ['ipv4-hex', 'http://0x7f000001/secret'],
+    ['ipv4-dec', 'http://2130706433/secret'],
+    ['ipv4-octal', 'http://0177.0.0.1/secret'],
+    ['trailing-dot-local', 'http://localhost./admin'],
+    ['trailing-dot-host', 'http://diario.example.org./ok'],
+    ['proto-rel-ip', '//127.0.0.1/secret'],
+    ['proto-rel-local', '//localhost/admin'],
+    ['backslash-ip', '\\\\127.0.0.1/secret'],
+    ['slash-backslash-ip', '/\\127.0.0.1/secret'],
+    ['triple-slash-ip', '///127.0.0.1/secret'],
+    ['ws-location', '   '],
+    ['tab-in-host', 'http://diario.ex\tample.org/ok'],
+    ['c1-ctrl', 'http://diario.example.org/ok\u0085x'],
+    ['space-in-location', 'http://diario.example.org/ok x'],
+  ];
+  const allowed = [
+    ['upper-host', 'HTTP://DIARIO.EXAMPLE.ORG/ok'],
+    ['relative-path', '/ok'],
+    ['proto-rel-public', '//diario.example.org/ok'],
+  ];
+  const answers = {
+    'http://diario.example.org/ok': [200],
+    'http://relative-path.example.org/ok': [200],
+    ...Object.fromEntries(
+      [...disallowed, ...allowed].map(([slug, loc]) => [`http://${slug}.example.org/start`, [302, { location: loc }]]),
+    ),
+  };
+  const proxy = await startServer((req, res) => {
+    const [status, headers] = answers[req.url] ?? [404];
+    res.writeHead(status, headers).end();
+  });
+  const workspace = mkdtempSync(join(tmpdir(), 'esclusas-links-s1-edge-'));
+  try {
+    writeIncident(
+      join(workspace, 'src', 'content', 'incidentes'),
+      '2026-01-s1-edge',
+      [...disallowed, ...allowed].map(([slug]) => ({ titulo: slug, url: `http://${slug}.example.org/start` })),
+    );
+    const run = await checkLinksCli(['--format', 'json'], { cwd: workspace, proxy: proxy.origin });
+    assert.equal(run.status, 0, run.output);
+    const byUrl = new Map(JSON.parse(run.stdout).results.map((result) => [result.url, result]));
+    for (const [slug] of disallowed) {
+      const result = byUrl.get(`http://${slug}.example.org/start`);
+      assert.equal(result.status, 'broken', slug);
+      assert.equal(result.redirects, 0, slug);
+      assert.equal(result.reason, 'invalid redirect target', slug);
+    }
+    for (const [slug] of allowed) {
+      const result = byUrl.get(`http://${slug}.example.org/start`);
+      assert.equal(result.status, 'ok', slug);
+      assert.equal(result.redirects, 1, slug);
+    }
+  } finally {
+    await proxy.close();
+    rmSync(workspace, { recursive: true, force: true });
+  }
+});
+
+test('async, empty, single-string, NAT64, and HTTPS non-public DNS resolutions are refused without leaking IPs', async () => {
+  const answersByHost = new Map([
+    ['empty-sync.example.org', { mode: 'sync-empty' }],
+    ['empty-async.example.org', { mode: 'async-empty' }],
+    ['single-str.example.org', { mode: 'single', address: '10.0.0.5', family: 4 }],
+    ['nat64.example.org', { mode: 'async', entries: [{ address: '64:ff9b::169.254.169.254', family: 6 }] }],
+    [
+      'mix-mapped.example.org',
+      {
+        mode: 'async',
+        entries: [
+          { address: '93.184.216.34', family: 4 },
+          { address: '::ffff:7f00:1', family: 6 },
+        ],
+      },
+    ],
+  ]);
+  const targets = [
+    ...[...answersByHost.keys()].map((host) => target(`http://${host}/nota`)),
+    target('https://nat64.example.org/nota'),
+  ];
+  const results = await checkLinks(targets, {
+    hostDelayMs: 0,
+    timeoutMs: 1_000,
+    lookup: (host, opts, cb) => {
+      const entry = answersByHost.get(host);
+      if (entry.mode === 'sync-empty') return cb(null, opts?.all ? [] : '', 4);
+      if (entry.mode === 'async-empty') return setImmediate(() => cb(null, opts?.all ? [] : '', 4));
+      if (entry.mode === 'single') return cb(null, entry.address, entry.family);
+      return setImmediate(() => cb(null, entry.entries));
+    },
+  });
+  for (const result of results) {
+    assert.equal(result.status, 'broken', result.url);
+    assert.equal(result.httpStatus, null, result.url);
+    assert.equal(result.reason, 'non-public resolved address', result.url);
   }
 });
