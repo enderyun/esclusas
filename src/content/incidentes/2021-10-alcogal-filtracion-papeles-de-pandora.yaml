@@ -1,0 +1,50 @@
+id: 2021-10-alcogal-filtracion-papeles-de-pandora
+entidad_id: alcogal
+estado: confirmado
+tipo_incidente: filtracion
+fecha_publicacion: "2021-10-03"
+riesgo: alto
+personas_afectadas: "No determinado. Los registros contienen información sobre más de 14,000 entidades offshore creadas por la firma para más de 15,000 clientes, según el Consorcio Internacional de Periodistas de Investigación (ICIJ)."
+titulo: Filtración de más de dos millones de archivos de ALCOGAL (Papeles de Pandora)
+resumen: "El 3 de octubre de 2021, el Consorcio Internacional de Periodistas de Investigación (ICIJ) publicó los Papeles de Pandora y señaló que más de dos millones de sus 11.9 millones de registros provenían de la firma panameña Alemán, Cordero, Galindo & Lee (ALCOGAL). ALCOGAL rechazó las publicaciones."
+hechos: |
+  El 3 de octubre de 2021, el ICIJ y más de 150 medios publicaron los Papeles de Pandora, una investigación basada en más de 11.9 millones de registros confidenciales (2.94 terabytes) de 14 proveedores de servicios offshore. Según el ICIJ, más de dos millones de esos archivos provenían de ALCOGAL.
+  El ICIJ informó que los registros contenían información sobre más de 14,000 entidades offshore creadas por ALCOGAL para más de 15,000 clientes, en su mayoría desde 1996. Para el conjunto de los 14 proveedores, el consorcio describió documentos, imágenes, correos electrónicos y hojas de cálculo, entre ellos pasaportes, estados de cuenta bancarios, declaraciones de impuestos y registros de constitución de sociedades, además de datos sobre beneficiarios finales, accionistas y directores. Las fuentes revisadas no detallan qué categorías corresponden específicamente a ALCOGAL.
+  Según Revista Estrategia & Negocios, ALCOGAL emitió el 3 de octubre de 2021 un comunicado en el que calificó las publicaciones de «conjeturas, imprecisiones y falsedades» y afirmó que su auditoría interna no encontró evidencia de incumplimiento en los casos mencionados por el ICIJ. En una carta al consorcio, citada por el ICIJ, la firma señaló que la constitución de sociedades era solo uno de los aspectos de sus servicios jurídicos y que operaba en cumplimiento de los requisitos de cada jurisdicción.
+  Las fuentes revisadas no indican cómo se obtuvieron los registros ni consta que la firma haya reconocido o negado la autenticidad de los archivos.
+datos_expuestos:
+  - financieros
+  - otros
+datos_expuestos_detalle: Registros corporativos y de clientes de la firma, así como informes y notas internas con información sobre beneficiarios finales, según el ICIJ. Para el conjunto de los 14 proveedores, el consorcio menciona además pasaportes, estados de cuenta bancarios y declaraciones de impuestos.
+respuesta_entidad: |
+  Según Revista Estrategia & Negocios y La Tercera, ALCOGAL rechazó las publicaciones mediante un comunicado y afirmó que su auditoría interna no había hallado incumplimientos y que, desde su fundación en 1985, no había enfrentado cargos relacionados con actividades indebidas. En una carta al ICIJ, la firma afirmó que operaba en cumplimiento de los requisitos aplicables en cada jurisdicción. En las fuentes revisadas no consta que se haya notificado a las personas cuyos datos figuran en los registros ni que se hayan informado medidas de seguridad adoptadas tras la filtración.
+recomendaciones: |
+  - Si fue cliente de ALCOGAL o de sociedades constituidas por la firma, consulte con su abogado qué información conserva esa entidad y quién tiene acceso a ella.
+  - Desconfíe de correos, llamadas o mensajes en nombre de la firma, de periodistas o de autoridades que soliciten documentos, contraseñas o pagos.
+  - Si su nombre figura en las publicaciones del ICIJ, solicite asesoría legal para evaluar su situación y ejercer sus derechos sobre sus datos personales.
+fuentes:
+  - titulo: When Latin America’s elite wanted to hide their wealth, they turned to this Panama firm
+    url: https://www.icij.org/investigations/pandora-papers/alcogal-panama-latin-america-politicians/
+    url_archivo: https://web.archive.org/web/20211003165709/https://www.icij.org/investigations/pandora-papers/alcogal-panama-latin-america-politicians/
+    medio: ICIJ
+    fecha: "2021-10-03"
+    tipo: investigacion
+  - titulo: "Pandora Papers: An offshore data tsunami"
+    url: https://www.icij.org/investigations/pandora-papers/about-pandora-papers-leak-dataset/
+    url_archivo: https://web.archive.org/web/20211003180415/https://www.icij.org/investigations/pandora-papers/about-pandora-papers-leak-dataset/
+    medio: ICIJ
+    fecha: "2021-10-03"
+    tipo: investigacion
+  - titulo: "Pandora Papers: Firma panameña Alcogal se pronuncia y rechaza publicaciones"
+    url: https://www.revistaeyn.com/empresasymanagement/pandora-papers-firma-panamena-alcogal-se-pronuncia-y-rechaza-publicaciones-AOEN1496723
+    url_archivo: https://web.archive.org/web/20240421134444/https://www.revistaeyn.com/empresasymanagement/pandora-papers-firma-panamena-alcogal-se-pronuncia-y-rechaza-publicaciones-AOEN1496723
+    medio: Revista Estrategia & Negocios
+    fecha: "2021-10-04"
+    tipo: prensa
+  - titulo: Alcogal, el bufete de abogados que está en el ojo del huracán por los Pandora Papers
+    url: https://www.latercera.com/la-tercera-pm/noticia/alcogal-el-bufete-de-abogados-que-esta-en-el-ojo-del-huracan-por-los-pandora-papers/LHJGDNVU6ZFPVPASXYB2OXKQRA/
+    url_archivo: https://web.archive.org/web/20211004194137/https://www.latercera.com/la-tercera-pm/noticia/alcogal-el-bufete-de-abogados-que-esta-en-el-ojo-del-huracan-por-los-pandora-papers/LHJGDNVU6ZFPVPASXYB2OXKQRA/
+    medio: La Tercera
+    fecha: "2021-10-04"
+    tipo: prensa
+fecha_revision: "2026-12-18"

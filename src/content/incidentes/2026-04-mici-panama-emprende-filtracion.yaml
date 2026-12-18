@@ -1,0 +1,39 @@
+id: 2026-04-mici-panama-emprende-filtracion
+entidad_id: ministerio-de-comercio-e-industrias
+estado: confirmado
+tipo_incidente: filtracion
+fecha_publicacion: 2026-04-25
+riesgo: medio
+titulo: Incidente de ciberseguridad en la plataforma Panamá Emprende tras alertas de filtración de datos
+resumen: El MICI inició una verificación técnica tras alertas sobre datos vinculados a Panamá Emprende publicados en foros. La AIG confirmó el incidente, aunque no se ha precisado qué información se divulgó.
+hechos: |
+  El 25 de abril de 2026, el Ministerio de Comercio e Industrias (MICI) informó que inició, en coordinación con la Autoridad Nacional para la Innovación Gubernamental (AIG), una verificación técnica tras una alerta sobre la presunta publicación de información vinculada a Panamá Emprende.
+  Panamá Emprende es la plataforma oficial para tramitar el Aviso de Operación al iniciar actividades comerciales o industriales; también se utiliza para inscribir a transportistas en el subsidio al combustible.
+  Según Newsroom Panama, el administrador de la AIG confirmó el incidente y calificó su impacto como bajo. En mayo de 2026, la AIG incluyó al MICI entre cinco instituciones del Estado afectadas por incidentes cibernéticos de alto impacto y afirmó que la información sustraída en esos casos era de dominio público.
+datos_expuestos:
+  - otros
+datos_expuestos_detalle: No se ha informado públicamente qué datos contenía la publicación. La plataforma gestiona avisos de operación de negocios y el registro de transportistas para el subsidio al combustible.
+respuesta_entidad: |
+  El MICI indicó en abril de 2026 que la revisión buscaba determinar la veracidad y el alcance de los datos divulgados y que comunicaría los resultados por sus canales oficiales. La AIG calificó el impacto como bajo y afirmó que el Gobierno no negociaría pagos por datos extraídos.
+recomendaciones: |
+  - Si registró un negocio o se inscribió en el subsidio al combustible a través de Panamá Emprende, desconfíe de mensajes que mencionen esos trámites para pedirle datos o pagos.
+  - Verifique cualquier comunicación sobre su Aviso de Operación directamente en los canales oficiales del MICI.
+fuentes:
+  - titulo: Mici investiga posible filtración de datos en la plataforma Panamá Emprende
+    url: https://www.laestrella.com.pa/panama/nacional/mici-investiga-posible-filtracion-de-datos-en-la-plataforma-panama-emprende-FM21875660
+    url_archivo: https://web.archive.org/web/20260425201921/https://www.laestrella.com.pa/panama/nacional/mici-investiga-posible-filtracion-de-datos-en-la-plataforma-panama-emprende-FM21875660
+    medio: La Estrella de Panamá
+    fecha: 2026-04-25
+    tipo: prensa
+  - titulo: MICI and AIG Investigate as Panama Emprende Suffers a Cyberattack
+    url: https://newsroompanama.com/2026/04/26/mici-and-aig-investigate-as-panama-emprende-suffers-a-cyberattack/
+    url_archivo: https://web.archive.org/web/20260426113419/https://newsroompanama.com/2026/04/26/mici-and-aig-investigate-as-panama-emprende-suffers-a-cyberattack/
+    medio: Newsroom Panama
+    fecha: 2026-04-26
+    tipo: prensa
+  - titulo: "AIG: 'Data confidencial no ha sido comprometida'"
+    url: https://www.panamaamerica.com.pa/tecnologia/aig-data-confidencial-no-ha-sido-comprometida-1223130
+    medio: Panamá América
+    fecha: 2026-05-11
+    tipo: prensa
+fecha_revision: 2026-12-17

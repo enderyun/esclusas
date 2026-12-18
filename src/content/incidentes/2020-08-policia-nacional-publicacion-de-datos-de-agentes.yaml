@@ -1,0 +1,46 @@
+id: 2020-08-policia-nacional-publicacion-de-datos-de-agentes
+entidad_id: policia-nacional
+estado: reportado_sin_confirmar
+tipo_incidente: filtracion
+fecha_publicacion: 2020-08-18
+riesgo: medio
+personas_afectadas: "Sin cifra oficial. La cuenta que difundió la información afirmó haber publicado datos de más de 20,500 miembros de la Policía Nacional, cifra que la institución no confirmó."
+titulo: Publicación de supuestos datos personales de miembros de la Policía Nacional
+resumen: Una cuenta anónima en redes sociales afirmó haber vulnerado los sistemas de la Policía Nacional y publicó supuestos datos de más de 20,500 de sus miembros. La institución negó que su sitio web hubiera sido vulnerado e informó que investigaba la publicación. En 2023, un tribunal declaró no culpable al hombre procesado por el caso al considerar insuficiente la prueba pericial.
+hechos: |
+  El 18 de agosto de 2020, una cuenta anónima de Twitter difundió presuntos datos de más de 20,500 miembros de la Policía Nacional. Según Metro Libre, la cuenta afirmó haber vulnerado los sistemas de la institución, tener las contraseñas y los datos de cada uno de sus miembros y haber alterado los datos de su director.
+  Según el mismo diario, voceros de la Policía Nacional afirmaron que «la página web no ha sido hackeada», pero confirmaron que se investigaba la publicación de información personal de supuestos miembros de la institución.
+  Las autoridades presentaron una denuncia ante el Ministerio Público. En enero de 2021, la Fiscalía de Propiedad Intelectual y Seguridad Informática imputó cargos a un hombre por delitos contra la seguridad informática y contra la personalidad internacional del Estado, en perjuicio de la Policía Nacional y del Ministerio de Educación (MEDUCA), por supuestamente haber obtenido de forma irregular información de las bases de datos de ambas entidades estatales, según Telemetro. En julio de 2021, una jueza de garantías elevó la investigación a causa compleja, según Crítica.
+  El 22 de julio de 2023, Crítica informó que un tribunal de juicio declaró por unanimidad no culpable al acusado. Según la jueza, la prueba pericial no permitió demostrar el delito informático y, en el caso de la Policía Nacional, «la fuente de información madre no fue debidamente analizada».
+datos_expuestos:
+  - otros
+datos_expuestos_detalle: Según la cuenta que difundió el material, datos personales y contraseñas de miembros de la Policía Nacional. La institución no confirmó su autenticidad, y el tribunal que juzgó el caso señaló que la fuente de la información no fue debidamente analizada.
+respuesta_entidad: |
+  La Policía Nacional afirmó que su página web no había sido vulnerada y confirmó que investigaba la publicación. Las autoridades presentaron una denuncia ante el Ministerio Público, que llevó el caso a juicio.
+recomendaciones: |
+  - Si es o fue miembro de la Policía Nacional, cambie las contraseñas que utilice en servicios personales e institucionales y active la verificación en dos pasos cuando esté disponible.
+  - Desconfíe de mensajes que usen sus datos de servicio para pedirle contraseñas, códigos de verificación o pagos.
+fuentes:
+  - titulo: La Policía investiga filtración de supuesta información de miembros de la entidad
+    url: https://www.metrolibre.com/nacionales/la-policia-investiga-filtracion-de-supuesta-informacion-de-miembros-de-la-entidad-MHML179588
+    medio: Metro Libre
+    fecha: 2020-08-18
+    tipo: prensa
+  - titulo: Decretan arresto domiciliario a joven imputado por presunto delito contra la seguridad informática
+    url: https://www.telemetro.com/nacionales/2021/01/14/imputan-cargos-dictan-seguridad-informatica/3639004.html
+    url_archivo: https://web.archive.org/web/20210115003510/https://www.telemetro.com/nacionales/2021/01/14/imputan-cargos-dictan-seguridad-informatica/3639004.html
+    medio: Telemetro
+    fecha: 2021-01-14
+    tipo: prensa
+  - titulo: Elevan a causa compleja hackeo a Policía y Meduca
+    url: https://www.critica.com.pa/nacional/elevan-causa-compleja-hackeo-policia-y-meduca-407165
+    medio: Crítica
+    fecha: 2021-07-09
+    tipo: prensa
+  - titulo: "¡No culpable acusado de hackear a Meduca y Policía!"
+    url: https://www.critica.com.pa/nacional/no-culpable-acusado-de-hackear-meduca-y-policia-450907
+    url_archivo: https://web.archive.org/web/20251026154300/https://www.critica.com.pa/nacional/no-culpable-acusado-de-hackear-meduca-y-policia-450907
+    medio: Crítica
+    fecha: 2023-07-22
+    tipo: prensa
+fecha_revision: "2026-12-18"

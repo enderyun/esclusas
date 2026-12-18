@@ -1,0 +1,33 @@
+id: 2026-08-tribunal-electoral-venta-de-bases-de-datos
+entidad_id: tribunal-electoral
+estado: confirmado
+tipo_incidente: filtracion
+fecha_publicacion: 2026-08-28
+riesgo: medio
+titulo: Imputación por la presunta venta de bases de datos con información del Tribunal Electoral
+resumen: El Ministerio Público imputó cargos por delitos contra la seguridad informática y blanqueo de capitales a una mujer investigada por la presunta venta de bases de datos con información del Tribunal Electoral y de otras entidades del Estado. No se ha informado qué datos incluían ni cuántas personas resultaron afectadas.
+hechos: |
+  El 28 de agosto de 2026, la Procuraduría General de la Nación informó que su Fiscalía Superior Especializada en Delitos contra la Propiedad Intelectual y Seguridad Informática logró la detención provisional de una ciudadana extranjera en una investigación relacionada con la presunta venta y comercialización de bases de datos que contenían información del Tribunal Electoral (TE) y de otras entidades del Estado.
+  En una audiencia de solicitudes múltiples, la Fiscalía le imputó cargos por la presunta comisión de delitos contra la seguridad informática y blanqueo de capitales, y el Juzgado de Garantías ordenó su detención provisional. Según el Ministerio Público, la mujer fue aprehendida al ingresar al país por el Aeropuerto Internacional de Tocumen, en atención a una alerta roja emitida como parte de una investigación iniciada en 2020.
+  Según Infobae, el Ministerio Público no había detallado públicamente qué datos resultaron comprometidos, cuántos registros incluían las bases ni quiénes habrían adquirido la información. La imputación no equivale a una condena y la imputada conserva la presunción de inocencia.
+datos_expuestos:
+  - otros
+datos_expuestos_detalle: Bases de datos con información del TE y de otras entidades del Estado, según el Ministerio Público. No se ha informado qué campos incluían ni cuántos registros contenían.
+respuesta_entidad: |
+  Las fuentes consultadas no recogen un pronunciamiento del TE sobre la investigación. El caso quedó a cargo de la Fiscalía Superior Especializada en Delitos contra la Propiedad Intelectual y Seguridad Informática.
+recomendaciones: |
+  - Desconfíe de llamadas o mensajes que usen sus datos de identidad para ofrecer créditos, premios o trámites y le pidan pagos o códigos de verificación.
+  - Si sospecha que sus datos personales se usan sin autorización, puede presentar una denuncia ante la Autoridad Nacional de Transparencia y Acceso a la Información (ANTAI).
+fuentes:
+  - titulo: PGN logró la imputación de cargos para una mujer, por delitos contra la seguridad informática y blanqueo de capitales
+    url: https://ministeriopublico.gob.pa/notas-de-prensa/pgn-logro-la-imputacion-de-cargos-para-una-mujer-por-delitos-contra-la-seguridad-informatica-y-blanqueo-de-capitales/
+    medio: Ministerio Público
+    fecha: 2026-08-28
+    tipo: oficial
+  - titulo: Tribunales en Panamá ordenan detener a mujer por crimen de estadounidense y a colombiana por robo de datos estatales
+    url: https://www.infobae.com/panama/2026/08/29/tribunales-en-panama-ordenan-detener-a-mujer-por-crimen-de-estadounidense-y-a-colombiana-por-robo-de-datos-estatales/
+    url_archivo: https://web.archive.org/web/20260829213648/https://www.infobae.com/panama/2026/08/29/tribunales-en-panama-ordenan-detener-a-mujer-por-crimen-de-estadounidense-y-a-colombiana-por-robo-de-datos-estatales/
+    medio: Infobae
+    fecha: 2026-08-29
+    tipo: prensa
+fecha_revision: "2026-12-18"

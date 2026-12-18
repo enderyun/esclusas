@@ -1,0 +1,47 @@
+id: 2021-01-mides-ransomware-registro-beneficiarios
+entidad_id: ministerio-de-desarrollo-social
+estado: confirmado
+tipo_incidente: ransomware
+fecha_publicacion: 2021-01-09
+fecha_incidente: 2021-01-06
+riesgo: medio
+titulo: Ataque de ransomware al MIDES inhabilita servidores del Registro Nacional de Beneficiarios
+resumen: Un ataque de ransomware cifró servidores del MIDES, entre ellos el del Registro Nacional de Beneficiarios de los programas de transferencias monetarias. El ministerio presentó una denuncia penal y descartó pagar un rescate.
+hechos: |
+  El 6 de enero de 2021, un ataque informático comprometió varios equipos del Ministerio de Desarrollo Social (MIDES) e inhabilitó servidores de sus programas sociales. El ministerio informó sobre el hecho en un comunicado el 9 de enero de 2021.
+  Entre los servidores afectados figuraba el del Registro Nacional de Beneficiarios, utilizado por los programas Red de Oportunidades, Ángel Guardián, 120 a los 65 y el bono de la Secretaría Nacional para el Plan de Seguridad Alimentaria y Nutricional (SENAPAN).
+  El director nacional de Inclusión del MIDES explicó que el sistema permanecía cifrado por atacantes que exigían un pago y que la información estaba «parcialmente asegurada». Según sus declaraciones, los registros afectados no incluían datos bancarios.
+  La Fiscalía Especializada en Delitos contra la Propiedad Intelectual y Seguridad Informática abrió una investigación tras la denuncia del ministerio.
+datos_expuestos:
+  - otros
+datos_expuestos_detalle: Expedientes de beneficiarios de programas sociales almacenados en el Registro Nacional de Beneficiarios. El MIDES no reportó la publicación de esa información y aclaró que no incluía datos bancarios.
+respuesta_entidad: |
+  El MIDES presentó una denuncia penal ante el Ministerio Público y coordinó con la Autoridad Nacional para la Innovación Gubernamental (AIG) y proveedores de seguridad para restablecer sus sistemas. Descartó negociar o pagar a los atacantes y aseguró que los pagos de los programas sociales continuarían.
+recomendaciones: |
+  - Si es beneficiario de un programa del MIDES, desconfíe de llamadas o mensajes que pidan datos o pagos para mantener o cobrar su beneficio.
+  - Verifique cualquier cambio en su programa directamente en las oficinas del MIDES.
+fuentes:
+  - titulo: Abren investigación por denuncia de ‘hackeo’ en el Mides
+    url: https://www.prensa.com/impresa/panorama/abren-investigacion-por-denuncia-de-hackeo-en-el-mides/
+    url_archivo: https://web.archive.org/web/20210112042826/https://www.prensa.com/impresa/panorama/abren-investigacion-por-denuncia-de-hackeo-en-el-mides/
+    medio: La Prensa
+    fecha: 2021-01-12
+    tipo: prensa
+  - titulo: Sistema informático del Mides sigue secuestrado por hackers, información está parcialmente asegurada
+    url: https://www.telemetro.com/nacionales/2021/01/11/sistema-informatico-mides-sigue-secuestrado/3628105.html
+    url_archivo: https://web.archive.org/web/20210111130635/https://www.telemetro.com/nacionales/2021/01/11/sistema-informatico-mides-sigue-secuestrado/3628105.html
+    medio: Telemetro
+    fecha: 2021-01-11
+    tipo: prensa
+  - titulo: Información del Mides sigue secuestrada; ¿Qué pasará con el próximo pago de sus programas?
+    url: https://www.panamaamerica.com.pa/sociedad/informacion-del-mides-sigue-secuestrada-que-pasara-con-el-proximo-pago-de-sus-programas-1150039
+    medio: Panamá América
+    fecha: 2021-01-11
+    tipo: prensa
+  - titulo: Ataque de ransomware afectó al Ministerio de Desarrollo Social de Panamá
+    url: https://www.welivesecurity.com/la-es/2021/01/12/ataque-ransomware-afecta-ministerio-desarrollo-social-panama/
+    url_archivo: https://web.archive.org/web/20210113025533/https://www.welivesecurity.com/la-es/2021/01/12/ataque-ransomware-afecta-ministerio-desarrollo-social-panama/
+    medio: WeLiveSecurity (ESET)
+    fecha: 2021-01-12
+    tipo: prensa
+fecha_revision: 2026-12-17

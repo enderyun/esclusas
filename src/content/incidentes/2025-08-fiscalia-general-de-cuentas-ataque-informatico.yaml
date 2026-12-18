@@ -1,0 +1,34 @@
+id: 2025-08-fiscalia-general-de-cuentas-ataque-informatico
+entidad_id: fiscalia-general-de-cuentas
+estado: confirmado
+tipo_incidente: otro
+fecha_publicacion: 2025-08-25
+riesgo: bajo
+titulo: Ataque informático contra la Fiscalía General de Cuentas revelado ante la Asamblea Nacional
+resumen: El fiscal general de Cuentas declaró ante la Comisión de Presupuesto de la Asamblea Nacional que la institución sufrió un ataque informático en marzo de 2025. No informó qué sistemas resultaron afectados ni si hubo acceso a datos.
+hechos: |
+  El 25 de agosto de 2025, durante la sustentación del presupuesto de 2026 ante la Comisión de Presupuesto de la Asamblea Nacional, el fiscal general de Cuentas declaró: «En marzo de este año la Fiscalía General de Cuentas fue hackeada, precisamente por no tener las seguridades tecnológicas que una institución de complejidad y envergadura como la Fiscalía debería tener», según TVN.
+  El fiscal atribuyó esa debilidad a las restricciones presupuestarias de la entidad. Según TVN, la Fiscalía solicitó 7.4 millones de dólares para 2026 y el Ministerio de Economía y Finanzas (MEF) recomendó 5.8 millones, un recorte del 21 %. De los 598,482 dólares solicitados para inversión, se recomendaron 303,482 y se aprobaron 129,000 para mejorar la infraestructura tecnológica, frente a los 290,000 requeridos.
+  La Prensa también reportó la comparecencia y las cifras del recorte, aunque su nota no mencionó el ataque. Según las notas consultadas, el fiscal no detalló qué sistemas resultaron afectados, si hubo acceso a expedientes o a datos personales ni qué medidas se adoptaron tras el incidente.
+datos_expuestos:
+  - otros
+datos_expuestos_detalle: La Fiscalía General de Cuentas no ha informado qué sistemas o datos resultaron afectados. Según La Prensa, entre 2020 y julio de 2025 la entidad llevó a cabo 350 investigaciones que vincularon a 891 personas. Esta ficha se actualizará si la entidad divulga el alcance del incidente.
+respuesta_entidad: |
+  Según TVN, el fiscal general de Cuentas anunció que presentaría una reconsideración ante la Comisión de Presupuesto de la Asamblea Nacional para insistir en la necesidad de reforzar el financiamiento de la institución, en especial en materia de seguridad tecnológica.
+recomendaciones: |
+  - Si es parte en un proceso ante la jurisdicción de cuentas, desconfíe de mensajes en nombre de la Fiscalía General de Cuentas que pidan pagos, datos bancarios o documentos por canales no oficiales.
+  - Verifique cualquier notificación de la Fiscalía a través de sus canales oficiales.
+fuentes:
+  - titulo: Fiscalía General de Cuentas revela 'hackeo' y advierte que recorte presupuestario afecta su seguridad tecnológica
+    url: https://www.tvn-2.com/nacionales/fiscalia-de-cuentas-revela-hackeo-sistema-tecnologico-de-la-entidad-presupuesto-2026-recorte_1_2203434.html
+    url_archivo: https://web.archive.org/web/20250829103021/https://www.tvn-2.com/nacionales/fiscalia-de-cuentas-revela-hackeo-sistema-tecnologico-de-la-entidad-presupuesto-2026-recorte_1_2203434.html
+    medio: TVN
+    fecha: 2025-08-25
+    tipo: prensa
+  - titulo: "Más de 350 casos y $54 millones en juego: la Fiscalía de Cuentas reclama recursos"
+    url: https://www.prensa.com/politica/mas-de-350-casos-y-54-millones-en-juego-la-fiscalia-de-cuentas-reclama-recursos/
+    url_archivo: https://web.archive.org/web/20250825212007/https://www.prensa.com/politica/mas-de-350-casos-y-54-millones-en-juego-la-fiscalia-de-cuentas-reclama-recursos/
+    medio: La Prensa
+    fecha: 2025-08-25
+    tipo: prensa
+fecha_revision: "2026-12-18"

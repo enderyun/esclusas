@@ -1,0 +1,46 @@
+id: 2026-07-css-presunta-filtracion-planillas-y-proveedores
+entidad_id: caja-de-seguro-social
+estado: reportado_sin_confirmar
+tipo_incidente: filtracion
+fecha_publicacion: 2026-07-02
+riesgo: medio
+titulo: Presunta filtración de planillas y listas de proveedores de la CSS
+resumen: Una empresa de inteligencia de amenazas reportó una publicación en un foro de filtraciones en la que un actor malicioso afirmó haber extraído planillas, registros salariales y listas de proveedores de la CSS. Días después, la institución negó haber sufrido un ataque informático; las notas de prensa sobre su comunicado no mencionan esa publicación.
+hechos: |
+  El 2 de julio de 2026, La Estrella de Panamá informó que la empresa de inteligencia de amenazas Vecert detectó en un foro de filtraciones la publicación de un actor malicioso que afirmaba haber comprometido sistemas de la Caja de Seguro Social (CSS) y extraído información sobre planillas, inventarios de medicamentos, proveedores y registros administrativos. El diario la presentó como otra presunta filtración, posterior a la que afectó a la CSS en marzo de 2026.
+  Según el diario, el reporte de Vecert no confirmaba que la información fuera auténtica ni que proviniera de los sistemas de la CSS. Hasta la tarde del 2 de julio, ni la CSS ni la Autoridad Nacional para la Innovación Gubernamental (AIG) habían confirmado la vulneración ni divulgado informes forenses.
+  El 8 de julio de 2026, la CSS afirmó en un comunicado: «La CSS no ha sido hackeada». Según TVN, La Estrella de Panamá y Telemetro, la institución sostuvo que el material que algunas publicaciones en redes sociales presentaban como una supuesta filtración correspondía a información pública descontextualizada y tergiversada. Las notas sobre el comunicado no precisan a qué publicaciones se refería la CSS ni mencionan la alerta de Vecert.
+datos_expuestos:
+  - otros
+datos_expuestos_detalle: Según la publicación citada por Vecert, nombres de funcionarios, números de identificación, información laboral, datos de planillas, registros salariales, inventarios de medicamentos, listas de proveedores y archivos administrativos. Ninguna autoridad ha verificado la autenticidad de esos archivos.
+respuesta_entidad: |
+  En su comunicado del 8 de julio de 2026, la CSS negó haber sufrido un ataque informático y afirmó que el material difundido como filtración correspondía a datos públicos sacados de contexto. Atribuyó esas publicaciones a una campaña de desinformación promovida por intereses opuestos a su proceso de transformación institucional y pidió a la población verificar la información antes de compartirla.
+recomendaciones: |
+  - Si es funcionario o proveedor de la CSS, desconfíe de mensajes que mencionen datos de su salario, contrato o facturas y le pidan contraseñas, códigos de verificación o pagos.
+  - Verifique cualquier comunicación en nombre de la CSS a través de sus canales oficiales.
+fuentes:
+  - titulo: Nueva alerta vincula a la CSS con otra presunta filtración de datos
+    url: https://www.laestrella.com.pa/panama/nacional/nueva-alerta-vincula-a-la-css-con-otra-presunta-filtracion-de-datos-EO23786453
+    url_archivo: https://web.archive.org/web/20260704084601/https://www.laestrella.com.pa/panama/nacional/nueva-alerta-vincula-a-la-css-con-otra-presunta-filtracion-de-datos-EO23786453
+    medio: La Estrella de Panamá
+    fecha: 2026-07-02
+    tipo: prensa
+  - titulo: Caja de Seguro Social desmiente hackeo y denuncia campaña de desinformación
+    url: https://www.tvn-2.com/nacionales/caja-seguro-social-desmiente-hackeo-denuncia-campana-de-desinformacion_1_2250093.html
+    url_archivo: https://web.archive.org/web/20260711161615/https://www.tvn-2.com/nacionales/caja-seguro-social-desmiente-hackeo-denuncia-campana-de-desinformacion_1_2250093.html
+    medio: TVN
+    fecha: 2026-07-08
+    tipo: prensa
+  - titulo: "¿Hackearon la CSS? La institución aclara lo ocurrido"
+    url: https://www.laestrella.com.pa/panama/nacional/hackearon-la-css-la-institucion-aclara-lo-ocurrido-EO23962732
+    url_archivo: https://web.archive.org/web/20260711065829/https://www.laestrella.com.pa/panama/nacional/hackearon-la-css-la-institucion-aclara-lo-ocurrido-EO23962732
+    medio: La Estrella de Panamá
+    fecha: 2026-07-09
+    tipo: prensa
+  - titulo: CSS niega supuesto hackeo y denuncia campaña de desinformación en redes sociales
+    url: https://www.telemetro.com/nacionales/css-niega-supuesto-hackeo-y-denuncia-campana-desinformacion-redes-sociales-n6084652
+    url_archivo: https://web.archive.org/web/20260710160524/https://www.telemetro.com/nacionales/css-niega-supuesto-hackeo-y-denuncia-campana-desinformacion-redes-sociales-n6084652
+    medio: Telemetro
+    fecha: 2026-07-09
+    tipo: prensa
+fecha_revision: "2026-12-18"

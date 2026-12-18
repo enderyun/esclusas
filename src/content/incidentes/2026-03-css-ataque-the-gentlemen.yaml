@@ -1,0 +1,52 @@
+id: 2026-03-css-ataque-the-gentlemen
+entidad_id: caja-de-seguro-social
+estado: confirmado
+tipo_incidente: ransomware
+fecha_publicacion: 2026-03-27
+riesgo: critico
+personas_afectadas: "Sin cifra oficial. La Estrella de Panamá constató datos de miles de asegurados publicados en línea; el grupo atacante afirma tener bases de datos médicas y de pensiones de la mayoría de la población, sin verificación independiente."
+titulo: Ataque del grupo The Gentlemen a la Caja de Seguro Social con publicación de datos de asegurados
+resumen: En marzo de 2026, la CSS informó sobre una posible intrusión en su plataforma tecnológica. El grupo The Gentlemen se atribuyó el ataque y publicó datos que, según La Estrella de Panamá, incluyen historiales médicos, firmas y expedientes de préstamos de asegurados.
+hechos: |
+  El 27 de marzo de 2026, la CSS informó que verificaba el estado de su plataforma tecnológica y la integridad de sus sistemas ante la detección de una posible intrusión. En coordinación con la Autoridad Nacional para la Innovación Gubernamental (AIG), activó un plan de contingencia y respuesta. Sus servicios web siguieron operando.
+  El grupo de ransomware The Gentlemen se atribuyó el ataque. Según el mensaje del propio grupo, publicó archivos de la CSS y puso a la venta bases de datos médicas y de pensiones después de que la institución se negara a pagar. El 17 de abril de 2026, La Estrella de Panamá informó que accedió al sitio usado por el grupo y constató datos de miles de asegurados, entre ellos nombres, firmas, teléfonos, historiales médicos, datos de pensiones y expedientes de préstamos, con un volumen estimado en unos 3 terabytes.
+  En mayo de 2026, la AIG confirmó que la CSS figuraba entre cinco instituciones del Estado afectadas por incidentes cibernéticos de alto impacto y sostuvo que la información sustraída en esos casos era de dominio público. La Estrella de Panamá, en cambio, describió documentos con datos sensibles de asegurados.
+  En julio de 2026, ante nuevas publicaciones en redes sociales sobre una supuesta filtración, la CSS afirmó que no había sufrido un ataque informático y que el material difundido correspondía a información pública sacada de contexto.
+datos_expuestos:
+  - salud
+  - financieros
+  - contacto
+  - otros
+datos_expuestos_detalle: Según La Estrella de Panamá, el material publicado incluye nombres, firmas, números de teléfono, historiales médicos, datos de pensiones y expedientes de préstamos de asegurados. La AIG sostiene que la información sustraída era de dominio público.
+respuesta_entidad: |
+  El 27 de marzo de 2026, la CSS informó sobre la posible intrusión y activó un plan de contingencia con la AIG. Según La Estrella de Panamá, hasta el 17 de abril ese seguía siendo su único pronunciamiento oficial y la institución indicó que solo se referiría al caso por esa vía.
+  La AIG declaró que el Gobierno no negociaría ni pagaría por recuperar los datos extraídos. En julio de 2026, ante nuevas publicaciones en redes sociales, la CSS negó haber sufrido un ataque informático.
+recomendaciones: |
+  - Cambie la contraseña de su cuenta en las plataformas digitales de la CSS y no la reutilice en otros servicios.
+  - Desconfíe de llamadas o mensajes que mencionen sus préstamos, su pensión o su historial médico para pedirle pagos o datos adicionales.
+  - No descargue ni comparta archivos que circulen como supuestos datos filtrados de la CSS.
+fuentes:
+  - titulo: Hackeo masivo en la CSS expone nombres, firmas e historial médico de asegurados
+    url: https://www.laestrella.com.pa/panama/nacional/hackeo-masivo-en-la-css-expone-nombres-firmas-e-historial-medico-de-asegurados-PC21679565
+    url_archivo: https://web.archive.org/web/20260418053845/https://www.laestrella.com.pa/panama/nacional/hackeo-masivo-en-la-css-expone-nombres-firmas-e-historial-medico-de-asegurados-PC21679565
+    medio: La Estrella de Panamá
+    fecha: 2026-04-17
+    tipo: prensa
+  - titulo: "Datos expuestos, millones en riesgo: la crisis digital que enfrenta el gobierno panameño"
+    url: https://www.prensa.com/sociedad/datos-expuestos-millones-en-riesgo-la-crisis-digital-que-enfrenta-el-gobierno-panameno/
+    url_archivo: https://web.archive.org/web/20260419060803/https://www.prensa.com/sociedad/datos-expuestos-millones-en-riesgo-la-crisis-digital-que-enfrenta-el-gobierno-panameno/
+    medio: La Prensa
+    fecha: 2026-04-19
+    tipo: prensa
+  - titulo: "AIG: 'Data confidencial no ha sido comprometida'"
+    url: https://www.panamaamerica.com.pa/tecnologia/aig-data-confidencial-no-ha-sido-comprometida-1223130
+    medio: Panamá América
+    fecha: 2026-05-11
+    tipo: prensa
+  - titulo: ¿Hackearon la CSS? La institución aclara lo ocurrido
+    url: https://www.laestrella.com.pa/panama/nacional/hackearon-la-css-la-institucion-aclara-lo-ocurrido-EO23962732
+    url_archivo: https://web.archive.org/web/20260711065829/https://www.laestrella.com.pa/panama/nacional/hackearon-la-css-la-institucion-aclara-lo-ocurrido-EO23962732
+    medio: La Estrella de Panamá
+    fecha: 2026-07-09
+    tipo: prensa
+fecha_revision: 2026-12-17

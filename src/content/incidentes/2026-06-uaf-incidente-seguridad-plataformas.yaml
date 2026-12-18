@@ -1,0 +1,40 @@
+id: 2026-06-uaf-incidente-seguridad-plataformas
+entidad_id: unidad-de-analisis-financiero
+estado: confirmado
+tipo_incidente: acceso_no_autorizado
+fecha_publicacion: 2026-06-30
+riesgo: medio
+titulo: Incidente de seguridad en la UAF con extracción de datos de usuarios de una plataforma
+resumen: La UAF detectó un incidente de seguridad informática y suspendió temporalmente sus plataformas. Según la AIG, se extrajeron datos de usuarios de un sistema no crítico, sin comprometer la información financiera.
+hechos: |
+  El 30 de junio de 2026, la Unidad de Análisis Financiero (UAF) informó que identificó un incidente de seguridad de la información, activó sus protocolos de respuesta y suspendió temporalmente sus plataformas y servicios tecnológicos mientras verificaba sus sistemas.
+  La UAF indicó después que el sistema afectado era una plataforma no crítica para sus operaciones y que sus verificaciones no mostraban afectación a los datos que administra.
+  El administrador de la Autoridad Nacional para la Innovación Gubernamental (AIG) declaró a La Estrella de Panamá que en la UAF sí hubo extracción de datos de los usuarios del sistema y que la segmentación de la red impidió que los atacantes accedieran a la información financiera.
+datos_expuestos:
+  - otros
+datos_expuestos_detalle: Información de los usuarios registrados de la plataforma afectada, según la AIG. No se ha precisado qué campos incluía. La UAF afirmó que no hay indicios de que se haya comprometido información sensible o clasificada.
+respuesta_entidad: |
+  La UAF suspendió temporalmente sus plataformas y, mediante la Resolución Administrativa No. 006-2026, interrumpió el plazo para presentar los Reportes de Transacciones en Efectivo o Cuasiefectivo a través de UAF en Línea y otorgó prórrogas a los sujetos obligados. También informó que reforzaba la seguridad de sus sistemas.
+recomendaciones: |
+  - Si utiliza la plataforma UAF en Línea y aún no ha cambiado su contraseña tras el incidente, hágalo y no la reutilice en otros servicios.
+  - Desconfíe de correos o llamadas en nombre de la UAF que soliciten credenciales o documentos.
+fuentes:
+  - titulo: UAF investiga vulneración a su sistema informático y suspende sus plataformas
+    url: https://www.tvn-2.com/nacionales/uaf-detecta-incidente-seguridad-asegura-indicios-informacion-coprometida_1_2248680.html
+    url_archivo: https://web.archive.org/web/20260701065553/https://www.tvn-2.com/nacionales/uaf-detecta-incidente-seguridad-asegura-indicios-informacion-coprometida_1_2248680.html
+    medio: TVN
+    fecha: 2026-06-30
+    tipo: prensa
+  - titulo: UAF suspende temporalmente plazos administrativos y concede prórrogas para la presentación de reportes
+    url: https://www.tvn-2.com/nacionales/uaf-suspende-temporalmente-plazos-administrativos_1_2249104.html
+    url_archivo: https://web.archive.org/web/20260704032538/https://www.tvn-2.com/nacionales/uaf-suspende-temporalmente-plazos-administrativos_1_2249104.html
+    medio: TVN
+    fecha: 2026-07-02
+    tipo: prensa
+  - titulo: "Golpe cibernético en el Registro de Beneficiarios Finales y la UAF: AIG aclara impacto"
+    url: https://www.laestrella.com.pa/economia/golpe-cibernetico-en-el-registro-de-beneficiarios-finales-y-la-uaf-aig-aclara-impacto-BI23812993
+    url_archivo: https://web.archive.org/web/20260705033246/https://www.laestrella.com.pa/economia/golpe-cibernetico-en-el-registro-de-beneficiarios-finales-y-la-uaf-aig-aclara-impacto-BI23812993
+    medio: La Estrella de Panamá
+    fecha: 2026-07-03
+    tipo: prensa
+fecha_revision: 2026-12-17
