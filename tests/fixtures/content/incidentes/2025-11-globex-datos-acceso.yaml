@@ -1,0 +1,29 @@
+# Synthetic test fixture. The entity, the incident, and every source are invented.
+id: 2025-11-globex-datos-acceso
+entidad_id: globex-datos
+estado: reportado_sin_confirmar
+tipo_incidente: acceso_no_autorizado
+fecha_publicacion: 2025-11-04
+riesgo: medio
+titulo: Posible acceso no autorizado a cuentas de clientes de Globex Datos
+resumen: Un informe de investigación describe accesos indebidos a cuentas de clientes; la empresa no lo ha confirmado.
+hechos: |
+  Un equipo de investigación ficticio publicó un informe sobre accesos con credenciales reutilizadas.
+  El informe menciona cuentas registradas en varios países de la región.
+datos_expuestos:
+  - credenciales
+  - financieros
+alcance_panama: El informe indica que parte de las cuentas afectadas pertenece a clientes con domicilio en Panamá.
+respuesta_entidad: |
+  La empresa declaró que investiga el informe y que no ha encontrado evidencia de una intrusión en sus sistemas.
+recomendaciones: |
+  - Cambie la contraseña de su cuenta y no la reutilice en otros servicios.
+  - Active la verificación en dos pasos si el servicio la ofrece.
+fuentes:
+  - titulo: Informe sobre accesos con credenciales reutilizadas
+    url: https://investigacion.example.org/informes/credenciales-reutilizadas
+    url_archivo: https://archive.ph/Xy7Kq
+    medio: Laboratorio de Investigación de Prueba
+    fecha: 2025-11-04
+    tipo: investigacion
+fecha_revision: 2025-11-10

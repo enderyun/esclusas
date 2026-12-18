@@ -1,0 +1,41 @@
+id: 2022-12-css-presunta-venta-de-datos-de-asegurados
+entidad_id: caja-de-seguro-social
+estado: reportado_sin_confirmar
+tipo_incidente: filtracion
+fecha_publicacion: 2022-12-05
+riesgo: medio
+titulo: Presunta venta de datos personales de asegurados de la CSS
+resumen: La Autoridad Nacional de Transparencia y Acceso a la Información (ANTAI) inspeccionó el Edificio Bolívar de la CSS tras denuncias por la supuesta venta de datos personales de asegurados a financieras y bancos. Las denuncias se remitieron al Ministerio Público.
+hechos: |
+  El 5 de diciembre de 2022, la Autoridad Nacional de Transparencia y Acceso a la Información (ANTAI) inspeccionó el Edificio Bolívar de la Caja de Seguro Social (CSS), incluida la Dirección de Prestaciones Económicas, tras varias denuncias por la supuesta venta de datos personales de asegurados a financieras y bancos, según Telemetro y Panamá América.
+  La directora de Protección de Datos de la ANTAI explicó que las 10 denuncias recibidas se referían a ofertas de venta de bases de datos. Indicó que la venta de datos personales es un delito tipificado en el Código Penal, por lo que su investigación corresponde al Ministerio Público, y que la ANTAI podía imponer en la vía administrativa multas de 1,000 a 10,000 balboas.
+  El 7 de diciembre de 2022, el secretario general de la CSS declaró a TVN que la inspección surgió de una denuncia presentada por la propia institución y que, si algún funcionario resultaba involucrado, la CSS tomaría medidas disciplinarias, administrativas y judiciales. Según TVN, se remitieron al menos 10 denuncias al Ministerio Público para su investigación.
+  Las notas de prensa no precisan qué datos se ofrecían, cuántos asegurados resultaron afectados ni si la información provenía de los sistemas de la CSS. Esta ficha se actualizará si las autoridades divulgan el resultado de la investigación.
+datos_expuestos:
+  - otros
+datos_expuestos_detalle: Datos personales de asegurados presuntamente ofrecidos a la venta, según las denuncias recibidas por la ANTAI. Las fuentes no precisan qué campos incluían.
+respuesta_entidad: |
+  Según TVN, la CSS informó que la inspección se originó en una denuncia presentada por la propia institución, que seguiría colaborando con las investigaciones y que aplicaría medidas disciplinarias, administrativas y judiciales si algún funcionario resultaba involucrado.
+recomendaciones: |
+  - Si recibe ofertas de financieras, bancos o gestores de crédito a los que no entregó sus datos, puede presentar una denuncia ante la ANTAI, como recomendó esa autoridad.
+  - Desconfíe de gestores que conozcan datos de su salario o de sus cotizaciones a la CSS y le pidan documentos o pagos por adelantado.
+fuentes:
+  - titulo: Antai realiza inspección en el Edificio Bolívar de la CSS tras denuncias de venta de datos personales
+    url: https://www.telemetro.com/nacionales/antai-realiza-inspeccion-el-edificio-bolivar-la-css-denuncias-venta-datos-personales-n5813968
+    url_archivo: https://web.archive.org/web/20221205193849/https://www.telemetro.com/nacionales/antai-realiza-inspeccion-el-edificio-bolivar-la-css-denuncias-venta-datos-personales-n5813968
+    medio: Telemetro
+    fecha: 2022-12-05
+    tipo: prensa
+  - titulo: Antai inspecciona Edificio Bolívar de la CSS tras supuesta venta de datos personales
+    url: https://www.panamaamerica.com.pa/sociedad/antai-inspecciona-edificio-bolivar-de-la-css-tras-supuesta-venta-de-datos-personales
+    url_archivo: https://web.archive.org/web/20221205234347/https://www.panamaamerica.com.pa/sociedad/antai-inspecciona-edificio-bolivar-de-la-css-tras-supuesta-venta-de-datos-personales
+    medio: Panamá América
+    fecha: 2022-12-05
+    tipo: prensa
+  - titulo: Supuesta venta de datos en la CSS podría escalar al plano judicial
+    url: https://www.tvn-2.com/nacionales/supuesta-venta-datos-css-escalar_1_2023555.html
+    url_archivo: https://web.archive.org/web/20221208001051/https://www.tvn-2.com/nacionales/supuesta-venta-datos-css-escalar_1_2023555.html
+    medio: TVN
+    fecha: 2022-12-07
+    tipo: prensa
+fecha_revision: "2026-12-18"

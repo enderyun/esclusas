@@ -1,0 +1,37 @@
+id: 2026-05-minimed-panama-afectacion-reportada-en-la-dark-web
+entidad_id: minimed-panama
+estado: reportado_sin_confirmar
+tipo_incidente: otro
+fecha_publicacion: "2026-05-14"
+fecha_incidente: "2026-05-02"
+riesgo: medio
+personas_afectadas: "No determinado. Las fuentes no informan cuántas personas resultaron afectadas."
+titulo: Afectación a las plataformas de MiniMed Panamá reportada en registros de la dark web
+resumen: "La Estrella de Panamá reportó, con base en un informe de la firma de ciberseguridad Vecert Analyzer, que registros del mercado negro señalaban afectaciones a las plataformas de MiniMed Panamá el 2 de mayo de 2026. Según Destino Panamá, la clínica reconoció haber activado protocolos internos tras un incidente técnico asociado a servicios externos."
+hechos: |
+  El 14 de mayo de 2026, Destino Panamá publicó que la clínica privada MiniMed reconoció haber activado protocolos internos tras un incidente técnico asociado a servicios externos. El mismo reportaje señaló que otras entidades mencionadas en reportes periodísticos no habían emitido declaraciones públicas verificables.
+  El 29 de mayo de 2026, La Estrella de Panamá publicó que un informe regional de la firma de ciberseguridad Vecert Analyzer registró, entre los incidentes de Panamá en mayo, afectaciones directas a las plataformas de MiniMed Panamá el 2 de mayo. La nota añadió que MiniMed emitió comunicados preventivos en semanas previas.
+  Las fuentes revisadas no identifican al responsable ni el tipo de ataque, tampoco precisan qué datos o cuántas personas resultaron afectadas y no vinculan de forma explícita el incidente técnico reconocido por la clínica con el registro del mercado negro. No se localizó el texto de los comunicados de MiniMed.
+datos_expuestos:
+  - otros
+datos_expuestos_detalle: Las fuentes no precisan qué datos resultaron afectados ni si incluyen información de pacientes.
+respuesta_entidad: |
+  Según Destino Panamá, MiniMed reconoció haber activado protocolos internos tras un incidente técnico asociado a servicios externos. Por su parte, La Estrella de Panamá señaló que la clínica emitió comunicados preventivos en las semanas previas al 29 de mayo de 2026. No se localizó el texto de esos comunicados ni una confirmación de que se hayan expuesto datos de pacientes.
+recomendaciones: |
+  - Si es paciente de MiniMed, desconfíe de llamadas, mensajes o correos que mencionen citas, resultados o pagos para pedirle datos, contraseñas o dinero.
+  - Solicite a la clínica que le confirme si sus datos resultaron afectados y qué medidas adoptó. Si no obtiene respuesta, puede acudir a la Autoridad Nacional de Transparencia y Acceso a la Información (ANTAI).
+  - No comparta códigos de verificación ni contraseñas por teléfono o mensajería.
+fuentes:
+  - titulo: Panamá figura entre los países con más datos filtrados en la ‘dark web’
+    url: https://www.laestrella.com.pa/economia/panama-figura-entre-los-paises-con-mas-datos-filtrados-en-la-dark-web-LK22829244
+    url_archivo: https://web.archive.org/web/20260531080448/https://www.laestrella.com.pa/economia/panama-figura-entre-los-paises-con-mas-datos-filtrados-en-la-dark-web-LK22829244
+    medio: La Estrella de Panamá
+    fecha: "2026-05-29"
+    tipo: prensa
+  - titulo: La historia clínica en la mira
+    url: https://destinopanama.com.pa/2026/05/la-historia-clinica-en-la-mira/
+    url_archivo: https://web.archive.org/web/20260519213941/https://destinopanama.com.pa/2026/05/la-historia-clinica-en-la-mira/
+    medio: Destino Panamá
+    fecha: "2026-05-14"
+    tipo: prensa
+fecha_revision: "2026-12-18"

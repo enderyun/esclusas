@@ -1,0 +1,19 @@
+# Hygiene allowlist for `pnpm validate` (scripts/validate.ts).
+#
+# Each entry suppresses one exact finding of the hygiene scan and must carry a
+# reason, so that every exception stays visible in code review:
+#
+#   path|literal|reason
+#
+#   path     Repository-relative file where the finding occurs.
+#   literal  Exact text that the finding reports between quotes.
+#   reason   Why this text is safe to publish.
+#
+# Example (not active):
+#   src/pages/criterios.astro|buzon@entidad.example|Institutional mailbox published by the entity
+#
+# Consumer email providers (gmail, hotmail, outlook, live, yahoo, icloud,
+# proton, and similar) can never be allowlisted. Oversized files cannot be
+# allowlisted either. Blank lines and lines starting with "#" are ignored.
+
+src/pages/criterios.astro|contacto@esclusas.org|Public contact mailbox for corrections and right of reply

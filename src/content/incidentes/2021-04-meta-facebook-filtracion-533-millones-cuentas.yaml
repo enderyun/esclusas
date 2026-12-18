@@ -1,0 +1,67 @@
+id: 2021-04-meta-facebook-filtracion-533-millones-cuentas
+entidad_id: meta-platforms
+estado: confirmado
+tipo_incidente: filtracion
+fecha_publicacion: "2021-04-03"
+riesgo: medio
+personas_afectadas: "Unos 533 millones de cuentas en el mundo (533,313,128 registros, según el desglose de quien publicó los datos, reproducido por la prensa especializada). Ese desglose atribuye 1,502,310 registros a Panamá. La cifra por país es del autor de la publicación y se basa en la ubicación del perfil; las fuentes revisadas no registran que Meta ni una autoridad panameña la hayan confirmado."
+titulo: Publicación de datos de unos 533 millones de cuentas de Facebook, con más de 1.5 millones de registros atribuidos a Panamá
+resumen: En abril de 2021 se publicó de forma gratuita, en un foro de ciberdelincuentes, un conjunto de datos de unos 533 millones de cuentas de Facebook divididos en 106 paquetes por país. Según el desglose de quien los difundió, reproducido por The Record, BleepingComputer y ESET Latinoamérica, 1,502,310 registros corresponden a Panamá. Meta explicó que los datos se obtuvieron antes de septiembre de 2019 mediante una extracción automatizada de perfiles a través de su función de importación de contactos, y no por una intrusión en sus sistemas.
+hechos: |
+  El 3 de abril de 2021, el medio especializado The Record informó que un actor malicioso había publicado, en un foro de ciberdelincuentes de acceso público, números de teléfono y datos de cuentas de unos 533 millones de usuarios de Facebook, cerca de una quinta parte de la red social. Según las muestras que revisó el medio, los datos incluían identificadores de Facebook, nombres de perfil, correos electrónicos, ubicación, género, datos laborales y números de teléfono que no siempre eran públicos. Los datos se ofrecían en 106 paquetes, uno por país.
+  BleepingComputer, que publicó el mismo día un desglose similar, señaló que ese conjunto de datos se vendía en un foro desde junio de 2020, que casi todos los registros incluían número de teléfono celular, identificador de Facebook, nombre y género, y que podían incluir también estado civil, ocupación, fecha de nacimiento y correos electrónicos. Añadió que las ubicaciones del desglose eran las descritas por el autor y que probablemente correspondían a lo que cada usuario había escrito en su perfil.
+  Según The Record, BleepingComputer y ESET Latinoamérica, el desglose de quien publicó los datos asigna a Panamá 1,502,310 registros. Es una cifra del propio autor. Las fuentes revisadas no registran que Meta ni una autoridad panameña hayan confirmado esa cifra.
+  El 6 de abril de 2021, Meta informó que, según su análisis, actores maliciosos extrajeron los datos de perfiles de Facebook antes de septiembre de 2019 mediante su función de importación de contactos, y que no hubo una intrusión en sus sistemas. Según la empresa, se obtuvo un conjunto limitado de información incluida en perfiles públicos, sin datos financieros, de salud ni contraseñas. The Record, en cambio, encontró números de teléfono de usuarios que no los habían hecho públicos. Un vocero de Meta dijo a ese medio que eran datos antiguos, reportados en 2019, y que el problema se detectó y corrigió en agosto de 2019.
+  La Comisión de Protección de Datos de Irlanda (DPC, por sus siglas en inglés) abrió el 14 de abril de 2021 una investigación a raíz de los reportes de prensa sobre un conjunto de datos de Facebook publicado en internet. Examinó la herramienta de búsqueda de Facebook y las de importación de contactos de Messenger e Instagram. El 28 de noviembre de 2022 anunció la conclusión de su investigación sobre Meta Platforms Ireland Limited con una multa de 265 millones de euros y medidas correctivas.
+datos_expuestos:
+  - contacto
+  - otros
+datos_expuestos_detalle: Según The Record y BleepingComputer, números de teléfono, identificadores de Facebook, nombres de perfil, correos electrónicos, ubicación, género, datos laborales y, en algunos registros, estado civil y fecha de nacimiento. Meta afirmó que no se obtuvieron datos financieros, de salud ni contraseñas. Las fuentes revisadas no mencionan números de cédula.
+alcance_panama: |
+  Según el desglose por país que difundió quien publicó los datos, reproducido por The Record, BleepingComputer y ESET Latinoamérica, 1,502,310 registros se atribuyen a Panamá. La cifra es del propio autor y se basa en la ubicación que figura en cada perfil, dato que, según BleepingComputer, probablemente corresponde a lo que ingresó cada usuario.
+  Las fuentes revisadas no registran que Meta ni una autoridad panameña hayan confirmado esa cifra, y la declaración de Meta del 6 de abril de 2021 no menciona a Panamá. Panamá América publicó la nota de la agencia EFE sobre la filtración, que cita cifras solo de Estados Unidos, el Reino Unido y la India y no menciona a Panamá. No es posible determinar cuántos de esos registros corresponden a personas que residen en Panamá.
+respuesta_entidad: |
+  Meta afirmó que los datos eran antiguos, que ya se habían reportado en 2019 y que el problema se detectó y corrigió en agosto de 2019, según un vocero citado por The Record. El 6 de abril de 2021 explicó que los datos no provenían de una intrusión en sus sistemas, sino de una extracción automatizada que aprovechó la función de importación de contactos antes de septiembre de 2019, y que modificó esa función a fin de impedir que actores maliciosos cargaran grandes listas de números de teléfono para identificar a usuarios de Facebook.
+  La DPC impuso a Meta Platforms Ireland Limited, el 28 de noviembre de 2022, una multa de 265 millones de euros y medidas correctivas por el tratamiento de datos examinado en su investigación.
+recomendaciones: |
+  - Desconfíe de llamadas, mensajes de texto o correos que mencionen su nombre y le pidan códigos de verificación, contraseñas o pagos: el teléfono, el correo y el nombre publicados facilitan estos engaños.
+  - Revise en la configuración de privacidad de Facebook quién puede encontrarlo por su número de teléfono o su correo y qué datos de contacto son visibles en su perfil.
+  - Active la verificación en dos pasos en sus cuentas y, cuando pueda, use una aplicación de autenticación en lugar de mensajes de texto.
+  - Si su operador telefónico le notifica un cambio de tarjeta SIM o un traspaso de su número que no haya solicitado, repórtelo de inmediato.
+fuentes:
+  - titulo: Phone numbers for 533 million Facebook users leaked on hacking forum
+    url: https://therecord.media/phone-numbers-for-533-million-facebook-users-leaked-on-hacking-forum
+    url_archivo: https://web.archive.org/web/20210403195108/https://therecord.media/phone-numbers-for-533-million-facebook-users-leaked-on-hacking-forum/
+    medio: The Record (Recorded Future News)
+    fecha: "2021-04-03"
+    tipo: prensa
+  - titulo: 533 million Facebook users’ phone numbers leaked on hacker forum
+    url: https://www.bleepingcomputer.com/news/security/533-million-facebook-users-phone-numbers-leaked-on-hacker-forum/
+    url_archivo: https://web.archive.org/web/20210405004835/https://www.bleepingcomputer.com/news/security/533-million-facebook-users-phone-numbers-leaked-on-hacker-forum/
+    medio: BleepingComputer
+    fecha: "2021-04-03"
+    tipo: prensa
+  - titulo: Datos personales de 533 millones de usuarios de Facebook filtrados gratis
+    url: https://www.welivesecurity.com/la-es/2021/04/05/datos-personales-533-millones-usuarios-facebook-filtrados-gratis/
+    url_archivo: https://web.archive.org/web/20210405143457/https://www.welivesecurity.com/la-es/2021/04/05/datos-personales-533-millones-usuarios-facebook-filtrados-gratis/
+    medio: WeLiveSecurity (ESET Latinoamérica)
+    fecha: "2021-04-05"
+    tipo: prensa
+  - titulo: The Facts on News Reports About Facebook Data
+    url: https://about.fb.com/news/2021/04/facts-on-news-reports-about-facebook-data/
+    url_archivo: https://web.archive.org/web/20210406235831/https://about.fb.com/news/2021/04/facts-on-news-reports-about-facebook-data/
+    medio: Meta (About Facebook)
+    fecha: "2021-04-06"
+    tipo: oficial
+  - titulo: Filtran en línea los datos de unos 500 millones de usuarios de Facebook
+    url: https://www.panamaamerica.com.pa/tecnologia/filtran-en-linea-los-datos-de-unos-500-millones-de-usuarios-de-facebook-1154822
+    medio: Panamá América (EFE)
+    fecha: "2021-04-05"
+    tipo: prensa
+  - titulo: Data Protection Commission announces decision in Facebook “Data Scraping” Inquiry
+    url: https://www.dataprotection.ie/en/news-media/press-releases/data-protection-commission-announces-decision-in-facebook-data-scraping-inquiry
+    url_archivo: https://web.archive.org/web/20221128130723/https://www.dataprotection.ie/en/news-media/press-releases/data-protection-commission-announces-decision-in-facebook-data-scraping-inquiry
+    medio: Comisión de Protección de Datos de Irlanda (DPC)
+    fecha: "2022-11-28"
+    tipo: resolucion
+fecha_revision: "2026-12-18"

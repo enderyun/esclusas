@@ -1,0 +1,26 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import FilterPage from '../../../components/FilterPage.astro';
+import { loadValidatedCatalog } from '../../../lib/catalog';
+import { buildJsonExport, plainRecords } from '../../../lib/export';
+import { TIPO_ENTIDAD_LABELS } from '../../../lib/labels';
+import { entityTypeFilterUrl, filterSlug } from '../../../lib/routes';
+import { ENTITY_TYPES } from '../../../lib/schemas';
+
+// Every entity type has a page, even when no incident belongs to that type.
+export const getStaticPaths = (() =>
+  ENTITY_TYPES.map((tipo) => ({ params: { tipo: filterSlug(tipo) }, props: { tipo } }))) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { tipo } = Astro.props;
+const { entidades, incidentes } = plainRecords(await loadValidatedCatalog());
+const catalog = buildJsonExport(entidades, incidentes, { site: Astro.site });
+---
+
+<FilterPage
+  title={`Incidentes por tipo de entidad: ${TIPO_ENTIDAD_LABELS[tipo]}`}
+  description={`Incidentes de seguridad documentados por Esclusas. Tipo de entidad afectada: ${TIPO_ENTIDAD_LABELS[tipo]}.`}
+  current={entityTypeFilterUrl(tipo)}
+  incidentes={catalog.incidentes}
+/>

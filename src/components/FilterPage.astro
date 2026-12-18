@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import type { ExportedIncident } from '../lib/export';
+import { formatNumber } from '../lib/labels';
+import { filterUrlsOf, ROUTES } from '../lib/routes';
+import Breadcrumb from './Breadcrumb.astro';
+import FilterNav from './FilterNav.astro';
+import IncidentFilterBar from './IncidentFilterBar.astro';
+import IncidentList from './IncidentList.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Address of this filter page: it selects the incidents and marks the open filter. */
+  current: string;
+  /** Every incident of the catalog, newest first. */
+  incidentes: readonly ExportedIncident[];
+}
+
+const { title, description, current, incidentes } = Astro.props;
+const matching = incidentes.filter((incidente) => filterUrlsOf(incidente).includes(current));
+---
+
+<BaseLayout title={title} description={description} wide>
+  <section class="register-block">
+    <Breadcrumb
+      items={[
+        { label: 'Inicio', href: ROUTES.home },
+        { label: 'Incidentes', href: ROUTES.incidents },
+        { label: title },
+      ]}
+    />
+    <div class="section-bar">
+      <h1 class="section-title">
+        {title} <span class="section-count" data-filter-count>{formatNumber(matching.length)}</span>
+      </h1>
+      <div class="section-tools">
+        <FilterNav incidentes={incidentes} current={current} />
+      </div>
+    </div>
+    <IncidentFilterBar incidentes={incidentes} current={current} />
+    <IncidentList incidentes={matching} emptyMessage="Ningún incidente coincide con este filtro." />
+    <p class="empty" data-filter-empty hidden>Ningún incidente coincide con los filtros seleccionados.</p>
+  </section>
+</BaseLayout>

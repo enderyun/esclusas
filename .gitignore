@@ -7,6 +7,9 @@ dist/
 # dependencies
 node_modules/
 
+# test artifacts
+test-results/
+
 # local agent / workflow files (never commit)
 odd/
 .atl/

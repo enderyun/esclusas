@@ -1,0 +1,68 @@
+name: links
+
+# Checks every source and archive link of the incident records once a week.
+# Broken links never fail the run: they keep one tracking issue up to date.
+on:
+  schedule:
+    # Mondays at 11:17 UTC (06:17 in Panama).
+    - cron: '17 11 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: links-check
+  cancel-in-progress: false
+
+jobs:
+  check-links:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Installs the pnpm version pinned in the packageManager field of package.json.
+      - name: Set up pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26.11.1
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Exits 0 even when links are broken: the next step reports them.
+      - name: Check source and archive links
+        run: pnpm check:links --format markdown --output "${RUNNER_TEMP}/links.md" --json-summary "${RUNNER_TEMP}/links.json"
+
+      # One open issue authored by github-actions with a fixed title: updated or
+      # created while links are broken, and closed with a comment once none is.
+      - name: Update the tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE_TITLE: '[links] Broken source or archive links'
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          broken="$(jq --raw-output '.summary.broken' "${RUNNER_TEMP}/links.json")"
+          number="$(gh issue list --state open --app github-actions --search "\"${ISSUE_TITLE}\" in:title" --json number,title,author \
+            --jq 'map(select(.title == env.ISSUE_TITLE and .author.is_bot == true and .author.login == "app/github-actions")) | first | .number // empty')"
+          body="${RUNNER_TEMP}/issue.md"
+          { cat "${RUNNER_TEMP}/links.md"; printf '\nWorkflow run: %s\n' "${RUN_URL}"; } > "${body}"
+          if [ "${broken}" -gt 0 ]; then
+            if [ -n "${number}" ]; then
+              gh issue edit "${number}" --body-file "${body}"
+            else
+              gh issue create --title "${ISSUE_TITLE}" --body-file "${body}"
+            fi
+          elif [ -n "${number}" ]; then
+            gh issue close "${number}" --comment "The weekly check found no broken links: ${RUN_URL}"
+          fi

@@ -1,0 +1,42 @@
+# Synthetic test fixture. The entity, the incident, and every source are invented.
+id: 2024-06-autoridad-tramites-expedientes
+entidad_id: autoridad-tramites-ficticia
+estado: confirmado
+tipo_incidente: filtracion
+fecha_publicacion: 2024-06-12
+fecha_incidente: 2024-05-28
+riesgo: critico
+personas_afectadas: 150000
+titulo: Filtración de expedientes de trámites en línea
+resumen: Una base de datos con expedientes de trámites quedó accesible sin autenticación durante dos semanas.
+hechos: |
+  La autoridad ficticia confirmó que un servidor de respaldo quedó expuesto a internet sin contraseña.
+  El acceso indebido se detectó después de una auditoría interna.
+datos_expuestos:
+  - cedula
+  - contacto
+datos_expuestos_detalle: Nombres completos, números de cédula, direcciones y teléfonos de contacto.
+respuesta_entidad: |
+  La entidad publicó un comunicado, cerró el acceso y notificó a la autoridad de protección de datos.
+recomendaciones: |
+  - Desconfíe de llamadas o mensajes que citen sus datos personales.
+  - Solicite a la entidad el detalle de los datos suyos que fueron expuestos.
+fuentes:
+  - titulo: Comunicado oficial sobre el incidente de expedientes
+    url: https://tramites.example.org/comunicados/2024-06-incidente-expedientes
+    url_archivo: https://web.archive.org/web/20240612153000/https://tramites.example.org/comunicados/2024-06-incidente-expedientes
+    medio: Autoridad Nacional de Trámites Ficticios
+    fecha: 2024-06-12
+    tipo: oficial
+  - titulo: La autoridad de trámites confirma la exposición de expedientes
+    url: https://diario.example.net/nacionales/exposicion-expedientes
+    url_archivo: https://web.archive.org/web/20240613090000/https://diario.example.net/nacionales/exposicion-expedientes
+    medio: Diario de Prueba
+    fecha: 2024-06-13
+    tipo: prensa
+fecha_revision: 2024-09-02
+correcciones:
+  - fecha: 2024-07-01
+    descripcion: Se corrigió la cifra de personas afectadas según el segundo comunicado oficial.
+  - fecha: 2024-09-02
+    descripcion: Se añadió la respuesta de la entidad a la solicitud de información.

@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import {
   cpSync,
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -29,13 +30,16 @@ function createScratchWorkspace() {
   ]) {
     cpSync(join(REPO_ROOT, entry), join(dir, entry), { recursive: true });
   }
+  rmSync(join(dir, 'src/content'), { recursive: true, force: true });
+  mkdirSync(join(dir, 'src/content/entidades'), { recursive: true });
+  mkdirSync(join(dir, 'src/content/incidentes'), { recursive: true });
   symlinkSync(join(REPO_ROOT, 'node_modules'), join(dir, 'node_modules'), 'dir');
   return dir;
 }
 
 function runAstroBuild(cwd) {
   try {
-    const stdout = execFileSync(ASTRO_BIN, ['build'], {
+    const stdout = execFileSync(ASTRO_BIN, ['build', '--force'], {
       cwd,
       encoding: 'utf-8',
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -79,7 +83,7 @@ function makeIncidentYaml(overrides = {}) {
     datos_expuestos: '\n  - cedula\n  - contacto',
     respuesta_entidad: '|\n  Sin respuesta oficial documentada.',
     recomendaciones: '|\n  Cambiar contrasenas.',
-    fuentes: `\n  - titulo: Comunicado oficial\n    url: https://example.org/comunicado\n    url_archivo: https://web.archive.org/web/20260315/https://example.org/comunicado\n    medio: Medio de prueba\n    fecha: 2026-03-15\n    tipo: oficial`,
+    fuentes: `\n  - titulo: Comunicado oficial\n    url: https://example.org/comunicado\n    url_archivo: https://web.archive.org/web/20260315000000/https://example.org/comunicado\n    medio: Medio de prueba\n    fecha: 2026-03-15\n    tipo: oficial`,
     fecha_revision: '2026-03-16',
     ...overrides,
   };
@@ -117,13 +121,22 @@ describe('Esclusas scaffold, static assets output, and YAML catalog validation',
       assert.deepEqual(Object.keys(workerConfig.env), ['ASSETS']);
 
       const indexHtml = readFileSync(join(defaultWorkerDir, 'assets/index.html'), 'utf-8');
-      assert.match(indexHtml, /<meta http-equiv="content-security-policy"/i);
-      assert.match(indexHtml, /<dt>Entidades registradas<\/dt><dd>1<\/dd>/);
-      assert.match(indexHtml, /<dt>Incidentes documentados<\/dt><dd>1<\/dd>/);
+      // The CSP travels as an HTTP header (public/_headers), never as a meta element.
+      assert.doesNotMatch(indexHtml, /http-equiv/i);
+      assert.match(indexHtml, /<link rel="stylesheet" href="\/_astro\/[\w.-]+\.css">/);
+      assert.doesNotMatch(indexHtml, /<style\b/i);
+      assert.match(indexHtml, /<script type="module" src="\/_astro\/[\w.-]+\.js"><\/script>/);
+      assert.match(indexHtml, /Entidades\s*<span class="section-count"[^>]*>1<\/span>/);
+      assert.match(indexHtml, /Cronología\s*<span class="section-count"[^>]*>1<\/span>/);
 
       assert.equal(existsSync(join(defaultWorkerDir, 'assets/404.html')), true);
       const headers = readFileSync(join(defaultWorkerDir, 'assets/_headers'), 'utf-8');
-      assert.match(headers, /Content-Security-Policy:\s*frame-ancestors 'none'/);
+      assert.ok(
+        headers.includes(
+          "\n  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'\n",
+        ),
+        `Expected the full CSP header in _headers:\n${headers}`,
+      );
       assert.match(headers, /X-Frame-Options:\s*DENY/);
       assert.match(headers, /X-Content-Type-Options:\s*nosniff/);
     } finally {

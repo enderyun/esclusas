@@ -1,0 +1,27 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import FilterPage from '../../../components/FilterPage.astro';
+import { loadValidatedCatalog } from '../../../lib/catalog';
+import { buildJsonExport, plainRecords } from '../../../lib/export';
+import { publicationYear, yearFilterUrl } from '../../../lib/routes';
+
+// Only the years in which an incident was published have a page.
+export const getStaticPaths = (async () => {
+  const { incidentes } = plainRecords(await loadValidatedCatalog());
+  const years = [...new Set(incidentes.map(publicationYear))];
+  return years.map((anio) => ({ params: { anio }, props: { anio } }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { anio } = Astro.props;
+const { entidades, incidentes } = plainRecords(await loadValidatedCatalog());
+const catalog = buildJsonExport(entidades, incidentes, { site: Astro.site });
+---
+
+<FilterPage
+  title={`Incidentes por año: ${anio}`}
+  description={`Incidentes de seguridad documentados por Esclusas. Año de publicación: ${anio}.`}
+  current={yearFilterUrl(anio)}
+  incidentes={catalog.incidentes}
+/>

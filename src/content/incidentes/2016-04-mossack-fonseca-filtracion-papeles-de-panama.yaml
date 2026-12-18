@@ -1,0 +1,62 @@
+id: 2016-04-mossack-fonseca-filtracion-papeles-de-panama
+entidad_id: mossack-fonseca
+estado: confirmado
+tipo_incidente: filtracion
+fecha_publicacion: "2016-04-03"
+riesgo: critico
+personas_afectadas: "No determinado. Los archivos incluyen 214,488 entidades offshore vinculadas con personas en más de 200 países y territorios, según el Consorcio Internacional de Periodistas de Investigación (ICIJ)."
+titulo: Filtración de 11.5 millones de registros de la firma Mossack Fonseca (Papeles de Panamá)
+resumen: "En abril de 2016, el Consorcio Internacional de Periodistas de Investigación (ICIJ) y más de 100 medios publicaron registros internos de la firma panameña Mossack Fonseca. La firma sostuvo que se trató de un acceso informático ilícito desde el exterior; según La Prensa, el Ministerio Público no había podido comprobarlo al 22 de abril de 2016."
+hechos: |
+  El 3 de abril de 2016, el ICIJ, el diario alemán Süddeutsche Zeitung y más de 100 medios publicaron una investigación basada en los archivos internos de la firma panameña Mossack Fonseca. Según el ICIJ, el material incluye 11.5 millones de registros con información sobre 214,488 entidades offshore vinculadas con personas en más de 200 países y territorios, y abarca desde 1977 hasta finales de 2015.
+  El ICIJ indicó que los datos incluyen correos electrónicos, hojas de cálculo financieras, pasaportes y registros corporativos que identifican a los propietarios de cuentas bancarias y sociedades en 21 jurisdicciones offshore. Según el consorcio, periodistas de Süddeutsche Zeitung obtuvieron los registros de una fuente confidencial y los compartieron con el ICIJ y otros medios.
+  El 5 de abril de 2016, según una entrevista de Reuters difundida por CBC News, y el 6 de abril de 2016, según Al Jazeera, uno de los fundadores de Mossack Fonseca afirmó que no se trató de una filtración interna, sino de un acceso informático ilícito desde servidores en el exterior, que la firma presentó una denuncia penal ante la fiscalía y que contaba con un informe técnico. Las fuentes difieren sobre la fecha de la denuncia: Al Jazeera la ubica el lunes 4 de abril de 2016 y La Prensa informó que se presentó el 10 de marzo de 2016.
+  Según La Prensa, el 11 de abril de 2016 el Ministerio Público acudió a las oficinas de la firma y, el 22 de abril de 2016, el fiscal especializado en Delitos contra la Propiedad Intelectual y Seguridad Informática afirmó que, tras tres inspecciones a los servidores y equipos, no había indicios de un ataque externo. Las fuentes revisadas no establecen el origen exacto de la filtración.
+  El 14 de marzo de 2018, según Telemetro, la firma anunció mediante un comunicado el cierre de sus operaciones en Panamá y a escala internacional para finales de ese mes.
+datos_expuestos:
+  - financieros
+  - contacto
+  - otros
+datos_expuestos_detalle: Correos electrónicos, hojas de cálculo financieras, pasaportes y registros corporativos que identifican a los propietarios de cuentas bancarias y sociedades, según el ICIJ.
+respuesta_entidad: |
+  Según CBC News y Al Jazeera, uno de los fundadores de Mossack Fonseca descartó que se tratara de una filtración interna y afirmó que la firma sufrió un acceso informático ilícito desde servidores en el exterior, por lo que presentó una denuncia penal ante la fiscalía respaldada por un informe técnico. Según Telemetro, el 14 de marzo de 2018 la entidad anunció el cierre de sus operaciones. En las fuentes revisadas no consta que se haya notificado a las personas cuyos datos figuran en los archivos.
+recomendaciones: |
+  - Si fue cliente de la firma o de sociedades constituidas por ella, consulte con su abogado o agente residente qué información conserva y quién tiene acceso a ella.
+  - Desconfíe de correos, llamadas o mensajes en nombre de la firma, de periodistas o de autoridades que soliciten documentos, contraseñas o pagos.
+  - Si su nombre figura en las publicaciones del ICIJ, solicite asesoría legal para evaluar su situación y ejercer sus derechos sobre sus datos personales.
+fuentes:
+  - titulo: Giant Leak of Offshore Financial Records Exposes Global Array of Crime and Corruption
+    url: https://www.icij.org/investigations/panama-papers/20160403-panama-papers-global-overview/
+    url_archivo: https://web.archive.org/web/20180527213652/https://www.icij.org/investigations/panama-papers/20160403-panama-papers-global-overview/
+    medio: ICIJ
+    fecha: "2016-04-03"
+    tipo: investigacion
+  - titulo: "Panama Papers: Mossack Fonseca says leak came from hack"
+    url: https://www.aljazeera.com/economy/2016/4/6/panama-papers-mossack-fonseca-says-leak-came-from-hack
+    url_archivo: https://web.archive.org/web/20201203180528/https://www.aljazeera.com/economy/2016/4/6/panama-papers-mossack-fonseca-says-leak-came-from-hack
+    medio: Al Jazeera
+    fecha: "2016-04-06"
+    tipo: prensa
+  - titulo: "'This is not a leak. This is a hack': Founder of Panama Papers law firm"
+    url: https://www.cbc.ca/news/world/ramon-fonseca-interview-1.3522567
+    url_archivo: https://web.archive.org/web/20160406033746/https://www.cbc.ca/news/world/ramon-fonseca-interview-1.3522567
+    medio: CBC News
+    fecha: "2016-04-05"
+    tipo: prensa
+  - titulo: Fiscalía acude a la firma por supuesto ‘hackeo’
+    url: https://www.prensa.com/impresa/panorama/Fiscalia-acude-firma-supuesto-hackeo_0_4459054132.html
+    medio: La Prensa
+    fecha: "2016-04-12"
+    tipo: prensa
+  - titulo: Aún no hay evidencias de un ‘hackeo’
+    url: https://www.prensa.com/impresa/panorama/evidencias-hackeo_0_4467303271.html
+    medio: La Prensa
+    fecha: "2016-04-23"
+    tipo: prensa
+  - titulo: La firma Mossack Fonseca anuncia cierre de sus oficinas y liquidación del personal
+    url: https://www.telemetro.com/nacionales/2018/03/14/mossack-fonseca-oficinas-liquidacion-personal/1178123.html
+    url_archivo: https://web.archive.org/web/20260811151358/https://www.telemetro.com/nacionales/2018/03/14/mossack-fonseca-oficinas-liquidacion-personal/1178123.html
+    medio: Telemetro
+    fecha: "2018-03-14"
+    tipo: prensa
+fecha_revision: "2026-12-18"

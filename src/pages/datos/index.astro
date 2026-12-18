@@ -1,0 +1,303 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadValidatedCatalog } from '../../lib/catalog';
+import { buildJsonExport, plainRecords, RSS_ITEM_LIMIT } from '../../lib/export';
+import { formatDate } from '../../lib/labels';
+import { ROUTES } from '../../lib/routes';
+
+const { entidades, incidentes } = plainRecords(await loadValidatedCatalog());
+// The counts come from the export itself, so this page and the files always agree.
+const { total, actualizado } = buildJsonExport(entidades, incidentes, { site: Astro.site });
+---
+
+<BaseLayout
+  title="Datos abiertos"
+  description="Descargue el registro de Esclusas en JSON, CSV y RSS. Datos abiertos bajo la licencia CC BY 4.0."
+>
+  <h1>Datos abiertos</h1>
+  <p class="lead">
+    Todo el registro de Esclusas se puede descargar, reutilizar y republicar. Los archivos se generan a partir de
+    las mismas fichas que alimentan este sitio.
+  </p>
+  <dl class="totals">
+    <div>
+      <dt>Entidades registradas</dt>
+      <dd>{entidades.length}</dd>
+    </div>
+    <div>
+      <dt>Incidentes documentados</dt>
+      <dd>{total}</dd>
+    </div>
+    <div>
+      <dt>Última revisión editorial</dt>
+      <dd>
+        {
+          actualizado ? (
+            <time datetime={actualizado}>{formatDate(actualizado)}</time>
+          ) : (
+            'Aún no hay incidentes publicados'
+          )
+        }
+      </dd>
+    </div>
+  </dl>
+
+  <section class="section">
+    <h2>Descargas</h2>
+    <ul>
+      <li>
+        <a href={ROUTES.jsonExport}>Registro completo en JSON</a>: todos los campos de cada incidente, con su
+        entidad, sus fuentes y sus correcciones.
+      </li>
+      <li>
+        <a href={ROUTES.csvExport}>Tabla resumida en CSV</a>: una fila por incidente, lista para abrir en una
+        hoja de cálculo.
+      </li>
+      <li>
+        <a href={ROUTES.rss}>Canal RSS</a>: los {RSS_ITEM_LIMIT} incidentes más recientes, para lectores de noticias.
+      </li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>Licencia</h2>
+    <p>
+      Los datos de Esclusas se publican bajo la licencia{' '}
+      <a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="license"
+        >Creative Commons Atribución 4.0 Internacional (CC BY 4.0)</a
+      >. El titular es Esclusas y colaboradores. Puede copiar, redistribuir y adaptar los datos para cualquier fin,
+      incluso comercial, siempre que cite la fuente e indique si hizo cambios. El código del sitio se publica aparte,
+      bajo la licencia MIT.
+    </p>
+    <p>Para citar la fuente, copie esta línea:</p>
+    <p><code>Fuente: Esclusas (esclusas.org), CC BY 4.0</code></p>
+
+    <div class="subsection">
+      <h3>Marcas y logotipos de terceros</h3>
+      <p>
+        Los nombres, escudos y logotipos de las instituciones públicas y empresas que aparecen en el sitio pertenecen a
+        sus respectivos titulares y se muestran únicamente para identificar las fichas del registro. No están cubiertos
+        por la licencia MIT del código ni por la licencia CC BY 4.0 de los datos.
+      </p>
+      <p>
+        Los siguientes emblemas proceden de Wikimedia Commons, fueron redimensionados a formato WebP y conservan su
+        licencia original:
+      </p>
+      <ul>
+        <li>
+          <a href="https://commons.wikimedia.org/wiki/File:Metro_de_Panama_Logo.svg">Metro de Panamá</a>, de AntoFran,
+          bajo{' '}
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" rel="license">CC BY-SA 4.0</a>.
+        </li>
+        <li>
+          <a href="https://commons.wikimedia.org/wiki/File:Escudo_de_la_Policia_Nacional_de_Panam%C3%A1.svg"
+            >Policía Nacional de Panamá</a
+          >, de AnelGTR, bajo{' '}
+          <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.es" rel="license">CC BY-SA 3.0</a>.
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Diccionario de campos</h2>
+    <p>Las fechas usan el formato AAAA-MM-DD. Los campos opcionales no aparecen cuando no tienen valor.</p>
+
+    <div class="table-scroll" role="region" aria-label="Campos generales del archivo JSON" tabindex="0">
+      <table>
+        <caption>Campos generales del archivo JSON</caption>
+        <thead>
+          <tr>
+            <th scope="col">Campo</th>
+            <th scope="col">Contenido</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><code>esquema</code></th>
+            <td>Versión del formato: <code>esclusas/incidentes@1</code>.</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>licencia</code></th>
+            <td>Identificador SPDX de la licencia de los datos: <code>CC-BY-4.0</code>.</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>atribucion</code></th>
+            <td>Nombre y dirección de la fuente que se debe citar.</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>actualizado</code></th>
+            <td>Fecha de la revisión editorial más reciente, o <code>null</code> si aún no hay incidentes.</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>total</code></th>
+            <td>Cantidad de incidentes.</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>incidentes</code></th>
+            <td>Lista de incidentes, del más reciente al más antiguo según su fecha de publicación.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-scroll" role="region" aria-label="Campos de cada incidente" tabindex="0">
+      <table>
+        <caption>Campos de cada incidente en el JSON y sus columnas en el CSV</caption>
+        <thead>
+          <tr>
+            <th scope="col">Campo en el JSON</th>
+            <th scope="col">Contenido</th>
+            <th scope="col">Columnas en el CSV</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row"><code>id</code></th>
+            <td>Identificador permanente del incidente.</td>
+            <td><code>id</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><code>url</code></th>
+            <td>URL de la ficha del incidente en este sitio.</td>
+            <td><code>url</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><code>entidad</code></th>
+            <td>
+              Entidad afectada: <code>id</code>, <code>nombre</code>, <code>siglas</code> (opcional),{' '}
+              <code>nombres_anteriores</code> (opcional), <code>tipo</code> (<code>publica</code>,{' '}
+              <code>privada_panama</code> o <code>multinacional</code>) y <code>sector</code>.
+            </td>
+            <td>
+              <code>entidad_id</code>, <code>entidad_nombre</code>, <code>entidad_siglas</code>,{' '}
+              <code>entidad_tipo</code> y <code>entidad_sector</code>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row"><code>estado</code></th>
+            <td>
+              Estado de verificación: <code>confirmado</code>, <code>reportado_sin_confirmar</code> o{' '}
+              <code>desmentido</code>.
+            </td>
+            <td><code>estado</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><code>tipo_incidente</code></th>
+            <td>
+              Naturaleza del incidente: <code>filtracion</code>, <code>ransomware</code>,{' '}
+              <code>acceso_no_autorizado</code>, <code>exposicion_configuracion</code> u <code>otro</code>.
+            </td>
+            <td><code>tipo_incidente</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><code>fecha_publicacion</code></th>
+            <td>Fecha en que el incidente se hizo público (aviso oficial o primer reporte citado).</td>
+            <td><code>fecha_publicacion</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><code>fecha_incidente</code></th>
+            <td>Fecha conocida del incidente, cuando difiere de la publicación (opcional).</td>
+            <td><code>fecha_incidente</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><code>riesgo</code></th>
+            <td>
+              Nivel de riesgo para las personas afectadas: <code>critico</code>, <code>alto</code>,{' '}
+              <code>medio</code> o <code>bajo</code>.
+            </td>
+            <td><code>riesgo</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><code>personas_afectadas</code></th>
+            <td>Cantidad informada o estimación documentada: un número o un texto (opcional).</td>
+            <td><code>personas_afectadas</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><code>titulo</code></th>
+            <td>Titular del incidente.</td>
+            <td><code>titulo</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><code>resumen</code></th>
+            <td>Resumen breve.</td>
+            <td><code>resumen</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><code>hechos</code></th>
+            <td>Relato de los hechos verificados.</td>
+            <td>Solo en el JSON</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>datos_expuestos</code></th>
+            <td>
+              Categorías de datos expuestos: <code>cedula</code>, <code>salud</code>, <code>financieros</code>,{' '}
+              <code>credenciales</code>, <code>biometricos</code>, <code>contacto</code> u <code>otros</code>.
+            </td>
+            <td><code>datos_expuestos</code>, con las categorías separadas por <code>|</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><code>datos_expuestos_detalle</code></th>
+            <td>Aclaración sobre los datos expuestos (opcional).</td>
+            <td>Solo en el JSON</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>alcance_panama</code></th>
+            <td>Impacto documentado en personas en Panamá. Opcional, salvo cuando la entidad es multinacional.</td>
+            <td><code>alcance_panama</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><code>respuesta_entidad</code></th>
+            <td>Respuesta oficial de la entidad o silencio documentado.</td>
+            <td>Solo en el JSON</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>recomendaciones</code></th>
+            <td>Medidas prácticas para las personas afectadas.</td>
+            <td>Solo en el JSON</td>
+          </tr>
+          <tr>
+            <th scope="row"><code>fuentes</code></th>
+            <td>
+              Fuentes públicas, cada una con <code>titulo</code>, <code>url</code>, <code>url_archivo</code> (copia
+              archivada, opcional), <code>medio</code>, <code>fecha</code> y <code>tipo</code> (<code>oficial</code>,{' '}
+              <code>prensa</code>, <code>resolucion</code> o <code>investigacion</code>).
+            </td>
+            <td>
+              <code>fuentes_total</code> (cantidad de fuentes) y <code>fuente_principal_url</code> (URL de la primera
+              fuente)
+            </td>
+          </tr>
+          <tr>
+            <th scope="row"><code>fecha_revision</code></th>
+            <td>Fecha de la última revisión editorial.</td>
+            <td><code>fecha_revision</code></td>
+          </tr>
+          <tr>
+            <th scope="row"><code>correcciones</code></th>
+            <td>
+              Lista opcional de correcciones posteriores a la publicación. Cada corrección lleva <code>fecha</code> y{' '}
+              <code>descripcion</code>.
+            </td>
+            <td><code>correcciones_total</code> (cantidad de correcciones)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>Notas sobre el CSV</h2>
+    <ul>
+      <li>
+        Usa codificación UTF-8 con BOM y saltos de línea CRLF para que las hojas de cálculo muestren correctamente las
+        tildes y la ñ.
+      </li>
+      <li>Las celdas de texto van entre comillas dobles. Los números van sin comillas.</li>
+      <li>
+        Si un texto comienza con <code>=</code>, <code>+</code>, <code>-</code> o <code>@</code>, lleva un apóstrofo
+        delante para que ninguna hoja de cálculo lo ejecute como fórmula.
+      </li>
+    </ul>
+  </section>
+</BaseLayout>

@@ -1,0 +1,55 @@
+id: 2026-12-minsa-acceso-no-autorizado-vacunacion
+entidad_id: ministerio-de-salud
+estado: confirmado
+tipo_incidente: acceso_no_autorizado
+fecha_publicacion: 2026-12-07
+riesgo: alto
+personas_afectadas: "Sin cifra oficial. Un usuario de un foro clandestino afirma tener unos 2.4 millones de registros atribuidos al MINSA, cifra que las autoridades no han confirmado."
+titulo: Acceso no autorizado a los sistemas de vigilancia epidemiológica y del Registro de Vacunación del MINSA
+resumen: El MINSA confirmó accesos no autorizados a servidores de aplicaciones y bases de datos de sus sistemas de vigilancia epidemiológica y del Registro de Vacunación que comprometieron datos personales. La cantidad de personas afectadas sigue sin confirmarse.
+hechos: |
+  El 7 de diciembre de 2026, La Estrella de Panamá reportó una alerta sobre un usuario de un foro clandestino que afirmaba haber extraído datos de pacientes atribuidos al MINSA y publicó una muestra de unos 10,000 registros. Ese día, el ministerio respondió al diario que sus análisis no habían detectado intrusiones en sus plataformas.
+  El Centro de Operaciones de Seguridad (SOC) Gubernamental de la Autoridad Nacional para la Innovación Gubernamental (AIG) reportó el incidente al MINSA. Después, el ministerio confirmó accesos no autorizados a servidores de aplicaciones y bases de datos de los sistemas de vigilancia epidemiológica y del Registro de Vacunación.
+  Según el MINSA, entre los datos comprometidos figuran nombres, números de cédula, fechas de nacimiento, direcciones, teléfonos, correos electrónicos y registros de vacunación, además de información de usuarios internos. También informó que desde una cuenta de correo institucional se enviaron mensajes sin autorización.
+  El ministro de Salud declaró que el sistema vulnerado era un programa antiguo que la institución tenía previsto reemplazar en las siguientes tres o cuatro semanas. El Ministerio Público abrió una investigación de oficio. La AIG indicó que la información disponible presentaba contradicciones y que consideraba prematuro confirmar el alcance de la posible filtración.
+datos_expuestos:
+  - cedula
+  - salud
+  - contacto
+  - otros
+datos_expuestos_detalle: Nombres, números de cédula, fechas de nacimiento, direcciones, teléfonos, correos electrónicos y registros de vacunación, según el MINSA. También se identificó información de usuarios internos del ministerio. El MINSA sigue revisando si otras bases de datos resultaron afectadas.
+respuesta_entidad: |
+  El MINSA informó que, en coordinación con la AIG, suspendió temporalmente las aplicaciones comprometidas, cambió las credenciales de acceso y reforzó los controles de seguridad. Puso el caso en conocimiento del Ministerio Público y anunció que lo comunicaría a la Autoridad Nacional de Transparencia y Acceso a la Información (ANTAI).
+  El ministerio advirtió que las cifras que circulan en foros y redes sociales no han sido confirmadas oficialmente y reconoció que aún no conoce cuántas personas resultaron afectadas.
+recomendaciones: |
+  - Desconfíe de llamadas, mensajes o correos en nombre del MINSA que pidan contraseñas, códigos de verificación, datos personales o pagos, aunque incluyan datos reales suyos o de sus familiares.
+  - Si recibió un correo inesperado desde una dirección institucional del MINSA, no abra enlaces ni adjuntos, no responda y elimínelo.
+  - Esté atento a solicitudes de crédito, contratos o servicios a su nombre que no haya autorizado.
+fuentes:
+  - titulo: ¿Qué datos personales quedaron expuestos tras el ataque a los sistemas del Minsa?
+    url: https://www.prensa.com/judiciales/que-datos-personales-pudieron-quedar-expuestos-tras-el-ataque-a-los-sistemas-del-minsa/
+    medio: La Prensa
+    fecha: 2026-12-10
+    tipo: prensa
+  - titulo: Minsa desconoce cuántos ciudadanos fueron afectados tras vulneración de un sistema
+    url: https://www.prensa.com/sociedad/minsa-desconoce-cuantos-ciudadanos-fueron-afectados-tras-vulneracion-de-un-sistema/
+    medio: La Prensa
+    fecha: 2026-12-10
+    tipo: prensa
+  - titulo: Ministerio Público investiga presunto ataque informático al Minsa
+    url: https://www.prensa.com/politica/ministerio-publico-investiga-presunto-ataque-informatico-al-minsa/
+    medio: La Prensa
+    fecha: 2026-12-09
+    tipo: prensa
+  - titulo: Alertan supuesta filtración de 2.4 millones de datos del Minsa
+    url: https://www.laestrella.com.pa/panama/nacional/alertan-supuesta-filtracion-de-24-millones-de-datos-del-minsa-NK27874810
+    url_archivo: https://web.archive.org/web/20261207192459/https://www.laestrella.com.pa/panama/nacional/alertan-supuesta-filtracion-de-24-millones-de-datos-del-minsa-NK27874810
+    medio: La Estrella de Panamá
+    fecha: 2026-12-07
+    tipo: prensa
+  - titulo: Ataque informático a bases de datos del Ministerio de Salud de Panamá
+    url: https://www.revistaeyn.com/centroamericaymundo/ataque-informatico-a-bases-de-datos-del-ministerio-de-salud-de-panama-PA32891871
+    medio: Estrategia & Negocios (EFE)
+    fecha: 2026-12-10
+    tipo: prensa
+fecha_revision: 2026-12-17

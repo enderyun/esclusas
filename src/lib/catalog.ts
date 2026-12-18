@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { checkCatalog } from './rules';
 
 export interface ValidatedCatalog {
   entidades: CollectionEntry<'entidades'>[];
@@ -6,71 +7,44 @@ export interface ValidatedCatalog {
   entidadesById: Map<string, CollectionEntry<'entidades'>>;
 }
 
-/**
- * Loads and validates cross-collection invariants that Astro's built-in
- * `reference()` does not reject with a non-zero exit code during build.
- */
-export async function loadValidatedCatalog(): Promise<ValidatedCatalog> {
+async function validateCatalog(): Promise<ValidatedCatalog> {
   const entidades = await getCollection('entidades');
   const incidentes = await getCollection('incidentes');
-  const errors: string[] = [];
 
-  const entidadesById = new Map<string, CollectionEntry<'entidades'>>();
-  const seenNames = new Map<string, string>();
-
-  for (const entity of entidades) {
-    if (entity.id !== entity.data.id) {
-      errors.push(
-        `entidades/${entity.id}: filename stem "${entity.id}" does not match YAML id "${entity.data.id}"`,
-      );
-    }
-    if (entidadesById.has(entity.data.id)) {
-      errors.push(`entidades/${entity.id}: duplicate entity id "${entity.data.id}"`);
-    }
-    entidadesById.set(entity.data.id, entity);
-
-    const normalizedName = entity.data.nombre.trim().toLowerCase();
-    const priorId = seenNames.get(normalizedName);
-    if (priorId) {
-      errors.push(
-        `entidades/${entity.id}: duplicate entity nombre "${entity.data.nombre}" (already used by "${priorId}")`,
-      );
-    } else {
-      seenNames.set(normalizedName, entity.data.id);
-    }
+  const issues = checkCatalog(
+    entidades.map((entity) => ({
+      file: entity.filePath ?? `src/content/entidades/${entity.id}.yaml`,
+      stem: entity.id,
+      data: entity.data,
+    })),
+    incidentes.map((incident) => ({
+      file: incident.filePath ?? `src/content/incidentes/${incident.id}.yaml`,
+      stem: incident.id,
+      data: { ...incident.data, entidad_id: incident.data.entidad_id.id },
+    })),
+    { today: new Date().toISOString().slice(0, 10) },
+  );
+  if (issues.length > 0) {
+    const lines = issues.map((issue) => `${issue.file}: [${issue.rule}] ${issue.message}`);
+    throw new Error(`Catalog validation failed:\n- ${lines.join('\n- ')}`);
   }
 
-  const seenIncidentIds = new Set<string>();
-  for (const incident of incidentes) {
-    if (incident.id !== incident.data.id) {
-      errors.push(
-        `incidentes/${incident.id}: filename stem "${incident.id}" does not match YAML id "${incident.data.id}"`,
-      );
-    }
-    if (seenIncidentIds.has(incident.data.id)) {
-      errors.push(`incidentes/${incident.id}: duplicate incident id "${incident.data.id}"`);
-    }
-    seenIncidentIds.add(incident.data.id);
-
-    const targetEntityId = incident.data.entidad_id.id;
-    const entity = entidadesById.get(targetEntityId);
-    if (!entity) {
-      errors.push(
-        `incidentes/${incident.id}: entidad_id "${targetEntityId}" does not exist in entidades`,
-      );
-      continue;
-    }
-
-    if (entity.data.tipo === 'multinacional' && !incident.data.alcance_panama?.trim()) {
-      errors.push(
-        `incidentes/${incident.id}: alcance_panama is required when entidad "${targetEntityId}" has tipo "multinacional"`,
-      );
-    }
-  }
-
-  if (errors.length > 0) {
-    throw new Error(`Catalog validation failed:\n- ${errors.join('\n- ')}`);
-  }
-
+  const entidadesById = new Map(entidades.map((entity) => [entity.data.id, entity]));
   return { entidades, incidentes, entidadesById };
+}
+
+let cached: Promise<ValidatedCatalog> | undefined;
+
+/**
+ * The only entry point to the collections: pages and endpoints call this
+ * instead of `getCollection()`, so the cross-record rules of `checkCatalog`
+ * always run. `pnpm validate` rejects `astro:content` imports anywhere else.
+ *
+ * The result is computed once per build. `astro dev` revalidates on every call
+ * so that content edits are picked up without restarting the server.
+ */
+export function loadValidatedCatalog(): Promise<ValidatedCatalog> {
+  if (import.meta.env.DEV) return validateCatalog();
+  cached ??= validateCatalog();
+  return cached;
 }

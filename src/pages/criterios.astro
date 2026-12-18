@@ -1,0 +1,116 @@
+---
+import RiskBadge from '../components/RiskBadge.astro';
+import StatusBadge from '../components/StatusBadge.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ROUTES } from '../lib/routes';
+
+// The only place where the public mailbox is written; config/hygiene-allowlist.txt allows it for this file.
+const CONTACT_MAILBOX = 'contacto@esclusas.org';
+---
+
+<BaseLayout
+  title="Criterios de publicación"
+  description="Cómo decide Esclusas qué publica: estados de verificación, niveles de riesgo, entidades incluidas, correcciones, derecho de réplica y privacidad."
+>
+  <h1>Criterios de publicación</h1>
+  <p class="lead">Estas son las reglas con las que Esclusas decide qué publica, cómo lo clasifica y cómo lo corrige.</p>
+
+  <section class="section">
+    <h2>Estados de verificación</h2>
+    <p>Cada ficha indica el estado de verificación del incidente.</p>
+    <dl class="definitions">
+      <dt><StatusBadge estado="confirmado" /></dt>
+      <dd>
+        La entidad afectada, una autoridad competente o una resolución oficial reconoce el incidente, o existe evidencia
+        pública que se puede verificar de forma independiente.
+      </dd>
+      <dt><StatusBadge estado="reportado_sin_confirmar" /></dt>
+      <dd>
+        Una fuente identificable, como un medio de prensa o un equipo de investigación, reporta el incidente, pero la
+        entidad no lo ha reconocido o lo niega sin aportar evidencia.
+      </dd>
+      <dt><StatusBadge estado="desmentido" /></dt>
+      <dd>
+        Un reporte que circuló públicamente resultó falso o no se sostuvo tras una verificación independiente. La ficha
+        se conserva para dejar constancia del desmentido.
+      </dd>
+    </dl>
+  </section>
+
+  <section class="section">
+    <h2>Niveles de riesgo</h2>
+    <p>
+      El nivel de riesgo estima el daño posible para las personas afectadas. No mide la gravedad técnica del ataque ni
+      la reputación de la entidad.
+    </p>
+    <dl class="definitions">
+      <dt><RiskBadge riesgo="critico" /></dt>
+      <dd>
+        Datos que permiten suplantar la identidad o causar un daño difícil de revertir, expuestos a gran escala. Por
+        ejemplo, números de cédula junto con datos financieros, expedientes clínicos, datos biométricos o credenciales
+        en uso.
+      </dd>
+      <dt><RiskBadge riesgo="alto" /></dt>
+      <dd>
+        Datos sensibles de un grupo amplio de personas, o una combinación de datos que facilita fraudes dirigidos,
+        aunque no haya evidencia de uso malicioso.
+      </dd>
+      <dt><RiskBadge riesgo="medio" /></dt>
+      <dd>Datos personales de alcance limitado, o un acceso a datos sensibles que no se ha confirmado.</dd>
+      <dt><RiskBadge riesgo="bajo" /></dt>
+      <dd>
+        Datos de contacto o información de bajo impacto, una exposición breve que ya fue corregida, o un reporte
+        desmentido.
+      </dd>
+    </dl>
+  </section>
+
+  <section class="section">
+    <h2>Entidades incluidas</h2>
+    <p>
+      El registro cubre instituciones públicas de Panamá y empresas privadas que operan en el país. Una multinacional
+      solo se incluye cuando una fuente pública documenta de forma explícita el impacto en personas en Panamá. En ese
+      caso, la ficha detalla ese alcance en el apartado «Alcance en Panamá».
+    </p>
+    <p>
+      Una entidad figura como reincidente cuando acumula más de un incidente confirmado o reportado sin confirmar; los
+      reportes desmentidos no cuentan para reincidencia. El{' '}
+      <a href={ROUTES.entities}>directorio de entidades</a> muestra el historial de cada una.
+    </p>
+  </section>
+
+  <section class="section">
+    <h2>Fuentes</h2>
+    <p>
+      Cada incidente necesita al menos una fuente pública: un comunicado oficial, una resolución, una nota de prensa o
+      una investigación. Los foros de filtraciones y los sitios que distribuyen datos robados no se aceptan como fuente
+      y el registro nunca los enlaza.
+    </p>
+  </section>
+
+  <section class="section">
+    <h2>Correcciones y derecho de réplica</h2>
+    <p>
+      Si una ficha contiene un error o usted representa a una entidad mencionada y desea aportar su versión, escriba a{' '}
+      <a href={`mailto:${CONTACT_MAILBOX}`}>{CONTACT_MAILBOX}</a>. Indique el enlace de la ficha y adjunte las fuentes
+      públicas que respalden la solicitud.
+    </p>
+    <p>
+      Toda corrección aceptada queda registrada en la ficha, con su fecha y una descripción del cambio. Por favor, no
+      envíe datos personales filtrados ni muestras de una filtración.
+    </p>
+  </section>
+
+  <section class="section">
+    <h2>Privacidad de los visitantes</h2>
+    <p>
+      Esclusas no usa cookies, no carga recursos ni scripts de terceros y no incluye rastreadores, píxeles ni
+      analítica. Las páginas se leen completas sin JavaScript.
+    </p>
+    <p>
+      El sitio se aloja y distribuye a través de la red de Cloudflare. Como ocurre con cualquier servicio de
+      alojamiento, Cloudflare recibe la dirección IP y los datos técnicos de cada visita. Si escribe al correo de
+      contacto, comparte además su dirección de correo y lo que decida incluir en el mensaje.
+    </p>
+  </section>
+</BaseLayout>

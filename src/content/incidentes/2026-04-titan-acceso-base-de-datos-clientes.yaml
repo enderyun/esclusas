@@ -1,0 +1,30 @@
+id: 2026-04-titan-acceso-base-de-datos-clientes
+entidad_id: almacenes-titan
+estado: confirmado
+tipo_incidente: acceso_no_autorizado
+fecha_publicacion: 2026-04-15
+fecha_incidente: 2026-04-11
+riesgo: alto
+titulo: Acceso no autorizado a la base de datos de clientes de Almacenes Titán
+resumen: Almacenes Titán confirmó un acceso no autorizado a su base de datos que comprometió nombres, números de cédula, correos electrónicos y teléfonos celulares de clientes.
+hechos: |
+  Almacenes Titán informó en un comunicado que el 11 de abril de 2026 detectó un acceso no autorizado a su base de datos.
+  Según la empresa, el incidente expuso nombres, números de cédula, correos electrónicos y teléfonos celulares de clientes. El comunicado no precisó cuántas personas resultaron afectadas.
+datos_expuestos:
+  - cedula
+  - contacto
+datos_expuestos_detalle: Nombres, números de cédula, correos electrónicos y teléfonos celulares de clientes, según el comunicado de la empresa.
+respuesta_entidad: |
+  Según su comunicado, la empresa contrató especialistas para un análisis forense, aplicó medidas correctivas y reforzó su seguridad tecnológica. También recomendó a sus clientes vigilar solicitudes de crédito, contratos o servicios no autorizados y mantenerse alerta ante mensajes sospechosos. Además, facilitó un correo institucional para consultas sobre datos personales y recordó que las personas afectadas pueden acudir a la Autoridad Nacional de Transparencia y Acceso a la Información (ANTAI).
+recomendaciones: |
+  - Esté atento a solicitudes de crédito, contratos o servicios a su nombre que no haya autorizado.
+  - Desconfíe de correos, mensajes o llamadas que mencionen sus compras o sus datos para pedirle contraseñas o pagos.
+  - Puede solicitar a la empresa el detalle de sus datos afectados y, si no obtiene respuesta, acudir a la ANTAI.
+fuentes:
+  - titulo: Nuevo ‘hackeo’ a comercio en Panamá afecta información de clientes
+    url: https://www.prensa.com/economia/se-registra-un-nuevo-ataque-cibernetico-ahora-fue-un-almacen/
+    url_archivo: https://web.archive.org/web/20260415124613/https://www.prensa.com/economia/se-registra-un-nuevo-ataque-cibernetico-ahora-fue-un-almacen/
+    medio: La Prensa
+    fecha: 2026-04-15
+    tipo: prensa
+fecha_revision: 2026-12-17

@@ -1,0 +1,34 @@
+---
+import EntityDirectory from '../../components/EntityDirectory.astro';
+import EntityFilterBar from '../../components/EntityFilterBar.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadValidatedCatalog } from '../../lib/catalog';
+import { buildJsonExport, plainRecords } from '../../lib/export';
+import { formatNumber } from '../../lib/labels';
+
+const { entidades, incidentes } = plainRecords(await loadValidatedCatalog());
+const catalog = buildJsonExport(entidades, incidentes, { site: Astro.site });
+---
+
+<BaseLayout
+  title="Entidades"
+  description="Directorio alfabético de instituciones públicas, empresas privadas y multinacionales con incidentes documentados por Esclusas."
+  wide
+>
+  <section class="register-block">
+    <div class="section-bar">
+      <h1 id="titulo-entidades" class="section-title">
+        Entidades <span class="section-count" data-filter-count>{formatNumber(entidades.length)}</span>
+      </h1>
+    </div>
+    <EntityFilterBar entidades={entidades} incidentes={catalog.incidentes} />
+    <EntityDirectory
+      entidades={entidades}
+      incidentes={catalog.incidentes}
+      sort="alpha"
+      headingLevel={2}
+      labelledBy="titulo-entidades"
+    />
+    <p class="empty" data-filter-empty hidden>Ninguna entidad coincide con los filtros seleccionados.</p>
+  </section>
+</BaseLayout>

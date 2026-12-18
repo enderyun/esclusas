@@ -1,0 +1,8 @@
+# Synthetic test fixture. This entity does not exist.
+id: autoridad-tramites-ficticia
+nombre: Autoridad Nacional de Trámites Ficticios
+siglas: ANTF
+nombres_anteriores:
+  - Dirección General de Trámites Ficticios
+tipo: publica
+sector: gobierno central

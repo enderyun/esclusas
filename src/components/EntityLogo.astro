@@ -1,0 +1,25 @@
+---
+import { resolveEntityLogo } from '../lib/logos';
+import type { Entidad } from '../lib/schemas';
+
+interface Props {
+  entidad: Pick<Entidad, 'id' | 'nombre' | 'tipo'>;
+  /** Visual size in CSS pixels: 24 in incident headers, 36 in directory tables, 48 on entity profiles. */
+  size?: 24 | 36 | 48;
+}
+
+const { entidad, size = 36 } = Astro.props;
+const { src, isCustom } = resolveEntityLogo(entidad);
+---
+
+<span
+  class:list={[
+    'entity-logo',
+    size === 24 && 'entity-logo-sm',
+    size === 48 && 'entity-logo-lg',
+    isCustom && 'entity-logo-custom',
+  ]}
+  aria-hidden="true"
+>
+  <img src={src} alt="" width={size} height={size} decoding="async" />
+</span>

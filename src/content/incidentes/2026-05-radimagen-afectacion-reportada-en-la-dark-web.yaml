@@ -1,0 +1,31 @@
+id: 2026-05-radimagen-afectacion-reportada-en-la-dark-web
+entidad_id: radimagen
+estado: reportado_sin_confirmar
+tipo_incidente: otro
+fecha_publicacion: "2026-05-29"
+fecha_incidente: "2026-05-03"
+riesgo: medio
+personas_afectadas: "No determinado. La fuente no informa cuántas personas resultaron afectadas."
+titulo: Afectación a la red de Radimagen reportada en registros de la dark web
+resumen: "La Estrella de Panamá reportó, con base en un informe de la firma de ciberseguridad Vecert Analyzer, que registros del mercado negro señalaban afectaciones directas a la red de Radimagen el 3 de mayo de 2026. No se localizó una declaración pública de la empresa."
+hechos: |
+  El 29 de mayo de 2026, La Estrella de Panamá publicó que un informe regional de la firma de ciberseguridad Vecert Analyzer registró afectaciones directas a la red de Radimagen el 3 de mayo, entre los incidentes de Panamá en ese mes.
+  El artículo señaló, en términos generales, que corporaciones de servicios de salud privada habían guardado silencio en sus canales oficiales, sin atribuir declaraciones a Radimagen.
+  La fuente no identifica al responsable ni el tipo de ataque y tampoco precisa qué datos o cuántas personas resultaron afectadas. No se localizó ningún comunicado de la empresa sobre el caso.
+datos_expuestos:
+  - otros
+datos_expuestos_detalle: La fuente no precisa qué datos resultaron afectados ni si incluyen información de pacientes.
+respuesta_entidad: |
+  No se localizó una declaración pública de Radimagen sobre el caso. La Estrella de Panamá señaló, en términos generales, que corporaciones de servicios de salud privada habían guardado silencio en sus canales oficiales.
+recomendaciones: |
+  - Si es paciente de Radimagen, desconfíe de llamadas, mensajes o correos que mencionen estudios, resultados o pagos para pedirle datos, contraseñas o dinero.
+  - Solicite a la empresa que le confirme si sus datos resultaron afectados y qué medidas adoptó. Si no obtiene respuesta, puede acudir a la Autoridad Nacional de Transparencia y Acceso a la Información (ANTAI).
+  - No comparta códigos de verificación ni contraseñas por teléfono o mensajería.
+fuentes:
+  - titulo: Panamá figura entre los países con más datos filtrados en la ‘dark web’
+    url: https://www.laestrella.com.pa/economia/panama-figura-entre-los-paises-con-mas-datos-filtrados-en-la-dark-web-LK22829244
+    url_archivo: https://web.archive.org/web/20260531080448/https://www.laestrella.com.pa/economia/panama-figura-entre-los-paises-con-mas-datos-filtrados-en-la-dark-web-LK22829244
+    medio: La Estrella de Panamá
+    fecha: "2026-05-29"
+    tipo: prensa
+fecha_revision: "2026-12-18"

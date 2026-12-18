@@ -1,0 +1,30 @@
+---
+import { RIESGO_LABELS } from '../lib/labels';
+import type { Incidente } from '../lib/schemas';
+import RiskMeter from './RiskMeter.astro';
+
+interface Props {
+  riesgo: Incidente['riesgo'];
+  /**
+   * Compact pill inside a card: shows only the level visibly while keeping the
+   * full phrase ("Riesgo crítico") for screen readers.
+   */
+  compact?: boolean;
+  /** Prefix kept for screen readers when compact is true. */
+  prefix?: string;
+}
+
+const { riesgo, compact = false, prefix = 'Riesgo' } = Astro.props;
+---
+
+{/* Color is never the sole indicator: each risk level pairs its text with a 4-level lock meter. */}
+<span class={`risk risk-${riesgo}`}>
+  <RiskMeter riesgo={riesgo} />
+  {
+    compact ? (
+      <span><span class="visually-hidden">{`${prefix} `}</span><span class="risk-level">{RIESGO_LABELS[riesgo]}</span></span>
+    ) : (
+      <span>Riesgo {RIESGO_LABELS[riesgo]}</span>
+    )
+  }
+</span>

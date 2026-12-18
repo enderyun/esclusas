@@ -1,0 +1,28 @@
+# Synthetic test fixture. The entity, the incident, and every source are invented.
+id: 2026-05-autoridad-tramites-rumor
+entidad_id: autoridad-tramites-ficticia
+estado: desmentido
+tipo_incidente: otro
+fecha_publicacion: 2026-05-18
+riesgo: bajo
+titulo: Rumor desmentido sobre una nueva filtración en la autoridad de trámites
+resumen: Publicaciones en redes sociales afirmaron que hubo una nueva filtración; la revisión independiente no encontró evidencia.
+hechos: |
+  Varias publicaciones atribuyeron a la autoridad ficticia una filtración que resultó ser una copia del incidente anterior.
+  Un medio de verificación comparó las muestras y concluyó que no había datos nuevos.
+datos_expuestos:
+  - otros
+respuesta_entidad: |
+  La autoridad negó un nuevo incidente y remitió a su comunicado anterior.
+recomendaciones: |
+  - No comparta capturas de supuestas filtraciones sin verificar su origen.
+fuentes:
+  - titulo: Verificación del rumor sobre una nueva filtración
+    url: https://verificacion.example.net/2026/05/rumor-filtracion-tramites
+    medio: Verificador de Prueba
+    fecha: 2026-05-19
+    tipo: prensa
+fecha_revision: 2026-05-20
+correcciones:
+  - fecha: 2026-05-20
+    descripcion: Se cambió el estado a desmentido tras la verificación independiente.

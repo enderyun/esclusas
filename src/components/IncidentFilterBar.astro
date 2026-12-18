@@ -1,0 +1,124 @@
+---
+import type { ExportedIncident } from '../lib/export';
+import { capitalize, DATOS_EXPUESTOS_LABELS, RIESGO_LABELS, TIPO_ENTIDAD_LABELS } from '../lib/labels';
+import { publicationYear } from '../lib/routes';
+import { ENTITY_TYPES, EXPOSED_DATA_CATEGORIES, RISK_LEVELS } from '../lib/schemas';
+
+interface Props {
+  /** Full incident catalog used to compute available years and option counts. */
+  incidentes: readonly ExportedIncident[];
+  /** Current static filter route when rendered on a pre-filtered page (e.g. /incidentes/anio/2026/). */
+  current?: string;
+  /** On the home overview (capped to 5 rows), changing a filter opens /incidentes/ with the selection. */
+  redirectToIncidents?: boolean;
+}
+
+const { incidentes, current, redirectToIncidents = false } = Astro.props;
+
+const years = [...new Set(incidentes.map(publicationYear))].sort().reverse();
+
+const countYear = (year: string) => incidentes.filter((item) => publicationYear(item) === year).length;
+const countRisk = (risk: string) => incidentes.filter((item) => item.riesgo === risk).length;
+const countType = (type: string) => incidentes.filter((item) => item.entidad.tipo === type).length;
+const countData = (dato: string) => incidentes.filter((item) => item.datos_expuestos.includes(dato as ExportedIncident['datos_expuestos'][number])).length;
+
+// Parse optional locked dimension from static filter routes like /incidentes/anio/2026/ or /incidentes/tipo-entidad/privada-panama/.
+let lockedDim = '';
+let lockedValue = '';
+if (current) {
+  const match = /^\/incidentes\/(anio|riesgo|tipo-entidad|dato)\/([^/]+)\/$/.exec(current);
+  if (match) {
+    const [, dim, slug] = match;
+    if (dim === 'anio') {
+      lockedDim = 'anio';
+      lockedValue = slug;
+    } else if (dim === 'riesgo') {
+      lockedDim = 'riesgo';
+      lockedValue = slug;
+    } else if (dim === 'tipo-entidad') {
+      lockedDim = 'tipo';
+      lockedValue = slug.replaceAll('-', '_');
+    } else if (dim === 'dato') {
+      lockedDim = 'dato';
+      lockedValue = slug;
+    }
+  }
+}
+---
+
+<form
+  class="filter-bar"
+  aria-label="Filtrar incidentes"
+  data-incident-filters
+  data-locked-dim={lockedDim}
+  data-locked-value={lockedValue}
+  data-redirect-incidents={redirectToIncidents ? '1' : undefined}
+  hidden
+>
+  {
+    years.length > 0 && (
+      <div class="filter-field">
+        <label class="visually-hidden" for="filtro-inc-anio">Año</label>
+        <div class="filter-select-wrap">
+          <select id="filtro-inc-anio" name="anio" data-filter-select="anio">
+            <option value="">Año</option>
+            {years.map((year) => (
+              <option value={year} selected={lockedDim === 'anio' && lockedValue === year}>
+                {year} ({countYear(year)})
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+    )
+  }
+
+  <div class="filter-field">
+    <label class="visually-hidden" for="filtro-inc-riesgo">Nivel de riesgo</label>
+    <div class="filter-select-wrap">
+      <select id="filtro-inc-riesgo" name="riesgo" data-filter-select="riesgo">
+        <option value="">Riesgo</option>
+        {RISK_LEVELS.map((riesgo) => (
+          <option value={riesgo} selected={lockedDim === 'riesgo' && lockedValue === riesgo}>
+            {capitalize(RIESGO_LABELS[riesgo])} ({countRisk(riesgo)})
+          </option>
+        ))}
+      </select>
+    </div>
+  </div>
+
+  <div class="filter-field">
+    <label class="visually-hidden" for="filtro-inc-tipo">Tipo de entidad</label>
+    <div class="filter-select-wrap">
+      <select id="filtro-inc-tipo" name="tipo" data-filter-select="tipo">
+        <option value="">Tipo de entidad</option>
+        {ENTITY_TYPES.map((tipo) => (
+          <option value={tipo} selected={lockedDim === 'tipo' && lockedValue === tipo}>
+            {capitalize(TIPO_ENTIDAD_LABELS[tipo])} ({countType(tipo)})
+          </option>
+        ))}
+      </select>
+    </div>
+  </div>
+
+  <div class="filter-field">
+    <label class="visually-hidden" for="filtro-inc-dato">Dato expuesto</label>
+    <div class="filter-select-wrap">
+      <select id="filtro-inc-dato" name="dato" data-filter-select="dato">
+        <option value="">Dato expuesto</option>
+        {EXPOSED_DATA_CATEGORIES.map((dato) => (
+          <option value={dato} selected={lockedDim === 'dato' && lockedValue === dato}>
+            {capitalize(DATOS_EXPUESTOS_LABELS[dato])} ({countData(dato)})
+          </option>
+        ))}
+      </select>
+    </div>
+  </div>
+
+  <button type="button" class="filter-reset" data-filter-reset hidden>Limpiar</button>
+  <p class="visually-hidden" aria-live="polite" data-filter-status></p>
+</form>
+
+<script>
+  import '../scripts/filters';
+</script>

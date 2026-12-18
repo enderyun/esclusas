@@ -1,30 +1,165 @@
 ---
+import EntityDirectory from '../components/EntityDirectory.astro';
+import EntityFilterBar from '../components/EntityFilterBar.astro';
+import FilterNav from '../components/FilterNav.astro';
+import IncidentFilterBar from '../components/IncidentFilterBar.astro';
+import IncidentList from '../components/IncidentList.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
 import { loadValidatedCatalog } from '../lib/catalog';
+import { buildJsonExport, plainRecords } from '../lib/export';
+import { formatNumber } from '../lib/labels';
+import { getCustomLogoMap } from '../lib/logos';
+import { ROUTES } from '../lib/routes';
 
-const { entidades, incidentes } = await loadValidatedCatalog();
+const LATEST_LIMIT = 5;
+
+const { entidades, incidentes } = plainRecords(await loadValidatedCatalog());
+const catalog = buildJsonExport(entidades, incidentes, { site: Astro.site });
+const customLogos = getCustomLogoMap(entidades);
 ---
 
-<!doctype html>
-<html lang="es-PA">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Esclusas | Registro cívico de brechas de datos en Panamá</title>
-    <meta
-      name="description"
-      content="Registro cívico independiente que documenta brechas de seguridad y filtraciones de datos verificadas que afectan a personas en Panamá."
+<BaseLayout
+  title="Brechas de datos en Panamá"
+  description="Registro cívico independiente de brechas de seguridad y filtraciones de datos con fuentes públicas que afectan a personas en Panamá."
+  wide
+>
+  <section class="search-hero" aria-label="Búsqueda en Esclusas">
+    <div class="hero-brand">
+      <img class="hero-mark" src="/esclusas-mark.svg" alt="" width="60" height="44" />
+      <h1 class="hero-title">Esclusas</h1>
+      <p class="hero-sub">Brechas de datos en Panamá</p>
+    </div>
+
+    <div class="search-box" data-search-box data-entity-logos={JSON.stringify(customLogos)}>
+      <form class="search-form" role="search" data-search-form hidden>
+        <label class="visually-hidden" for="buscador-esclusas">Buscar entidad, incidente o tipo de dato</label>
+        <div class="search-field">
+          <svg class="search-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+            <circle cx="8.75" cy="8.75" r="5.75" fill="none" stroke="currentColor" stroke-width="1.75" />
+            <path d="M13.25 13.25L17 17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+          </svg>
+          <input
+            id="buscador-esclusas"
+            type="search"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Buscar entidad o incidente..."
+            data-search-input
+          />
+          <kbd class="search-kbd" aria-hidden="true">/</kbd>
+        </div>
+      </form>
+
+      <p class="visually-hidden" aria-live="polite" data-search-status></p>
+
+      <div id="resultados-busqueda" class="search-panel" data-search-panel hidden>
+        <div class="search-group" data-search-entities hidden>
+          <p class="search-group-title">Entidades</p>
+          <ul class="search-list" role="list" data-search-entities-list></ul>
+        </div>
+
+        <div class="search-group" data-search-incidents hidden>
+          <p class="search-group-title">Incidentes</p>
+          <ul class="search-list" role="list" data-search-incidents-list></ul>
+        </div>
+
+        <div class="search-message" data-search-empty hidden>
+          <p>
+            No hay registros para «<strong data-search-empty-query></strong>».{' '}
+            <a href={ROUTES.entities}>Ver todas las entidades</a>
+          </p>
+        </div>
+
+        <div class="search-message" data-search-error hidden>
+          <p>
+            No se pudo cargar el buscador. Consulte el <a href={ROUTES.entities}>directorio de entidades</a> o la{' '}
+            <a href={ROUTES.incidents}>lista de incidentes</a>.
+          </p>
+        </div>
+      </div>
+
+      <template data-search-entity-template>
+        <li>
+          <a class="search-hit" href="#" data-hit-link>
+            <img class="search-logo" src="/logos/entidad-publica.svg" alt="" width="32" height="32" data-hit-logo />
+            <span class="search-hit-body">
+              <strong class="search-hit-name" data-hit-name></strong>
+              <span class="search-hit-meta" data-hit-meta></span>
+            </span>
+            <span class="search-hit-end">
+              <span class="search-hit-count" data-hit-count></span>
+              <span class="search-risk" data-hit-risk></span>
+            </span>
+          </a>
+        </li>
+      </template>
+
+      <template data-search-incident-template>
+        <li>
+          <a class="search-hit search-hit-incident" href="#" data-hit-link>
+            <span class="search-hit-body">
+              <strong class="search-hit-name" data-hit-entity></strong>
+              <span class="search-hit-meta" data-hit-data></span>
+              <span class="visually-hidden" data-hit-title></span>
+            </span>
+            <span class="search-hit-end">
+              <span class="search-hit-date" data-hit-date></span>
+              <span class="search-risk" data-hit-risk></span>
+            </span>
+          </a>
+        </li>
+      </template>
+    </div>
+  </section>
+
+  <section class="home-section register-block" aria-labelledby="sec-entidades">
+    <div class="section-bar">
+      <h2 id="sec-entidades" class="section-title">
+        Entidades <span class="section-count" data-filter-count>{formatNumber(entidades.length)}</span>
+      </h2>
+      {
+        entidades.length > 0 && (
+          <a class="section-link" href={ROUTES.entities}>
+            Ver todas
+          </a>
+        )
+      }
+    </div>
+    {entidades.length > 0 && <EntityFilterBar entidades={entidades} incidentes={catalog.incidentes} />}
+    <EntityDirectory
+      entidades={entidades}
+      incidentes={catalog.incidentes}
+      sort="recent"
+      headingLevel={3}
+      labelledBy="sec-entidades"
     />
-  </head>
-  <body>
-    <main>
-      <h1>Esclusas</h1>
-      <p>Registro cívico independiente de brechas de seguridad y filtraciones de datos en Panamá.</p>
-      <dl>
-        <dt>Entidades registradas</dt>
-        <dd>{entidades.length}</dd>
-        <dt>Incidentes documentados</dt>
-        <dd>{incidentes.length}</dd>
-      </dl>
-    </main>
-  </body>
-</html>
+    <p class="empty" data-filter-empty hidden>Ninguna entidad coincide con los filtros seleccionados.</p>
+  </section>
+
+  <section class="home-section register-block" aria-labelledby="sec-incidentes">
+    <div class="section-bar">
+      <h2 id="sec-incidentes" class="section-title">
+        Cronología <span class="section-count">{formatNumber(catalog.total)}</span>
+      </h2>
+      <div class="section-tools">
+        {
+          catalog.total > 0 && (
+            <a class="section-link" href={ROUTES.incidents}>
+              Ver todos los incidentes
+            </a>
+          )
+        }
+        <FilterNav incidentes={catalog.incidentes} />
+      </div>
+    </div>
+    {catalog.total > 0 && <IncidentFilterBar incidentes={catalog.incidentes} redirectToIncidents />}
+    <IncidentList
+      incidentes={catalog.incidentes.slice(0, LATEST_LIMIT)}
+      emptyMessage="Aún no hay incidentes publicados."
+    />
+  </section>
+
+  <script>
+    import '../scripts/search';
+  </script>
+</BaseLayout>

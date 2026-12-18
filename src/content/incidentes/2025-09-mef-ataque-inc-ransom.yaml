@@ -1,0 +1,52 @@
+id: 2025-09-mef-ataque-inc-ransom
+entidad_id: ministerio-de-economia-y-finanzas
+estado: confirmado
+tipo_incidente: ransomware
+fecha_publicacion: 2025-09-09
+riesgo: medio
+titulo: Detección de software malicioso en el MEF tras ataque que se atribuyó el grupo INC Ransom
+resumen: El MEF informó que detectó posible software malicioso en una de sus estaciones de trabajo. El grupo INC Ransom se atribuyó el ataque y afirmó haber sustraído más de 1.5 terabytes de información, afirmación que el ministerio no ha confirmado.
+hechos: |
+  El 9 de septiembre de 2025, el Ministerio de Economía y Finanzas (MEF) informó que detectó la posible presencia de software malicioso en una de sus estaciones de trabajo y que activó sus protocolos de seguridad para contener la intrusión. Según el ministerio, ninguno de sus sistemas centrales ni plataformas resultó comprometido.
+  El grupo INC Ransom se atribuyó el ataque en su sitio de filtraciones, donde incluyó al MEF entre sus víctimas el 5 de septiembre de 2025, según Newsroom Panama. El grupo afirmó haber sustraído más de 1.5 terabytes de información, incluidos correos internos, documentos financieros y archivos presupuestarios, y publicó muestras de archivos.
+  El MEF no confirmó el robo ni el volumen que afirma haber obtenido el grupo. Según La Estrella de Panamá, la entidad descartó la versión difundida en redes sociales y reiteró que sus sistemas centrales no se vieron comprometidos.
+datos_expuestos:
+  - otros
+datos_expuestos_detalle: Según el grupo INC Ransom, correos internos, documentos financieros y archivos presupuestarios del ministerio. El MEF no ha confirmado la sustracción ni ha informado que datos personales hayan quedado expuestos.
+respuesta_entidad: |
+  El MEF informó que activó sus protocolos de seguridad, reforzó las medidas preventivas en todo su sistema informático y afirmó que sus sistemas centrales siguieron operando con normalidad. Reiteró su compromiso de proteger los datos institucionales y personales.
+recomendaciones: |
+  - Desconfíe de correos o documentos en nombre del MEF que soliciten pagos, datos bancarios o credenciales.
+  - Si mantiene trámites con el MEF, verifique cualquier solicitud inusual directamente con la institución.
+fuentes:
+  - titulo: Ministerio de Economía y Finanzas confirma intento de hackeo a su sistema informático
+    url: https://www.laestrella.com.pa/panama/nacional/ministerio-de-economia-y-finanzas-confirma-intento-de-hackeo-a-su-sistema-informatico-BE15886711
+    url_archivo: https://web.archive.org/web/20250910002419/https://www.laestrella.com.pa/panama/nacional/ministerio-de-economia-y-finanzas-confirma-intento-de-hackeo-a-su-sistema-informatico-BE15886711
+    medio: La Estrella de Panamá
+    fecha: 2025-09-09
+    tipo: prensa
+  - titulo: Vietnam, Panama governments suffer incidents leaking citizen data
+    url: https://therecord.media/vietnam-cic-panama-finance-ministry-cyberattacks
+    url_archivo: https://web.archive.org/web/20250912164223/https://therecord.media/vietnam-cic-panama-finance-ministry-cyberattacks
+    medio: The Record
+    fecha: 2025-09-12
+    tipo: prensa
+  - titulo: Panama’s Ministry of Economy and Finance Hit by INC Ransom
+    url: https://cyberinsider.com/panamas-ministry-of-economy-and-finance-hit-by-inc-ransom/
+    url_archivo: https://web.archive.org/web/20250920163751/https://cyberinsider.com/panamas-ministry-of-economy-and-finance-hit-by-inc-ransom/
+    medio: CyberInsider
+    fecha: 2025-09-10
+    tipo: prensa
+  - titulo: Panama Ministry of Economy Discloses Breach
+    url: https://newsroompanama.com/2025/09/14/panama-ministry-of-economy-discloses-breach/
+    url_archivo: https://web.archive.org/web/20250915040919/https://newsroompanama.com/2025/09/14/panama-ministry-of-economy-discloses-breach/
+    medio: Newsroom Panama
+    fecha: 2025-09-14
+    tipo: prensa
+  - titulo: Data security incident admitted by Panama Ministry of Economy and Finance
+    url: https://www.scworld.com/brief/data-security-incident-admitted-by-panama-ministry-of-economy-and-finance
+    url_archivo: https://web.archive.org/web/20250917071603/https://www.scworld.com/brief/data-security-incident-admitted-by-panama-ministry-of-economy-and-finance
+    medio: SC Media
+    fecha: 2025-09-12
+    tipo: prensa
+fecha_revision: 2026-12-17
