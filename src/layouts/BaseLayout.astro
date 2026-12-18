@@ -95,6 +95,50 @@ const isSectionActive = (prefixes: readonly string[]) => prefixes.some((prefix) 
             }
           </ul>
         </nav>
+        <details class="mobile-menu">
+          <summary class="mobile-menu-trigger" aria-label="Abrir o cerrar menú de navegación">
+            <svg class="mobile-menu-icon icon-open" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+              <path d="M3 5.5h14M3 10h14M3 14.5h14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+            </svg>
+            <svg class="mobile-menu-icon icon-close" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
+              <path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+            </svg>
+            <span>Menú</span>
+          </summary>
+          <div class="mobile-menu-panel">
+            <nav class="frame mobile-nav" aria-label="Menú principal">
+              <ul role="list">
+                {
+                  PRIMARY_SECTIONS.map(({ href, label, prefixes }) => (
+                    <li>
+                      <a
+                        href={href}
+                        class:list={[isSectionActive(prefixes) && 'is-active']}
+                        aria-current={pathname === href ? 'page' : undefined}
+                      >
+                        {label}
+                      </a>
+                    </li>
+                  ))
+                }
+                <li class="mobile-nav-divider" aria-hidden="true"></li>
+                {
+                  REFERENCE_SECTIONS.map(({ href, label, prefixes }) => (
+                    <li>
+                      <a
+                        href={href}
+                        class:list={[isSectionActive(prefixes) && 'is-active']}
+                        aria-current={pathname === href ? 'page' : undefined}
+                      >
+                        {label}
+                      </a>
+                    </li>
+                  ))
+                }
+              </ul>
+            </nav>
+          </div>
+        </details>
       </div>
     </header>
     <main id="contenido" class:list={['frame', wide ? 'frame-wide' : 'frame-read']}>

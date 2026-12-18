@@ -1077,6 +1077,32 @@ test('the built site serves every static route without JavaScript, under a stric
       await axePage.locator('[data-search-input]').fill('tramites');
       await axePage.locator('[data-search-panel]').waitFor({ state: 'visible' });
       recordAxe('/?search=tramites', await new AxeBuilder({ page: axePage }).withTags(WCAG_TAGS).analyze());
+
+      // Mobile viewport (375x812): compact single-row header with zero-JS native menu button and accessible panel.
+      const mobileContext = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
+      const mobileNoJs = await mobileContext.newPage();
+      await open(mobileNoJs, '/incidentes/');
+      const headerBox = await mobileNoJs.locator('.site-header').boundingBox();
+      assert.ok(headerBox && headerBox.height <= 64, `Expected compact single-row mobile header, got ${headerBox?.height}px`);
+      assert.equal(await mobileNoJs.locator('.site-nav').isVisible(), false, 'Desktop nav should stay hidden on mobile');
+      const menuTrigger = mobileNoJs.locator('.mobile-menu-trigger');
+      assert.equal(await menuTrigger.isVisible(), true, 'Mobile menu trigger should be visible');
+      await menuTrigger.click();
+      const mobileLinks = await hrefsOf(mobileNoJs.locator('.mobile-nav a'));
+      for (const section of MAIN_SECTIONS) {
+        assert.ok(mobileLinks.includes(section), `Mobile menu should expose ${section} without JavaScript`);
+      }
+      assert.equal(await mobileNoJs.locator('.mobile-nav a').first().isVisible(), true, 'Mobile menu links should become visible');
+      await mobileContext.close();
+
+      await axePage.setViewportSize({ width: 375, height: 812 });
+      await open(axePage, '/incidentes/');
+      recordAxe('/incidentes/?mobile=closed', await new AxeBuilder({ page: axePage }).withTags(WCAG_TAGS).analyze());
+      await axePage.locator('.mobile-menu-trigger').click();
+      await axePage.locator('.mobile-menu-panel').waitFor({ state: 'visible' });
+      const mobileOverflow = await axePage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+      assert.equal(mobileOverflow, false, 'Open mobile menu must not cause horizontal overflow at 375px');
+      recordAxe('/incidentes/?mobile=open', await new AxeBuilder({ page: axePage }).withTags(WCAG_TAGS).analyze());
       await context.close();
 
       writeArtifact('axe.json', {
