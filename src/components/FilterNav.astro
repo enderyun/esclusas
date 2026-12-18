@@ -7,6 +7,7 @@ import {
   filterUrlsOf,
   publicationYear,
   riskFilterUrl,
+  ROUTES,
   yearFilterUrl,
 } from '../lib/routes';
 import { ENTITY_TYPES, EXPOSED_DATA_CATEGORIES, RISK_LEVELS } from '../lib/schemas';
@@ -24,17 +25,20 @@ const { incidentes, current } = Astro.props;
 // vocabularies, so each of their values has a page even without incidents.
 const years = [...new Set(incidentes.map(publicationYear))].sort().reverse();
 const groups = [
-  { title: 'Por año', options: years.map((year) => ({ label: year, href: yearFilterUrl(year) })) },
+  { id: 'anio', title: 'Año', options: years.map((year) => ({ label: year, href: yearFilterUrl(year) })) },
   {
-    title: 'Por nivel de riesgo',
+    id: 'riesgo',
+    title: 'Nivel de riesgo',
     options: RISK_LEVELS.map((riesgo) => ({ label: capitalize(RIESGO_LABELS[riesgo]), href: riskFilterUrl(riesgo) })),
   },
   {
-    title: 'Por tipo de entidad',
+    id: 'tipo-entidad',
+    title: 'Tipo de entidad',
     options: ENTITY_TYPES.map((tipo) => ({ label: capitalize(TIPO_ENTIDAD_LABELS[tipo]), href: entityTypeFilterUrl(tipo) })),
   },
   {
-    title: 'Por dato expuesto',
+    id: 'dato',
+    title: 'Dato expuesto',
     options: EXPOSED_DATA_CATEGORIES.map((dato) => ({
       label: capitalize(DATOS_EXPUESTOS_LABELS[dato]),
       href: exposedDataFilterUrl(dato),
@@ -43,25 +47,57 @@ const groups = [
 ].filter((group) => group.options.length > 0);
 
 const countOf = (href: string) => incidentes.filter((incidente) => filterUrlsOf(incidente).includes(href)).length;
+
+// Shown beside the "Filtros" control. The heading of the page names the dimension, so the value alone fits a phone.
+const openFilter = groups.flatMap(({ options }) => options).find(({ href }) => href === current)?.label;
 ---
 
-<nav class="section" aria-label="Filtros del registro">
-  <h2>Explorar el registro</h2>
-  <div class="filter-groups">
-    {
-      groups.map(({ title, options }) => (
-        <div class="filter-group">
-          <h3>{title}</h3>
-          <ul>
-            {options.map(({ label, href }) => (
-              <li>
-                <a href={href} aria-current={href === current ? 'page' : undefined}>{label}</a>{' '}
-                <span class="count">({countOf(href)})</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))
-    }
-  </div>
+<nav class="filters" aria-label="Filtros del registro" data-static-filters>
+  {
+    openFilter && (
+      <p class="filters-open">
+        <span>{openFilter}</span>{' '}
+        <a href={ROUTES.incidents}>Ver todos</a>
+      </p>
+    )
+  }
+  <details class="filters-disclosure">
+    <summary>
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+        <path d="M2 5h6m5 0h1M2 11h1m5 0h6"></path>
+        <circle cx="10.5" cy="5" r="1.75"></circle>
+        <circle cx="5.5" cy="11" r="1.75"></circle>
+      </svg>
+      Filtros
+    </summary>
+    {/* The tray leaves the narrow column of the control and spans the bar: see .filters-anchor in global.css. */}
+    <div class="filters-anchor">
+      <div class="filters-tray">
+        {
+          groups.map(({ id, title, options }) => (
+            <div class="filter-group">
+              <p id={`filtro-${id}`}>{title}</p>
+              <ul role="list" aria-labelledby={`filtro-${id}`}>
+                {options.map(({ label, href }) => {
+                  const count = countOf(href);
+                  return (
+                    <li>
+                      <a
+                        class:list={['filter-chip', count === 0 && 'filter-chip-empty']}
+                        href={href}
+                        aria-current={href === current ? 'page' : undefined}
+                      >
+                        <span>{label}</span>{' '}
+                        <span class="count">{count}</span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </details>
 </nav>

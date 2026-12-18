@@ -66,10 +66,10 @@ const TIPO_INCIDENTE_TEXT = {
   filtracion: 'Filtración de datos',
   ransomware: 'Ransomware',
   acceso_no_autorizado: 'Acceso no autorizado',
-  exposicion_configuracion: 'Exposición por mala configuración',
+  exposicion_configuracion: 'Exposición por error de configuración',
   otro: 'Otro',
 };
-const TIPO_ENTIDAD_TEXT = { publica: 'Pública', privada_panama: 'Privada de Panamá', multinacional: 'Multinacional' };
+const TIPO_ENTIDAD_TEXT = { publica: 'Pública', privada_panama: 'Privada en Panamá', multinacional: 'Multinacional' };
 const DATO_TEXT = {
   cedula: 'Cédula',
   salud: 'Datos de salud',
@@ -80,9 +80,9 @@ const DATO_TEXT = {
   otros: 'Otros datos',
 };
 
-const STATIC_ROUTES = ['/', '/incidentes/', '/entidades/', '/manifiesto/', '/criterios/', '/datos/'];
-const MAIN_SECTIONS = ['/incidentes/', '/entidades/', '/datos/', '/criterios/', '/manifiesto/'];
-const FOOTER_LINKS = ['/datos/', '/manifiesto/', '/criterios/', '/rss.xml'];
+const STATIC_ROUTES = ['/', '/incidentes/', '/entidades/', '/declaracion/', '/criterios/', '/datos/'];
+const MAIN_SECTIONS = ['/incidentes/', '/entidades/', '/datos/', '/criterios/', '/declaracion/'];
+const FOOTER_LINKS = ['/datos/', '/declaracion/', '/criterios/', '/rss.xml'];
 const DATA_FILES = ['/datos/incidentes.json', '/datos/incidentes.csv', '/rss.xml'];
 const HOME_LATEST_LIMIT = 5;
 
@@ -249,9 +249,8 @@ test('the built site serves every static route without JavaScript, under a stric
       const built = (route) => readFileSync(join(assets, builtFileOf(route)), 'utf-8');
 
       const home = built('/');
-      assert.match(home, /<dt>Entidades registradas<\/dt>\s*<dd>0<\/dd>/);
-      assert.match(home, /<dt>Incidentes documentados<\/dt>\s*<dd>0<\/dd>/);
-      assert.match(home, /<dt>Entidades reincidentes<\/dt>\s*<dd>0<\/dd>/);
+      assert.match(home, /Entidades\s*<span class="section-count"[^>]*>0<\/span>/);
+      assert.match(home, /Cronología\s*<span class="section-count"[^>]*>0<\/span>/);
       assert.ok(home.includes('Aún no hay incidentes publicados'), 'Expected the home page to explain the empty registry');
       assert.ok(!home.includes('<article'), 'Expected no incident entry on the empty home page');
       assert.ok(!home.includes('/incidentes/anio/'), 'Expected no year filter without incidents');
@@ -288,12 +287,13 @@ test('the built site serves every static route without JavaScript, under a stric
         { file: 'src/layouts/Fuga.astro', text: '---\n---\n<p>persona.afectada@gmail.com</p>\n', rule: 'email' },
         { file: 'src/components/Fuga.astro', text: '---\n---\n<p>Cédula: 8-123-4567</p>\n', rule: 'cedula' },
         { file: 'src/styles/fuga.css', text: '/* breachforums.st/Thread-1 */\n', rule: 'blocked-domain' },
+        { file: 'src/scripts/fuga.ts', text: 'export const leak = "8-456-7890";\n', rule: 'cedula' },
       ];
       for (const leak of leaks) writeFileSync(join(copy, leak.file), leak.text);
       const leaked = await validate();
       assert.equal(leaked.status, 1, `Expected the planted leaks to fail:\n${leaked.output}`);
       for (const leak of leaks) assert.match(leaked.stderr, reportOf(leak.file, leak.rule));
-      assert.match(leaked.stderr, /^validate: 3 problem\(s\) found$/m);
+      assert.match(leaked.stderr, /^validate: 4 problem\(s\) found$/m);
       for (const leak of leaks) rmSync(join(copy, leak.file));
 
       // The mailbox is published on one page only, through one reviewed allowlist entry.
@@ -313,6 +313,12 @@ test('the built site serves every static route without JavaScript, under a stric
       }
       appendFileSync(allowlist, '\n');
     });
+
+    // Plant a real first-party WebP logo (plus a lower-priority PNG) to verify
+    // virtual:esclusas-logos works inside workerd prerendering and respects avif > webp > svg > png.
+    const sampleWebp = Buffer.from('UklGRh4AAABXRUJQVlA4TBEAAAAvAUAAAAfQkR70qv+BiOh/AAA=', 'base64');
+    writeFileSync(join(dir, 'public/logos/autoridad-tramites-ficticia.webp'), sampleWebp);
+    writeFileSync(join(dir, 'public/logos/autoridad-tramites-ficticia.png'), sampleWebp);
 
     const build = await run(ASTRO_BIN, ['build', '--force'], dir);
     assert.equal(build.status, 0, `Expected the fixtures to build:\n${build.output}`);
@@ -350,6 +356,7 @@ test('the built site serves every static route without JavaScript, under a stric
     };
 
     const stylesheets = new Set();
+    const scripts = new Set();
 
     await t.test('every HTML route answers 200 with the full CSP header and no inline code', async () => {
       for (const route of oracle.routes) {
@@ -361,10 +368,28 @@ test('the built site serves every static route without JavaScript, under a stric
 
         assert.match(html, /^<!DOCTYPE html><html lang="es-PA">/, route);
         assert.ok(!/http-equiv/i.test(html), `${route}: the CSP must travel as an HTTP header, not as a meta element`);
-        assert.ok(!/<(?:script|style)\b/i.test(html), `${route}: unexpected script or style element`);
+        assert.ok(!/<style\b/i.test(html), `${route}: unexpected style element`);
         assert.ok(!/\sstyle\s*=/i.test(html), `${route}: unexpected inline style attribute`);
         assert.ok(!/\son[a-z]+\s*=/i.test(html), `${route}: unexpected inline event handler`);
         assert.ok(!/(?:src|href|srcset)\s*=\s*["']?\s*data:/i.test(html), `${route}: unexpected data: URI`);
+
+        // Only interactive listing routes load an external progressive module; every script tag must be external with empty body.
+        const scriptTags = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+        const isInteractiveRoute =
+          route === '/' || route === '/entidades/' || route === '/incidentes/' || route.startsWith('/incidentes/');
+        if (isInteractiveRoute) {
+          assert.ok(scriptTags.length > 0, `${route}: expected an external progressive enhancement script`);
+          for (const [, attrs, body] of scriptTags) {
+            assert.equal(body.trim(), '', `${route}: inline script content is forbidden under strict CSP`);
+            const srcMatch = /\bsrc="([^"]+)"/.exec(attrs);
+            assert.ok(srcMatch, `${route}: script tag must load an external file (${attrs})`);
+            assert.match(srcMatch[1], /^\/_astro\/[\w.-]+\.js$/, `${route}: script must come from /_astro/ (${srcMatch[1]})`);
+            scripts.add(srcMatch[1]);
+          }
+        } else {
+          assert.equal(scriptTags.length, 0, `${route}: unexpected script element on a static page`);
+        }
+
         // Astro drops a line break between text and an inline element, which glues two words together.
         const glued = /[\p{L}\p{N},.;:]<(?:a|code|time|strong|em)\b[^>]*>[^<]*/u.exec(html);
         assert.equal(glued, null, `${route}: expected a space before the inline element in "${glued?.[0]}"`);
@@ -380,7 +405,7 @@ test('the built site serves every static route without JavaScript, under a stric
       }
     });
 
-    await t.test('the stylesheets under /_astro/ are immutable and load nothing from elsewhere', async () => {
+    await t.test('the stylesheets and scripts under /_astro/ are immutable and load nothing from elsewhere', async () => {
       assert.ok(stylesheets.size > 0, 'Expected at least one stylesheet');
       for (const href of stylesheets) {
         const { response, text: css } = await probe(href);
@@ -392,6 +417,16 @@ test('the built site serves every static route without JavaScript, under a stric
         assert.ok(css.length > 0, `${href}: expected a non-empty stylesheet`);
         assert.ok(!/@import/i.test(css), `${href}: unexpected @import`);
         assert.ok(!/url\(/i.test(css), `${href}: unexpected url() reference (fonts, images, or data: URIs)`);
+      }
+      assert.ok(scripts.size > 0, 'Expected at least one external search script');
+      for (const src of scripts) {
+        const { response, text: js } = await probe(src);
+        assert.equal(response.status, 200, src);
+        assert.match(response.headers.get('content-type') ?? '', /(?:text|application)\/javascript/i, src);
+        assert.equal(response.headers.get('cache-control'), 'public, max-age=31536000, immutable', src);
+        assert.equal(response.headers.get('access-control-allow-origin'), null, `${src}: unexpected CORS header`);
+        assertSecurityHeaders(response, src);
+        assert.ok(js.length > 0, `${src}: expected a non-empty script`);
       }
     });
 
@@ -471,14 +506,21 @@ test('the built site serves every static route without JavaScript, under a stric
       assert.equal(config.assets.htmlHandling, 'auto-trailing-slash');
       assert.equal(config.assets.notFoundHandling, '404-page');
       assert.deepEqual(Object.keys(config.env), ['ASSETS']);
-      const scripts = readdirSync(assets, { recursive: true }).filter((file) => /\.m?js$/.test(String(file)));
-      assert.deepEqual(scripts, [], 'Expected no client-side JavaScript in this block');
+      const builtScripts = readdirSync(assets, { recursive: true })
+        .map(String)
+        .filter((file) => /\.m?js$/.test(file));
+      assert.ok(builtScripts.length > 0, 'Expected the progressive search bundle under _astro/');
+      for (const script of builtScripts) {
+        assert.match(script, /^_astro\/[\w.-]+\.js$/, `Unexpected script outside _astro/: ${script}`);
+      }
     });
 
     browser = await chromium.launch();
 
     const hrefsOf = (locator) => locator.evaluateAll((links) => links.map((link) => link.getAttribute('href')));
     const textOf = async (locator) => (await locator.innerText()).trim();
+    /** The text of a node in document order, as a screen reader announces it: no layout, no CSS casing. */
+    const spokenTextOf = async (locator) => (await locator.textContent()).replace(/\s+/g, ' ').trim();
     const open = async (page, path) => {
       const response = await page.goto(`${baseUrl}${path}`, { waitUntil: 'load' });
       assert.equal(response.status(), 200, path);
@@ -566,25 +608,13 @@ test('the built site serves every static route without JavaScript, under a stric
       assert.ok(externalLinks > 0, 'Expected the crawl to meet the external source links and leave them alone');
     });
 
-    await t.test('without JavaScript, the home page shows the totals, the latest incidents, and every filter', async () => {
+    await t.test('without JavaScript, the home page hides the search form and shows the latest incidents and filters', async () => {
       await open(page, '/');
-      const totals = await page.locator('main dl').first().evaluate((list) =>
-        Object.fromEntries(
-          [...list.querySelectorAll('dt')].map((term) => [term.textContent.trim(), term.nextElementSibling.textContent.trim()]),
-        ),
-      );
-      assert.deepEqual(totals, {
-        'Entidades registradas': String(oracle.entidades.length),
-        'Incidentes documentados': String(oracle.incidentes.length),
-        'Entidades reincidentes': String(oracle.reincidentes.length),
-        'Última revisión editorial': '20 de mayo de 2026',
-      });
-      assert.equal(oracle.actualizado, '2026-05-20', 'The expected date above assumes this latest review date');
-      assert.equal(await page.locator(`main dl time[datetime="${oracle.actualizado}"]`).count(), 1);
-
+      assert.equal(await page.locator('[data-search-form]').isVisible(), false, 'Search form stays hidden without JavaScript');
       assert.deepEqual(await listedIncidents(page), oracle.incidentes.slice(0, HOME_LATEST_LIMIT).map(incidentPath));
       const links = await hrefsOf(page.locator('main a'));
       assert.ok(links.includes('/incidentes/'), 'Expected a link to the complete list');
+      assert.ok(links.includes('/entidades/'), 'Expected a link to the entity directory');
       const filterLinks = await hrefsOf(page.getByRole('navigation', { name: 'Filtros del registro' }).locator('a'));
       assert.deepEqual(sorted(filterLinks), sorted(oracle.filters.map((filter) => filter.path)));
     });
@@ -595,15 +625,40 @@ test('the built site serves every static route without JavaScript, under a stric
       const filterNavigation = page.getByRole('navigation', { name: 'Filtros del registro' });
       assert.deepEqual(sorted(await hrefsOf(filterNavigation.locator('a'))), sorted(oracle.filters.map((filter) => filter.path)));
 
+      // Each table row stays single-line: date, entity (+ status when not confirmed), exposed data, and risk.
+      // Full incident titles and status remain available to screen readers while detailed prose lives in subsections.
       for (const incidente of oracle.incidentes) {
         const entidad = oracle.entidadOf(incidente);
         const entry = page.locator(`main article:has(h3 a[href="${incidentPath(incidente)}"])`);
         const text = await textOf(entry);
-        for (const expected of [incidente.titulo, incidente.resumen, entidad.nombre, RIESGO_TEXT[incidente.riesgo], ESTADO_TEXT[incidente.estado]]) {
-          assert.ok(text.includes(expected), `${incidente.id}: expected "${expected}" in its entry`);
+        const spoken = await spokenTextOf(entry);
+        assert.ok(text.includes(entidad.nombre), `${incidente.id}: expected "${entidad.nombre}" in its row`);
+        assert.ok(spoken.includes(incidente.titulo), `${incidente.id}: expected "${incidente.titulo}" in spoken row text`);
+        assert.ok(spoken.includes(ESTADO_TEXT[incidente.estado]), `${incidente.id}: expected "${ESTADO_TEXT[incidente.estado]}" in spoken row text`);
+        for (const dato of incidente.datos_expuestos) {
+          const expected = DATO_TEXT[dato].toLowerCase();
+          assert.ok(text.toLowerCase().includes(expected), `${incidente.id}: expected the exposed data "${expected}" in its entry`);
         }
+        assert.ok(spoken.includes(RIESGO_TEXT[incidente.riesgo]), `${incidente.id}: expected "${RIESGO_TEXT[incidente.riesgo]}" in "${spoken}"`);
         assert.equal(await entry.locator(`time[datetime="${incidente.fecha_publicacion}"]`).count(), 1, incidente.id);
-        assert.equal(await entry.locator(`a[href="${entityPath(entidad)}"]`).count(), 1, incidente.id);
+      }
+      // Literal expectations for the values that a timeline row formats (year sits on the axis ruler above).
+      const row = await textOf(page.locator('main article:has(h3 a[href="/incidente/2024-06-autoridad-tramites-expedientes/"])'));
+      for (const expected of ['12 jun', 'Cédula y datos de contacto', 'Crítico']) {
+        assert.ok(row.includes(expected), `Expected "${expected}" in the formatted row "${row}"`);
+      }
+
+      // The filters wait in a native disclosure: closed on load, and it opens with no JavaScript in the page.
+      const disclosure = filterNavigation.locator('details');
+      assert.equal(await disclosure.count(), 1);
+      assert.equal(await textOf(disclosure.locator('summary')), 'Filtros');
+      const firstFilter = filterNavigation.locator(`a[href="${oracle.filters[0].path}"]`);
+      assert.equal(await firstFilter.isVisible(), false, 'Expected the filter tray to start closed');
+      await disclosure.locator('summary').click();
+      assert.equal(await firstFilter.isVisible(), true, 'Expected the filter tray to open');
+      const tray = await textOf(disclosure);
+      for (const group of ['Año', 'Nivel de riesgo', 'Tipo de entidad', 'Dato expuesto']) {
+        assert.ok(tray.includes(group), `Expected the filter group "${group}" in the tray`);
       }
 
       const empty = [];
@@ -612,10 +667,13 @@ test('the built site serves every static route without JavaScript, under a stric
         await open(page, filter.path);
         assert.deepEqual(await listedIncidents(page), matches.map(incidentPath), filter.path);
         // The filter navigation marks the page that is open and announces the same count that the page lists.
-        const current = page.getByRole('navigation', { name: 'Filtros del registro' }).locator('[aria-current="page"]');
+        const navigation = page.getByRole('navigation', { name: 'Filtros del registro' });
+        const current = navigation.locator('[aria-current="page"]');
         assert.equal(await current.getAttribute('href'), filter.path);
-        const option = await textOf(current.locator('xpath=..'));
-        assert.match(option, new RegExp(`\\(${matches.length}\\)$`), `${filter.path}: expected its count in "${option}"`);
+        const option = await spokenTextOf(current.locator('xpath=..'));
+        assert.match(option, new RegExp(`\\s${matches.length}$`), `${filter.path}: expected its count in "${option}"`);
+        // Beside the "Filtros" control, one link leads back to the complete list.
+        assert.equal(await textOf(navigation.locator('a[href="/incidentes/"]')), 'Ver todos', filter.path);
         if (matches.length === 0) {
           empty.push(filter.path);
           assert.ok((await textOf(page.locator('main'))).includes('Ningún incidente'), `${filter.path}: expected an empty state`);
@@ -634,6 +692,9 @@ test('the built site serves every static route without JavaScript, under a stric
         const lines = linesOf(text);
 
         assert.equal(await textOf(page.locator('h1')), incidente.titulo);
+        const breadcrumbLinks = await hrefsOf(page.getByRole('navigation', { name: 'Ruta de navegación' }).locator('a'));
+        assert.deepEqual(breadcrumbLinks, ['/', '/incidentes/', entityPath(entidad)], `${route}: hierarchical breadcrumb`);
+        assert.equal(await main.locator('.incident-entity-link .entity-logo img').count(), 1, `${route}: entity logo in incident header`);
         assert.ok((await textOf(main.locator(`a[href="${entityPath(entidad)}"]`).first())).includes(entidad.nombre), route);
         for (const expected of [
           incidente.resumen,
@@ -677,16 +738,27 @@ test('the built site serves every static route without JavaScript, under a stric
           assert.ok((await main.locator(`time[datetime="${fuente.fecha}"]`).count()) >= 1, `${route}: source date ${fuente.fecha}`);
         }
 
-        // Corrections log.
+        // Incident timeline is separated from record revision/modifications history.
         const headings = await main.locator('h2').allInnerTexts();
-        for (const heading of ['Hechos', 'Respuesta de la entidad', 'Recomendaciones', 'Fuentes']) {
+        for (const heading of ['Cronología', 'Hechos', 'Respuesta de la entidad', 'Recomendaciones', 'Fuentes', 'Historial de la ficha']) {
           assert.ok(headings.includes(heading), `${route}: expected the section "${heading}"`);
         }
-        assert.equal(headings.includes('Correcciones'), Boolean(incidente.correcciones), `${route}: corrections section`);
+        const chronoSection = await textOf(main.locator('section:has(> h2:text-is("Cronología"))'));
+        assert.ok(!chronoSection.includes('Última revisión editorial'), `${route}: revision date must live in Historial de la ficha, not Cronología`);
+        const historySection = await textOf(main.locator('section:has(> h2:text-is("Historial de la ficha"))'));
+        assert.ok(historySection.includes('Última revisión editorial'), `${route}: expected revision date in Historial de la ficha`);
         for (const correccion of incidente.correcciones ?? []) {
-          assert.ok(text.includes(correccion.descripcion), `${route}: expected the correction "${correccion.descripcion}"`);
+          assert.ok(historySection.includes(correccion.descripcion), `${route}: expected the correction "${correccion.descripcion}" in Historial de la ficha`);
           assert.ok((await main.locator(`time[datetime="${correccion.fecha}"]`).count()) >= 1, `${route}: correction date`);
         }
+        // Help tooltips accompany archived copy links and the "Otros datos" category.
+        const archiveCount = incidente.fuentes.filter((fuente) => Boolean(fuente.url_archivo)).length;
+        assert.equal(await main.locator('button[aria-label="¿Qué significa Copia archivada?"]').count(), archiveCount, `${route}: archive tooltips`);
+        assert.equal(
+          await main.locator('button[aria-label="¿Qué significa Otros datos?"]').count(),
+          incidente.datos_expuestos.includes('otros') ? 1 : 0,
+          `${route}: otros datos tooltip`,
+        );
       }
 
       // Literal expectations for values that the page formats.
@@ -703,23 +775,22 @@ test('the built site serves every static route without JavaScript, under a stric
 
     await t.test('without JavaScript, the directory and the entity profiles show each entity and its history', async () => {
       await open(page, '/entidades/');
-      assert.deepEqual(await hrefsOf(page.locator('main article h2 a')), oracle.entidades.map(entityPath));
+      assert.deepEqual(await hrefsOf(page.locator('main table tbody th a')), oracle.entidades.map(entityPath));
 
       for (const entidad of oracle.entidades) {
         const count = oracle.incidentesDe(entidad).length;
         const substantiated = oracle.incidentesDe(entidad).filter((incidente) => incidente.estado !== 'desmentido').length;
-        const text = await textOf(page.locator(`main article:has(h2 a[href="${entityPath(entidad)}"])`));
+        const rowLocator = page.locator(`main table tbody tr:has(th a[href="${entityPath(entidad)}"])`);
+        const spoken = await spokenTextOf(rowLocator);
         for (const expected of [
           entidad.nombre,
           entidad.sector,
           TIPO_ENTIDAD_TEXT[entidad.tipo],
           count === 1 ? '1 incidente' : `${count} incidentes`,
-          ...(entidad.siglas ? [entidad.siglas] : []),
-          ...(entidad.nombres_anteriores ?? []),
         ]) {
-          assert.ok(text.includes(expected), `${entidad.id}: expected "${expected}" in the directory`);
+          assert.ok(spoken.toLowerCase().includes(expected.toLowerCase()), `${entidad.id}: expected "${expected}" in the directory ("${spoken}")`);
         }
-        assert.equal(text.includes('Reincidente'), substantiated > 1, `${entidad.id}: repeat marker`);
+        assert.equal(spoken.includes('Reincidente'), substantiated > 1, `${entidad.id}: repeat marker`);
       }
       // A refuted rumor ("desmentido") must never turn an entity into a repeat offender.
       assert.deepEqual(oracle.reincidentes, []);
@@ -735,10 +806,10 @@ test('the built site serves every static route without JavaScript, under a stric
           ...(entidad.siglas ? [entidad.siglas] : []),
           ...(entidad.nombres_anteriores ?? []),
         ]) {
-          assert.ok(text.includes(expected), `${route}: expected "${expected}"`);
+          assert.ok(text.toLowerCase().includes(expected.toLowerCase()), `${route}: expected "${expected}"`);
         }
-        // The history reads from the oldest incident to the newest.
-        assert.deepEqual(await listedIncidents(page), oracle.incidentesDe(entidad).map(incidentPath).reverse(), route);
+        // The history reads from the newest incident to the oldest.
+        assert.deepEqual(await listedIncidents(page), oracle.incidentesDe(entidad).map(incidentPath), route);
       }
     });
 
@@ -799,17 +870,158 @@ test('the built site serves every static route without JavaScript, under a stric
         badResponses: events.badResponses.slice(visited.badResponses.length),
       };
 
-      // Control: the same collector reports an inline style that the CSP blocks.
-      const beforeControl = events.violations.length;
+      // Live progressive search on / under strict CSP: instant entity-first lookup, accents, siglas,
+      // previous names, empty state, keyboard shortcut, and safe rendering of literal script markup.
       await open(strict, '/');
+      const searchForm = strict.locator('[data-search-form]');
+      const searchInput = strict.locator('[data-search-input]');
+      const searchPanel = strict.locator('[data-search-panel]');
+      assert.equal(await searchForm.isVisible(), true, 'Search form should appear when JavaScript is enabled');
+      assert.equal(await searchPanel.isVisible(), false, 'Search dropdown starts hidden');
+
+      await searchInput.fill('tramites');
+      await searchPanel.waitFor({ state: 'visible' });
+      const entityLinks = await hrefsOf(strict.locator('[data-search-entities-list] a'));
+      assert.deepEqual(entityLinks, ['/entidad/autoridad-tramites-ficticia/']);
+      const incidentLinks = await hrefsOf(strict.locator('[data-search-incidents-list] a'));
+      assert.ok(incidentLinks.includes('/incidente/2024-06-autoridad-tramites-expedientes/'));
+
+      // Custom WebP entity logo renders in the live search dropdown, directory table, and entity profile.
+      const searchLogo = strict.locator('[data-search-entities-list] img[data-hit-logo]').first();
+      assert.equal(await searchLogo.getAttribute('src'), '/logos/autoridad-tramites-ficticia.webp');
+      assert.match((await searchLogo.getAttribute('class')) ?? '', /\bsearch-logo-custom\b/);
+      assert.equal(
+        await searchLogo.evaluate((img) => img.complete && img.naturalWidth > 0),
+        true,
+        'Expected the custom WebP logo in live search to decode cleanly',
+      );
+      const tableCustomLogo = strict
+        .locator('tr', { has: strict.locator('a[href="/entidad/autoridad-tramites-ficticia/"]') })
+        .locator('.entity-logo-custom img');
+      assert.equal(await tableCustomLogo.getAttribute('src'), '/logos/autoridad-tramites-ficticia.webp');
+      const tableFallbackLogo = strict
+        .locator('tr', { has: strict.locator('a[href="/entidad/clinica-bahia-azul/"]') })
+        .locator('.entity-logo img');
+      assert.equal(await tableFallbackLogo.getAttribute('src'), '/logos/entidad-privada.svg');
+      const logoRes = await probe('/logos/autoridad-tramites-ficticia.webp');
+      assert.equal(logoRes.response.status, 200);
+      assert.equal(logoRes.response.headers.get('content-type'), 'image/webp');
+
+      // Search by siglas and by former name (nombres_anteriores).
+      await searchInput.fill('antf');
+      assert.deepEqual(await hrefsOf(strict.locator('[data-search-entities-list] a')), ['/entidad/autoridad-tramites-ficticia/']);
+      await searchInput.fill('direccion general');
+      assert.deepEqual(await hrefsOf(strict.locator('[data-search-entities-list] a')), ['/entidad/autoridad-tramites-ficticia/']);
+
+      // Search for the record whose prose contains literal <script> markup: must stay inert text.
+      await searchInput.fill('clinica');
+      assert.deepEqual(await hrefsOf(strict.locator('[data-search-entities-list] a')), ['/entidad/clinica-bahia-azul/']);
+
+      // Empty state and Escape reset.
+      await searchInput.fill('zzz-entidad-inexistente');
+      assert.equal(await strict.locator('[data-search-empty]').isVisible(), true);
+      await searchInput.press('Escape');
+      assert.equal(await searchInput.inputValue(), '');
+      assert.equal(await searchPanel.isVisible(), false);
+
+      // Combinable <select> filters on /incidentes/.
+      await open(strict, '/incidentes/');
+      const incForm = strict.locator('[data-incident-filters]');
+      assert.equal(await incForm.isVisible(), true, '/incidentes/: combinable select filter bar should be visible with JS');
+      assert.equal(await strict.locator('[data-static-filters]').isVisible(), false, '/incidentes/: static chip disclosure hides with JS');
+      await incForm.locator('[data-filter-select="anio"]').selectOption('2024');
+      await incForm.locator('[data-filter-select="riesgo"]').selectOption('critico');
+      assert.equal(await textOf(strict.locator('[data-filter-count]')), '1');
+      assert.deepEqual(
+        await hrefsOf(strict.locator('[data-incident-row]:not([hidden]) h3 a')),
+        ['/incidente/2024-06-autoridad-tramites-expedientes/'],
+      );
+      await incForm.locator('[data-filter-select="dato"]').selectOption('biometricos');
+      assert.equal(await textOf(strict.locator('[data-filter-count]')), '0');
+      assert.equal(await strict.locator('[data-filter-empty]').isVisible(), true);
+      await incForm.locator('[data-filter-reset]').click();
+      assert.equal(await textOf(strict.locator('[data-filter-count]')), String(oracle.incidentes.length));
+
+      // Combinable <select> filters on a pre-filtered static page (/incidentes/anio/2024/).
+      await open(strict, '/incidentes/anio/2024/');
+      const preForm = strict.locator('[data-incident-filters]');
+      assert.equal(await preForm.locator('[data-filter-select="anio"]').inputValue(), '2024');
+      await preForm.locator('[data-filter-select="riesgo"]').selectOption('critico');
+      assert.equal(await textOf(strict.locator('[data-filter-count]')), '1');
+
+      // Combinable <select> filters on /entidades/ must not shift the table position.
+      await open(strict, '/entidades/');
+      const entForm = strict.locator('[data-entity-filters]');
+      assert.equal(await entForm.isVisible(), true, '/entidades/: combinable select filter bar should be visible with JS');
+      const tableBefore = await strict.locator('[data-entity-table]').boundingBox();
+      await entForm.locator('[data-filter-select="tipo"]').selectOption('publica');
+      await entForm.locator('[data-filter-select="riesgo"]').selectOption('critico');
+      const tableAfter = await strict.locator('[data-entity-table]').boundingBox();
+      assert.equal(tableAfter?.x, tableBefore?.x, '/entidades/: table must not shift horizontally when filtering');
+      assert.equal(tableAfter?.y, tableBefore?.y, '/entidades/: table must not shift vertically when filtering');
+      assert.equal(await textOf(strict.locator('[data-filter-count]')), '1');
+      assert.deepEqual(
+        await hrefsOf(strict.locator('[data-entity-row]:not([hidden]) th a')),
+        ['/entidad/autoridad-tramites-ficticia/'],
+      );
+      await entForm.locator('[data-filter-reset]').click();
+      assert.equal(await textOf(strict.locator('[data-filter-count]')), String(oracle.entidades.length));
+
+      // Home page (/) also exposes compact inline filters for Entidades.
+      await open(strict, '/');
+      const homeEntForm = strict.locator('[data-entity-filters]');
+      assert.equal(await homeEntForm.isVisible(), true, '/: compact entity filter strip should be visible with JS');
+      await homeEntForm.locator('[data-filter-select="riesgo"]').selectOption('critico');
+      assert.equal(await textOf(strict.locator('#sec-entidades [data-filter-count]')), '1');
+      await homeEntForm.locator('[data-filter-reset]').click();
+      assert.equal(await textOf(strict.locator('#sec-entidades [data-filter-count]')), String(oracle.entidades.length));
+
+      // Pure-CSS "?" help tooltip reveals on focus/hover without JS errors, and entity logo appears in incident header.
+      await open(strict, '/incidente/2024-06-autoridad-tramites-expedientes/');
+      const incLogo = strict.locator('.incident-entity-link .entity-logo-custom img');
+      assert.equal(await incLogo.getAttribute('src'), '/logos/autoridad-tramites-ficticia.webp');
+      const archiveTipTrigger = strict.locator('button[aria-label="¿Qué significa Copia archivada?"]').first();
+      const tipId = await archiveTipTrigger.getAttribute('aria-describedby');
+      assert.ok(tipId, 'HelpTip trigger must reference its tooltip via aria-describedby');
+      const tipBubble = strict.locator(`#${tipId}`);
+      assert.equal(await tipBubble.isVisible(), false, 'Tooltip starts hidden');
+      await archiveTipTrigger.focus();
+      assert.equal(await tipBubble.isVisible(), true, 'Tooltip reveals on keyboard focus');
+
+      // Full-row click target (Fitts's Law): clicking the far-right cell of an entity row opens its profile.
+      await open(strict, '/entidades/');
+      const gravestBox = await strict
+        .locator('tr', { has: strict.locator('a[href="/entidad/autoridad-tramites-ficticia/"]') })
+        .locator('td.dir-gravest')
+        .boundingBox();
+      assert.ok(gravestBox, 'Expected bounding box on the far-right directory cell');
+      await Promise.all([
+        strict.waitForURL('**/entidad/autoridad-tramites-ficticia/'),
+        strict.mouse.click(gravestBox.x + gravestBox.width / 2, gravestBox.y + gravestBox.height / 2),
+      ]);
+      assert.deepEqual(
+        await hrefsOf(strict.getByRole('navigation', { name: 'Ruta de navegación' }).locator('a')),
+        ['/', '/entidades/'],
+      );
+
+      // Re-open / for the inline CSP control test below.
+      await open(strict, '/');
+
+      // Control: the same collector reports both an inline <style> and an inline <script> blocked by CSP.
+      const beforeControl = events.violations.length;
       await strict.evaluate(() => {
         const style = document.createElement('style');
         style.textContent = 'body { outline: 1px solid red; }';
         document.head.append(style);
+        const inlineScript = document.createElement('script');
+        inlineScript.textContent = 'window.__cspInlineExecuted = true;';
+        document.head.append(inlineScript);
       });
-      for (let attempt = 0; attempt < 200 && events.violations.length === beforeControl; attempt++) {
+      for (let attempt = 0; attempt < 200 && events.violations.length < beforeControl + 2; attempt++) {
         await strict.waitForTimeout(25);
       }
+      const inlineExecuted = await strict.evaluate(() => Boolean(window.__cspInlineExecuted));
+      assert.equal(inlineExecuted, false, 'Injected inline script must never execute under strict CSP');
       const control = events.violations.slice(beforeControl);
       await context.close();
 
@@ -819,7 +1031,7 @@ test('the built site serves every static route without JavaScript, under a stric
         routes: oracle.routes,
         ...visited,
         notFound: { url: '/ruta-inexistente/', ...notFoundEvents },
-        control: { injected: 'inline <style> element', reported: control },
+        control: { injected: 'inline <style> and inline <script> elements', reported: control },
       }, baseUrl);
 
       assert.deepEqual(visited, { violations: [], console: [], pageErrors: [], failedRequests: [], badResponses: [] });
@@ -830,29 +1042,41 @@ test('the built site serves every static route without JavaScript, under a stric
       assert.deepEqual(notFoundEvents.console.map((message) => message.type), ['error']);
       assert.match(notFoundEvents.console[0].text, /status of 404/);
       assert.deepEqual(
-        control.map((violation) => [violation.directive, violation.blockedURI, violation.disposition]),
-        [['style-src-elem', 'inline', 'enforce']],
-        'Expected the collector to report the inline style of the control',
+        sorted(control.map((violation) => `${violation.directive}|${violation.blockedURI}|${violation.disposition}`)),
+        ['script-src-elem|inline|enforce', 'style-src-elem|inline|enforce'],
+        'Expected the collector to report both inline style and inline script violations',
       );
     });
 
-    await t.test('axe finds no WCAG 2.1 A or AA violation on any route', async () => {
+    await t.test('axe finds no WCAG 2.1 A or AA violation on any route or open search dropdown', async () => {
       // axe is injected through the browser protocol, so it runs under the strict CSP: no bypassCSP context.
       const context = await browser.newContext();
       const axePage = await context.newPage();
       const results = [];
+      const recordAxe = (route, report) => {
+        results.push({
+          route,
+          violations: report.violations.map(({ id, impact, help, nodes }) => ({
+            id,
+            impact,
+            help,
+            targets: nodes.map((node) => node.target.join(' ')),
+          })),
+          passes: report.passes.length,
+          incomplete: report.incomplete.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target.join(' ')) })),
+          inapplicable: report.inapplicable.length,
+        });
+      };
       for (const route of [...oracle.routes, '/ruta-inexistente/']) {
         const response = await axePage.goto(`${baseUrl}${route}`, { waitUntil: 'load' });
         assert.equal(response.status(), route === '/ruta-inexistente/' ? 404 : 200, route);
-        const { violations, passes, incomplete, inapplicable } = await new AxeBuilder({ page: axePage }).withTags(WCAG_TAGS).analyze();
-        results.push({
-          route,
-          violations: violations.map(({ id, impact, help, nodes }) => ({ id, impact, help, targets: nodes.map((node) => node.target.join(' ')) })),
-          passes: passes.length,
-          incomplete: incomplete.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target.join(' ')) })),
-          inapplicable: inapplicable.length,
-        });
+        recordAxe(route, await new AxeBuilder({ page: axePage }).withTags(WCAG_TAGS).analyze());
       }
+      // Also run axe on / with live search results open.
+      await open(axePage, '/');
+      await axePage.locator('[data-search-input]').fill('tramites');
+      await axePage.locator('[data-search-panel]').waitFor({ state: 'visible' });
+      recordAxe('/?search=tramites', await new AxeBuilder({ page: axePage }).withTags(WCAG_TAGS).analyze());
       await context.close();
 
       writeArtifact('axe.json', {

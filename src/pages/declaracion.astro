@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { ROUTES } from '../lib/routes';
+---
+
+<BaseLayout
+  title="Declaración"
+  description="Por qué existe Esclusas, qué documenta y a qué se compromete: independencia, cero datos filtrados, fuentes públicas y datos abiertos."
+>
+  <h1>Declaración</h1>
+  <p class="lead">
+    Esclusas es un registro cívico e independiente de las brechas de seguridad y las filtraciones de datos que afectan
+    a personas en Panamá.
+  </p>
+
+  <section class="section">
+    <h2>Por qué existe</h2>
+    <p>
+      Cuando una entidad pierde el control de los datos que custodia, las personas afectadas suelen enterarse tarde,
+      por rumores o nunca llegan a saberlo. La información queda dispersa entre comunicados, notas de prensa y
+      resoluciones que con el tiempo desaparecen de internet.
+    </p>
+    <p>
+      Esclusas reúne esos hechos en un solo lugar, con sus fuentes, para que cualquier persona consulte qué ocurrió,
+      qué datos quedaron expuestos y qué medidas tomar.
+    </p>
+    <p>
+      El nombre viene de las esclusas del Canal: compuertas que retienen el agua y la dejan pasar de forma controlada.
+      Quien custodia datos personales cumple la misma función. Cuando una compuerta falla, lo responsable es
+      registrarlo con precisión.
+    </p>
+  </section>
+
+  <section class="section">
+    <h2>Qué documenta el registro</h2>
+    <ul>
+      <li>Incidentes en instituciones públicas de Panamá: ministerios, autoridades, municipios y demás entidades del Estado.</li>
+      <li>Incidentes en empresas privadas que operan en Panamá.</li>
+      <li>Incidentes en multinacionales, solo cuando una fuente pública documenta el impacto en personas en Panamá.</li>
+    </ul>
+    <p>
+      Las reglas completas están en los <a href={ROUTES.criteria}>criterios de publicación</a>.
+    </p>
+  </section>
+
+  <section class="section">
+    <h2>Compromisos</h2>
+
+    <div class="subsection">
+      <h3>Independencia</h3>
+      <p>
+        Esclusas no pertenece a ninguna empresa, partido político ni institución del Estado. No acepta pagos para
+        publicar, modificar ni retirar registros. Las correcciones se basan en evidencia pública y quedan registradas
+        en cada ficha.
+      </p>
+    </div>
+
+    <div class="subsection">
+      <h3>Cero datos filtrados</h3>
+      <p>
+        Esclusas no publica datos personales expuestos, muestras de filtraciones ni enlaces a los sitios donde
+        circulan. El registro describe los incidentes, no los amplifica. Cada cambio pasa por controles automáticos
+        que rechazan números de cédula, correos personales, hashes o claves criptográficas y enlaces a foros de
+        filtraciones.
+      </p>
+    </div>
+
+    <div class="subsection">
+      <h3>Fuentes públicas y verificables</h3>
+      <p>
+        Cada incidente cita fuentes públicas: comunicados oficiales, resoluciones, notas de prensa e investigaciones.
+        Cuando es posible, también se enlaza una copia archivada para que la evidencia no dependa de que la página
+        original siga en línea.
+      </p>
+    </div>
+
+    <div class="subsection">
+      <h3>Datos abiertos y replicables</h3>
+      <p>
+        Todo el registro se puede descargar desde la sección de <a href={ROUTES.openData}>datos abiertos</a> en JSON,
+        CSV y RSS, bajo la licencia CC BY 4.0. El código del sitio es abierto y se publica bajo la licencia MIT.
+        Cualquier persona puede copiar el registro, analizarlo o publicar una réplica completa: un registro cívico no
+        debe depender de un solo servidor ni de una sola organización.
+      </p>
+    </div>
+
+    <div class="subsection">
+      <h3>Privacidad de los visitantes</h3>
+      <p>
+        El sitio se lee completo sin JavaScript, no usa cookies y no carga rastreadores ni recursos de terceros. En los{' '}
+        <a href={ROUTES.criteria}>criterios de publicación</a> se detalla qué datos técnicos recibe el servicio de
+        alojamiento.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

@@ -30,7 +30,7 @@ const { total, actualizado } = buildJsonExport(entidades, incidentes, { site: As
     </div>
     <div>
       <dt>Última revisión editorial</dt>
-      <dd class="total-date">
+      <dd>
         {
           actualizado ? (
             <time datetime={actualizado}>{formatDate(actualizado)}</time>
@@ -133,7 +133,7 @@ const { total, actualizado } = buildJsonExport(entidades, incidentes, { site: As
           </tr>
           <tr>
             <th scope="row"><code>url</code></th>
-            <td>Dirección de la ficha del incidente en este sitio.</td>
+            <td>URL de la ficha del incidente en este sitio.</td>
             <td><code>url</code></td>
           </tr>
           <tr>
@@ -166,7 +166,7 @@ const { total, actualizado } = buildJsonExport(entidades, incidentes, { site: As
           </tr>
           <tr>
             <th scope="row"><code>fecha_publicacion</code></th>
-            <td>Fecha del aviso público o del informe citado.</td>
+            <td>Fecha en que el incidente se hizo público (aviso oficial o primer reporte citado).</td>
             <td><code>fecha_publicacion</code></td>
           </tr>
           <tr>
@@ -238,8 +238,8 @@ const { total, actualizado } = buildJsonExport(entidades, incidentes, { site: As
               <code>prensa</code>, <code>resolucion</code> o <code>investigacion</code>).
             </td>
             <td>
-              <code>fuentes_total</code> (cantidad de fuentes) y <code>fuente_principal_url</code> (dirección de la
-              primera fuente)
+              <code>fuentes_total</code> (cantidad de fuentes) y <code>fuente_principal_url</code> (URL de la primera
+              fuente)
             </td>
           </tr>
           <tr>
@@ -264,8 +264,8 @@ const { total, actualizado } = buildJsonExport(entidades, incidentes, { site: As
     <h2>Notas sobre el CSV</h2>
     <ul>
       <li>
-        Usa codificación UTF-8 con marca de orden de bytes (BOM), para que las hojas de cálculo muestren bien los
-        acentos, y fin de línea CRLF.
+        Usa codificación UTF-8 con BOM y saltos de línea CRLF para que las hojas de cálculo muestren correctamente las
+        tildes y la ñ.
       </li>
       <li>Las celdas de texto van entre comillas dobles. Los números van sin comillas.</li>
       <li>

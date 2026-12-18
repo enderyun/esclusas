@@ -10,20 +10,26 @@ interface Props {
   ogType?: 'website' | 'article';
   /** Keeps the page out of search engines and leaves out its canonical address. */
   noindex?: boolean;
+  /** A register page spans the full frame for its table. Every other page is a narrow reading column. */
+  wide?: boolean;
 }
 
 const SITE_NAME = 'Esclusas';
-const SECTIONS = [
-  { href: ROUTES.incidents, label: 'Incidentes' },
-  { href: ROUTES.entities, label: 'Entidades' },
-  { href: ROUTES.openData, label: 'Datos abiertos' },
-  { href: ROUTES.criteria, label: 'Criterios' },
-  { href: ROUTES.manifesto, label: 'Manifiesto' },
+const PRIMARY_SECTIONS = [
+  { href: ROUTES.entities, label: 'Entidades', prefixes: ['/entidades/', '/entidad/'] },
+  { href: ROUTES.incidents, label: 'Incidentes', prefixes: ['/incidentes/', '/incidente/'] },
+];
+const REFERENCE_SECTIONS = [
+  { href: ROUTES.openData, label: 'Datos abiertos', prefixes: ['/datos/'] },
+  { href: ROUTES.criteria, label: 'Criterios', prefixes: ['/criterios/'] },
+  { href: ROUTES.declaration, label: 'Declaración', prefixes: ['/declaracion/'] },
 ];
 
-const { title, description, ogType = 'website', noindex = false } = Astro.props;
+const { title, description, ogType = 'website', noindex = false, wide = false } = Astro.props;
+const pathname = Astro.url.pathname;
 const pageTitle = `${title} | ${SITE_NAME}`;
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const canonical = new URL(pathname, Astro.site).href;
+const isSectionActive = (prefixes: readonly string[]) => prefixes.some((prefix) => pathname.startsWith(prefix));
 ---
 
 <!doctype html>
@@ -45,20 +51,44 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
-    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <a class="skip-link" href="#contenido">Ir al contenido</a>
     <header class="site-header">
       <div class="frame site-header-inner">
-        <a class="brand" href={ROUTES.home}>
-          <img src="/favicon.svg" alt="" width="32" height="32" />
+        <a class="brand" href={ROUTES.home} aria-current={pathname === ROUTES.home ? 'page' : undefined}>
+          <img src="/esclusas-mark.svg" alt="" width="28" height="20" />
           <span>{SITE_NAME}</span>
         </a>
         <nav class="site-nav" aria-label="Principal">
-          <ul>
+          <ul role="list">
             {
-              SECTIONS.map(({ href, label }) => (
+              PRIMARY_SECTIONS.map(({ href, label, prefixes }) => (
                 <li>
-                  <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>
-                    {label}
+                  <a
+                    href={href}
+                    class:list={[isSectionActive(prefixes) && 'is-active']}
+                    aria-current={pathname === href ? 'page' : undefined}
+                  >
+                    <span class="nav-label-wrap">
+                      <span class="nav-sizer" aria-hidden="true">{label}</span>
+                      <span class="nav-text">{label}</span>
+                    </span>
+                  </a>
+                </li>
+              ))
+            }
+            <li class="nav-divider" aria-hidden="true"></li>
+            {
+              REFERENCE_SECTIONS.map(({ href, label, prefixes }) => (
+                <li>
+                  <a
+                    href={href}
+                    class:list={[isSectionActive(prefixes) && 'is-active']}
+                    aria-current={pathname === href ? 'page' : undefined}
+                  >
+                    <span class="nav-label-wrap">
+                      <span class="nav-sizer" aria-hidden="true">{label}</span>
+                      <span class="nav-text">{label}</span>
+                    </span>
                   </a>
                 </li>
               ))
@@ -67,21 +97,24 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
         </nav>
       </div>
     </header>
-    <main id="contenido" class="frame">
+    <main id="contenido" class:list={['frame', wide ? 'frame-wide' : 'frame-read']}>
       <slot />
     </main>
     <footer class="site-footer">
       <div class="frame">
+        <p class="site-footer-about">
+          Esclusas es un registro cívico independiente de brechas de datos en Panamá. Sin cookies, sin rastreadores y sin
+          recursos de terceros.
+        </p>
         <nav aria-label="Pie de página">
-          <ul>
+          <ul role="list">
             <li><a href={ROUTES.openData}>Datos abiertos</a></li>
-            <li><a href={ROUTES.manifesto}>Manifiesto</a></li>
+            <li><a href={ROUTES.declaration}>Declaración</a></li>
             <li><a href={ROUTES.criteria}>Criterios</a></li>
             <li><a href={ROUTES.rss}>Canal RSS</a></li>
           </ul>
         </nav>
-        <p>Código bajo la licencia MIT. Datos bajo la licencia CC BY 4.0, de Esclusas y colaboradores.</p>
-        <p>Registro cívico independiente. Sin cookies, sin rastreadores y sin recursos de terceros.</p>
+        <p>Código bajo licencia MIT. Datos de Esclusas y colaboradores bajo licencia CC BY 4.0.</p>
       </div>
     </footer>
   </body>

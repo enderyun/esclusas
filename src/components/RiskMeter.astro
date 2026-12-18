@@ -1,0 +1,25 @@
+---
+import type { Incidente } from '../lib/schemas';
+
+interface Props {
+  riesgo?: Incidente['riesgo'];
+}
+
+const { riesgo } = Astro.props;
+
+const FILLED_BY_RISK: Record<Incidente['riesgo'], number> = {
+  bajo: 1,
+  medio: 2,
+  alto: 3,
+  critico: 4,
+};
+
+const filled = riesgo ? FILLED_BY_RISK[riesgo] : 0;
+---
+
+<span class="lock-meter" aria-hidden="true">
+  <i class:list={[filled >= 1 && 'on']} />
+  <i class:list={[filled >= 2 && 'on']} />
+  <i class:list={[filled >= 3 && 'on']} />
+  <i class:list={[filled >= 4 && 'on']} />
+</span>

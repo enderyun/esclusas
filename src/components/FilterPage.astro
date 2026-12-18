@@ -1,9 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import type { ExportedIncident } from '../lib/export';
-import { countLabel } from '../lib/labels';
+import { formatNumber } from '../lib/labels';
 import { filterUrlsOf, ROUTES } from '../lib/routes';
+import Breadcrumb from './Breadcrumb.astro';
 import FilterNav from './FilterNav.astro';
+import IncidentFilterBar from './IncidentFilterBar.astro';
 import IncidentList from './IncidentList.astro';
 
 interface Props {
@@ -19,20 +21,25 @@ const { title, description, current, incidentes } = Astro.props;
 const matching = incidentes.filter((incidente) => filterUrlsOf(incidente).includes(current));
 ---
 
-<BaseLayout title={title} description={description}>
-  <p class="crumb"><a href={ROUTES.incidents}>Incidentes</a></p>
-  <h1>{title}</h1>
-  {
-    matching.length > 0 && (
-      <p class="lead">
-        {countLabel(matching.length, 'incidente documentado', 'incidentes documentados')}, del más reciente al más
-        antiguo.
-      </p>
-    )
-  }
-  <section class="section">
-    <h2>Resultados</h2>
-    <IncidentList incidentes={matching} emptyMessage="Ningún incidente del registro coincide con este filtro." />
+<BaseLayout title={title} description={description} wide>
+  <section class="register-block">
+    <Breadcrumb
+      items={[
+        { label: 'Inicio', href: ROUTES.home },
+        { label: 'Incidentes', href: ROUTES.incidents },
+        { label: title },
+      ]}
+    />
+    <div class="section-bar">
+      <h1 class="section-title">
+        {title} <span class="section-count" data-filter-count>{formatNumber(matching.length)}</span>
+      </h1>
+      <div class="section-tools">
+        <FilterNav incidentes={incidentes} current={current} />
+      </div>
+    </div>
+    <IncidentFilterBar incidentes={incidentes} current={current} />
+    <IncidentList incidentes={matching} emptyMessage="Ningún incidente coincide con este filtro." />
+    <p class="empty" data-filter-empty hidden>Ningún incidente coincide con los filtros seleccionados.</p>
   </section>
-  <FilterNav incidentes={incidentes} current={current} />
 </BaseLayout>

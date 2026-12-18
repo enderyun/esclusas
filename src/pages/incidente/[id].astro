@@ -1,5 +1,8 @@
 ---
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import EntityLogo from '../../components/EntityLogo.astro';
+import HelpTip from '../../components/HelpTip.astro';
 import RiskBadge from '../../components/RiskBadge.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -10,6 +13,7 @@ import {
   DATOS_EXPUESTOS_LABELS,
   formatDate,
   formatNumber,
+  formatShortDate,
   TIPO_FUENTE_LABELS,
   TIPO_INCIDENTE_LABELS,
 } from '../../lib/labels';
@@ -29,13 +33,24 @@ const { entidad, personas_afectadas: personasAfectadas } = incidente;
 
 const timeline = [
   ...(incidente.fecha_incidente ? [{ fecha: incidente.fecha_incidente, label: 'Fecha del incidente' }] : []),
-  { fecha: incidente.fecha_publicacion, label: 'Publicación del aviso o del informe citado' },
-  { fecha: incidente.fecha_revision, label: 'Última revisión editorial de esta ficha' },
+  { fecha: incidente.fecha_publicacion, label: 'Divulgación pública (aviso o primer reporte)' },
 ];
+const correcciones = incidente.correcciones ?? [];
 ---
 
 <BaseLayout title={incidente.titulo} description={incidente.resumen.replace(/\s+/g, ' ')} ogType="article">
-  <p class="crumb"><a href={ROUTES.incidents}>Incidentes</a></p>
+  <Breadcrumb
+    items={[
+      { label: 'Inicio', href: ROUTES.home },
+      { label: 'Incidentes', href: ROUTES.incidents },
+      { label: entidad.nombre, href: entityUrl(entidad.id) },
+      { label: formatShortDate(incidente.fecha_publicacion) },
+    ]}
+  />
+  <a class="incident-entity-link" href={entityUrl(entidad.id)}>
+    <EntityLogo entidad={entidad} size={24} />
+    <span>{entidad.nombre}{entidad.siglas && <>{' '}({entidad.siglas})</>}</span>
+  </a>
   <h1>{incidente.titulo}</h1>
   <p class="lead">{incidente.resumen}</p>
   <p class="badges">
@@ -70,6 +85,14 @@ const timeline = [
             incidente.datos_expuestos.map((dato) => (
               <li>
                 <a href={exposedDataFilterUrl(dato)}>{capitalize(DATOS_EXPUESTOS_LABELS[dato])}</a>
+                {dato === 'otros' && (
+                  <HelpTip
+                    id="tip-otros-datos"
+                    term="Otros datos"
+                    text="Información que no corresponde a las categorías principales, como registros internos, trámites o metadatos."
+                    align="start"
+                  />
+                )}
               </li>
             ))
           }
@@ -110,7 +133,7 @@ const timeline = [
     <p class="prose">{incidente.respuesta_entidad}</p>
   </section>
 
-  <section class="section">
+  <section class="section callout">
     <h2>Recomendaciones</h2>
     <p class="prose">{incidente.recomendaciones}</p>
   </section>
@@ -119,7 +142,7 @@ const timeline = [
     <h2>Fuentes</h2>
     <ol class="sources">
       {
-        incidente.fuentes.map((fuente) => (
+        incidente.fuentes.map((fuente, index) => (
           <li>
             <a href={fuente.url} rel="noopener noreferrer">{fuente.titulo}</a>
             <span class="source-meta">
@@ -127,7 +150,12 @@ const timeline = [
               {fuente.url_archivo && (
                 <>
                   {' '}
-                  <a href={fuente.url_archivo} rel="noopener noreferrer">Copia archivada<span class="visually-hidden"> de «{fuente.titulo}»</span></a>
+                  <a class="archive-link" href={fuente.url_archivo} rel="noopener noreferrer">Copia archivada<span class="visually-hidden"> de «{fuente.titulo}»</span></a>
+                  <HelpTip
+                    id={`tip-copia-archivada-${index}`}
+                    term="Copia archivada"
+                    text="Captura guardada en un archivo web público para verificar la fuente aunque cambie o se borre."
+                  />
                 </>
               )}
             </span>
@@ -137,23 +165,28 @@ const timeline = [
     </ol>
   </section>
 
-  {
-    incidente.correcciones && incidente.correcciones.length > 0 && (
-      <section class="section">
-        <h2>Correcciones</h2>
-        <p class="note">Cambios hechos en esta ficha después de su publicación.</p>
-        <ol class="timeline" role="list">
-          {incidente.correcciones.map(({ fecha, descripcion }) => (
-            <li>
-              <time datetime={fecha}>{formatDate(fecha)}</time> <span>{descripcion}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
-    )
-  }
+  <section class="section">
+    <h2>Historial de la ficha</h2>
+    <p class="note">
+      Última revisión editorial: <time datetime={incidente.fecha_revision}>{formatDate(incidente.fecha_revision)}</time>.
+    </p>
+    {
+      correcciones.length > 0 && (
+        <>
+          <p class="note">Correcciones registradas tras la publicación de la ficha:</p>
+          <ol class="timeline" role="list">
+            {correcciones.map(({ fecha, descripcion }) => (
+              <li>
+                <time datetime={fecha}>{formatDate(fecha)}</time> <span>{descripcion}</span>
+              </li>
+            ))}
+          </ol>
+        </>
+      )
+    }
+  </section>
 
   <p class="section note">
-    Para pedir una corrección o ejercer el derecho de réplica, consulte los <a href={ROUTES.criteria}>criterios de publicación</a>.
+    Para solicitar una corrección o ejercer el derecho de réplica, consulte los <a href={ROUTES.criteria}>criterios de publicación</a>.
   </p>
 </BaseLayout>

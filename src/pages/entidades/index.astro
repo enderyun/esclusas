@@ -1,61 +1,34 @@
 ---
+import EntityDirectory from '../../components/EntityDirectory.astro';
+import EntityFilterBar from '../../components/EntityFilterBar.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { loadValidatedCatalog } from '../../lib/catalog';
 import { buildJsonExport, plainRecords } from '../../lib/export';
-import { capitalize, countLabel, TIPO_ENTIDAD_LABELS } from '../../lib/labels';
-import { entityUrl } from '../../lib/routes';
+import { formatNumber } from '../../lib/labels';
 
 const { entidades, incidentes } = plainRecords(await loadValidatedCatalog());
 const catalog = buildJsonExport(entidades, incidentes, { site: Astro.site });
-const incidentsByEntity = Map.groupBy(catalog.incidentes, ({ entidad }) => entidad.id);
-const directory = entidades
-  .toSorted((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
-  .map((entidad) => {
-    const list = incidentsByEntity.get(entidad.id) ?? [];
-    const substantiated = list.filter(({ estado }) => estado !== 'desmentido').length;
-    return { entidad, total: list.length, isRepeat: substantiated > 1 };
-  });
 ---
 
 <BaseLayout
   title="Entidades"
-  description="Directorio alfabético de las instituciones públicas, las empresas privadas y las multinacionales con incidentes documentados por Esclusas."
+  description="Directorio alfabético de instituciones públicas, empresas privadas y multinacionales con incidentes documentados por Esclusas."
+  wide
 >
-  <h1>Entidades</h1>
-  <p class="lead">
-    Directorio alfabético de las instituciones y empresas del registro, con la cantidad de incidentes documentados de
-    cada una.
-  </p>
-  <div class="section">
-    {
-      directory.length === 0 ? (
-        <p>Aún no hay entidades registradas.</p>
-      ) : (
-        <ul class="entries" role="list">
-          {directory.map(({ entidad, total, isRepeat }) => (
-            <li>
-              <article class="entry entry-wide">
-                <div>
-                  <h2>
-                    <a href={entityUrl(entidad.id)}>{entidad.nombre}</a>
-                    {entidad.siglas && <>{' '}<span class="siglas">({entidad.siglas})</span></>}
-                  </h2>
-                  {entidad.nombres_anteriores && entidad.nombres_anteriores.length > 0 && (
-                    <p class="entry-meta">Nombres anteriores: {entidad.nombres_anteriores.join('; ')}</p>
-                  )}
-                  <p class="entry-meta">
-                    {capitalize(TIPO_ENTIDAD_LABELS[entidad.tipo])}, sector {entidad.sector}
-                  </p>
-                </div>
-                <p class="badges">
-                  <strong class="tally">{countLabel(total, 'incidente', 'incidentes')}</strong>
-                  {isRepeat && <span class="repeat">Reincidente</span>}
-                </p>
-              </article>
-            </li>
-          ))}
-        </ul>
-      )
-    }
-  </div>
+  <section class="register-block">
+    <div class="section-bar">
+      <h1 id="titulo-entidades" class="section-title">
+        Entidades <span class="section-count" data-filter-count>{formatNumber(entidades.length)}</span>
+      </h1>
+    </div>
+    <EntityFilterBar entidades={entidades} incidentes={catalog.incidentes} />
+    <EntityDirectory
+      entidades={entidades}
+      incidentes={catalog.incidentes}
+      sort="alpha"
+      headingLevel={2}
+      labelledBy="titulo-entidades"
+    />
+    <p class="empty" data-filter-empty hidden>Ninguna entidad coincide con los filtros seleccionados.</p>
+  </section>
 </BaseLayout>

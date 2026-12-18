@@ -1,0 +1,101 @@
+---
+import type { ExportedIncident } from '../lib/export';
+import { capitalize, RIESGO_LABELS, TIPO_ENTIDAD_LABELS } from '../lib/labels';
+import { ENTITY_TYPES, RISK_LEVELS, type Entidad } from '../lib/schemas';
+
+interface Props {
+  entidades: readonly Entidad[];
+  incidentes: readonly ExportedIncident[];
+}
+
+const { entidades, incidentes } = Astro.props;
+
+const byEntity = new Map<string, ExportedIncident[]>();
+for (const incidente of incidentes) {
+  const list = byEntity.get(incidente.entidad.id);
+  if (list) list.push(incidente);
+  else byEntity.set(incidente.entidad.id, [incidente]);
+}
+
+const rows = entidades.map((entidad) => {
+  const list = byEntity.get(entidad.id) ?? [];
+  const substantiated = list.filter(({ estado }) => estado !== 'desmentido');
+  const topRisk = RISK_LEVELS.find((level) => substantiated.some(({ riesgo }) => riesgo === level));
+  return {
+    entidad,
+    topRisk: topRisk ?? 'sin_riesgo_activo',
+    isRepeat: substantiated.length > 1,
+  };
+});
+
+const sectors = [...new Set(entidades.map((e) => e.sector))].sort((a, b) => a.localeCompare(b, 'es'));
+const countType = (tipo: string) => rows.filter((r) => r.entidad.tipo === tipo).length;
+const countSector = (sector: string) => rows.filter((r) => r.entidad.sector === sector).length;
+const countRisk = (risk: string) => rows.filter((r) => r.topRisk === risk).length;
+const repeatCount = rows.filter((r) => r.isRepeat).length;
+---
+
+<form class="filter-bar" aria-label="Filtrar entidades" data-entity-filters hidden>
+  <div class="filter-field">
+    <label class="visually-hidden" for="filtro-ent-tipo">Tipo de entidad</label>
+    <div class="filter-select-wrap">
+      <select id="filtro-ent-tipo" name="tipo" data-filter-select="tipo">
+        <option value="">Tipo</option>
+        {ENTITY_TYPES.map((tipo) => (
+          <option value={tipo}>
+            {capitalize(TIPO_ENTIDAD_LABELS[tipo])} ({countType(tipo)})
+          </option>
+        ))}
+      </select>
+    </div>
+  </div>
+
+  {
+    sectors.length > 0 && (
+      <div class="filter-field">
+        <label class="visually-hidden" for="filtro-ent-sector">Sector</label>
+        <div class="filter-select-wrap">
+          <select id="filtro-ent-sector" name="sector" data-filter-select="sector">
+            <option value="">Sector</option>
+            {sectors.map((sector) => (
+              <option value={sector}>
+                {capitalize(sector)} ({countSector(sector)})
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+    )
+  }
+
+  <div class="filter-field">
+    <label class="visually-hidden" for="filtro-ent-riesgo">Mayor riesgo</label>
+    <div class="filter-select-wrap">
+      <select id="filtro-ent-riesgo" name="riesgo" data-filter-select="riesgo">
+        <option value="">Riesgo</option>
+        {RISK_LEVELS.map((riesgo) => (
+          <option value={riesgo}>
+            {capitalize(RIESGO_LABELS[riesgo])} ({countRisk(riesgo)})
+          </option>
+        ))}
+      </select>
+    </div>
+  </div>
+
+  <div class="filter-field">
+    <label class="visually-hidden" for="filtro-ent-reincidente">Reincidencia</label>
+    <div class="filter-select-wrap">
+      <select id="filtro-ent-reincidente" name="reincidente" data-filter-select="reincidente">
+        <option value="">Reincidencia</option>
+        <option value="1">Solo reincidentes ({repeatCount})</option>
+      </select>
+    </div>
+  </div>
+
+  <button type="button" class="filter-reset" data-filter-reset hidden>Limpiar</button>
+  <p class="visually-hidden" aria-live="polite" data-filter-status></p>
+</form>
+
+<script>
+  import '../scripts/filters';
+</script>

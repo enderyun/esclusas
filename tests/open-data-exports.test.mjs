@@ -626,6 +626,7 @@ function populateWorkspace(dir) {
   for (const entry of ['package.json', 'tsconfig.json', 'astro.config.mjs', 'cloudflare.config.ts', 'public', 'src', 'config']) {
     cpSync(join(REPO_ROOT, entry), join(dir, entry), { recursive: true });
   }
+  rmSync(join(dir, 'src/content'), { recursive: true, force: true });
   cpSync(FIXTURES_DIR, join(dir, 'src/content'), { recursive: true });
   for (const incidente of EXTRA_INCIDENTS) {
     writeFileSync(

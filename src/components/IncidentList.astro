@@ -1,27 +1,125 @@
 ---
 import type { ExportedIncident } from '../lib/export';
-import IncidentCard from './IncidentCard.astro';
+import {
+  capitalize,
+  DATOS_EXPUESTOS_LABELS,
+  ESTADO_LABELS,
+  formatDayMonth,
+  formatList,
+  RIESGO_LABELS,
+} from '../lib/labels';
+import { incidentUrl, publicationYear } from '../lib/routes';
+import RiskMeter from './RiskMeter.astro';
 
 interface Props {
-  /** Incidents in the order in which they are shown. */
+  /** Incidents in the order in which they are shown (newest first). */
   incidentes: readonly ExportedIncident[];
-  /** Shown instead of the list when there is no incident. */
+  /** Shown instead of the timeline when there is no incident. */
   emptyMessage: string;
+  /** False on the profile of the entity itself, where each row shows the specific incident title. */
+  showEntity?: boolean;
+  /** Prefix for year heading ids so multiple timelines on one page stay unique. */
+  idPrefix?: string;
 }
 
-const { incidentes, emptyMessage } = Astro.props;
+const { incidentes, emptyMessage, showEntity = true, idPrefix = 'anio' } = Astro.props;
+
+// Group consecutive incidents by publication year, preserving the caller's exact order.
+const yearGroups: { year: string; items: ExportedIncident[] }[] = [];
+for (const incidente of incidentes) {
+  const year = publicationYear(incidente);
+  const last = yearGroups.at(-1);
+  if (last && last.year === year) {
+    last.items.push(incidente);
+  } else {
+    yearGroups.push({ year, items: [incidente] });
+  }
+}
+
+const statusClassOf = (estado: ExportedIncident['estado']) => {
+  if (estado === 'reportado_sin_confirmar') return 'tl-sin-confirmar';
+  if (estado === 'desmentido') return 'tl-desmentido';
+  return undefined;
+};
 ---
 
 {
   incidentes.length === 0 ? (
-    <p>{emptyMessage}</p>
+    <p class="empty">{emptyMessage}</p>
   ) : (
-    <ol class="entries" role="list">
-      {incidentes.map((incidente) => (
-        <li>
-          <IncidentCard incidente={incidente} />
-        </li>
-      ))}
-    </ol>
+    <div class="chrono-list">
+      {yearGroups.map(({ year, items }) => {
+        const yearId = `${idPrefix}-${year}`;
+        return (
+          <div class="tl-year" data-year-group>
+            <div class="tl-year-head">
+              <p class="tl-year-label" id={yearId}>{year}</p>
+              <span class="tl-rail" aria-hidden="true">
+                <span class="tl-tick" />
+              </span>
+            </div>
+            <ol class="tl-list" role="list" aria-labelledby={yearId}>
+              {items.map((incidente) => {
+                const { entidad } = incidente;
+                const datos = capitalize(
+                  formatList(incidente.datos_expuestos.map((dato) => DATOS_EXPUESTOS_LABELS[dato])),
+                );
+                const isConfirmed = incidente.estado === 'confirmado';
+                return (
+                  <li
+                    data-incident-row
+                    data-year={publicationYear(incidente)}
+                    data-risk={incidente.riesgo}
+                    data-entity-type={entidad.tipo}
+                    data-exposed={incidente.datos_expuestos.join(',')}
+                  >
+                    <article class:list={['tl-item', `tl-${incidente.riesgo}`, statusClassOf(incidente.estado)]}>
+                      <time class="tl-date" datetime={incidente.fecha_publicacion}>
+                        {formatDayMonth(incidente.fecha_publicacion)}
+                      </time>
+                      <span class="tl-rail" aria-hidden="true">
+                        <span class="tl-level" />
+                      </span>
+                      <div class="tl-main">
+                        <div class="tl-text">
+                          <h3>
+                            <a class="tl-entity" href={incidentUrl(incidente.id)}>
+                              {showEntity ? (
+                                <>
+                                  {entidad.nombre}
+                                  <span class="visually-hidden">: {incidente.titulo}</span>
+                                </>
+                              ) : (
+                                incidente.titulo
+                              )}
+                            </a>
+                          </h3>
+                          <p class="tl-data">
+                            <span class="visually-hidden">Datos expuestos: </span>
+                            {datos}
+                          </p>
+                        </div>
+                        <p class="tl-flags">
+                          {isConfirmed ? (
+                            <span class="visually-hidden">{capitalize(ESTADO_LABELS.confirmado)}</span>
+                          ) : (
+                            <span class="tl-state">{capitalize(ESTADO_LABELS[incidente.estado])}</span>
+                          )}
+                          <span class="tl-risk">
+                            <RiskMeter riesgo={incidente.riesgo} />
+                            <span class="visually-hidden">Riesgo </span>
+                            <span class="risk-level">{RIESGO_LABELS[incidente.riesgo]}</span>
+                          </span>
+                        </p>
+                      </div>
+                    </article>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        );
+      })}
+    </div>
   )
 }

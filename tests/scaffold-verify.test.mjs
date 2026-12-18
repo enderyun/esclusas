@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import {
   cpSync,
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -29,6 +30,9 @@ function createScratchWorkspace() {
   ]) {
     cpSync(join(REPO_ROOT, entry), join(dir, entry), { recursive: true });
   }
+  rmSync(join(dir, 'src/content'), { recursive: true, force: true });
+  mkdirSync(join(dir, 'src/content/entidades'), { recursive: true });
+  mkdirSync(join(dir, 'src/content/incidentes'), { recursive: true });
   symlinkSync(join(REPO_ROOT, 'node_modules'), join(dir, 'node_modules'), 'dir');
   return dir;
 }
@@ -120,9 +124,10 @@ describe('Esclusas scaffold, static assets output, and YAML catalog validation',
       // The CSP travels as an HTTP header (public/_headers), never as a meta element.
       assert.doesNotMatch(indexHtml, /http-equiv/i);
       assert.match(indexHtml, /<link rel="stylesheet" href="\/_astro\/[\w.-]+\.css">/);
-      assert.doesNotMatch(indexHtml, /<(?:script|style)\b/i);
-      assert.match(indexHtml, /<dt>Entidades registradas<\/dt><dd>1<\/dd>/);
-      assert.match(indexHtml, /<dt>Incidentes documentados<\/dt><dd>1<\/dd>/);
+      assert.doesNotMatch(indexHtml, /<style\b/i);
+      assert.match(indexHtml, /<script type="module" src="\/_astro\/[\w.-]+\.js"><\/script>/);
+      assert.match(indexHtml, /Entidades\s*<span class="section-count"[^>]*>1<\/span>/);
+      assert.match(indexHtml, /Cronología\s*<span class="section-count"[^>]*>1<\/span>/);
 
       assert.equal(existsSync(join(defaultWorkerDir, 'assets/404.html')), true);
       const headers = readFileSync(join(defaultWorkerDir, 'assets/_headers'), 'utf-8');

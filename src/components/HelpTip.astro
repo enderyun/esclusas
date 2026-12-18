@@ -1,0 +1,28 @@
+---
+interface Props {
+  /** Unique element id for the tooltip bubble on this page. */
+  id: string;
+  /** Short term being explained, used for the accessible button label. */
+  term: string;
+  /** Concise Spanish definition displayed on hover or keyboard focus. */
+  text: string;
+  /** Align bubble to the right edge when placed near the right side of a container. */
+  align?: 'center' | 'start' | 'end';
+}
+
+const { id, term, text, align = 'center' } = Astro.props;
+---
+
+<span class:list={['help-tip', align !== 'center' && `help-tip-${align}`]}>
+  <button
+    type="button"
+    class="help-tip-trigger"
+    aria-label={`¿Qué significa ${term}?`}
+    aria-describedby={id}
+  >
+    <span aria-hidden="true">?</span>
+  </button>
+  <span class="help-tip-bubble" id={id} role="tooltip">
+    {text}
+  </span>
+</span>

@@ -26,7 +26,7 @@ import { listRecordFiles, parseRecord, type ParsedRecord } from '../src/lib/yaml
 const ROOT = process.cwd();
 const CONTENT_DIR = 'src/content';
 const COLLECTIONS = ['entidades', 'incidentes'];
-const HYGIENE_DIRS = ['src/content', 'src/pages', 'src/layouts', 'src/components', 'src/styles'];
+const HYGIENE_DIRS = ['src/content', 'src/pages', 'src/layouts', 'src/components', 'src/styles', 'src/scripts'];
 const DIST_ASSETS_DIR = '.cloudflare/output/v1/workers/default/assets';
 const DIST_TEXT_FILE = /\.(?:html|json|csv|xml|txt)$/;
 const ASTRO_CONTENT_IMPORTERS = ['src/content.config.ts', 'src/lib/catalog.ts'];

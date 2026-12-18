@@ -1009,6 +1009,7 @@ function createWorkspace({ build = false } = {}) {
   for (const entry of entries) {
     cpSync(join(REPO_ROOT, entry), join(dir, entry), { recursive: true });
   }
+  rmSync(join(dir, 'src/content'), { recursive: true, force: true });
   cpSync(FIXTURES_DIR, join(dir, 'src/content'), { recursive: true });
   if (build) linkNodeModules(dir);
   return dir;
@@ -1287,8 +1288,8 @@ describe('validate CLI and astro build enforce the same data contract', () => {
       assert.equal(build.status, 0, `Expected the fixtures to build:\n${build.output}`);
       const assets = join(dir, '.cloudflare/output/v1/workers/default/assets');
       const indexHtml = readFileSync(join(assets, 'index.html'), 'utf-8');
-      assert.match(indexHtml, /<dt>Entidades registradas<\/dt><dd>4<\/dd>/);
-      assert.match(indexHtml, /<dt>Incidentes documentados<\/dt><dd>5<\/dd>/);
+      assert.match(indexHtml, /Entidades\s*<span class="section-count"[^>]*>4<\/span>/);
+      assert.match(indexHtml, /Cronología\s*<span class="section-count"[^>]*>5<\/span>/);
       assert.match(readFileSync(join(assets, 'memo-probe/index.html'), 'utf-8'), /same-catalog/);
     } finally {
       rmSync(dir, { recursive: true, force: true });

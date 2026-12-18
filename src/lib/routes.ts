@@ -19,7 +19,7 @@ export const ROUTES = {
   home: '/',
   incidents: '/incidentes/',
   entities: '/entidades/',
-  manifesto: '/manifiesto/',
+  declaration: '/declaracion/',
   criteria: '/criterios/',
   openData: '/datos/',
   jsonExport: '/datos/incidentes.json',
