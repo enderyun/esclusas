@@ -1,0 +1,204 @@
+# Guía de desarrollo y contribución de Esclusas
+
+Esta guía explica cómo levantar **Esclusas** (`esclusas.org`) en local, añadir o corregir registros del catálogo y pasar todas las verificaciones de integración continua (CI) antes de abrir un Pull Request. El sitio se genera de forma 100 % estática con Astro y TypeScript, y se sirve mediante Cloudflare Workers Static Assets (equivalente a S3 + CloudFront).
+
+## 1. Requisitos y puesta en marcha
+
+| Herramienta | Versión requerida | Notas |
+| :--- | :--- | :--- |
+| Node.js | `>= 22.23.4` | CI fija `26.11.1` en `.github/workflows/validate.yml`. |
+| `pnpm` | `12.29.0` | Fijado mediante `packageManager` en `package.json` (habilitable con `corepack enable`). |
+| Chromium (Playwright) | Gestionado por `pnpm-lock.yaml` | Necesario para `pnpm test`; instalar una vez con `pnpm exec playwright install chromium`. |
+
+Pasos para iniciar en local:
+
+```bash
+pnpm install
+pnpm dev
+```
+
+Para compilar y previsualizar el paquete estático final tal como se ejecuta en producción:
+
+```bash
+pnpm build
+pnpm preview
+```
+
+`pnpm preview` levanta el sitio localmente sobre `workerd` (entorno de ejecución local de Cloudflare, análogo a un emulador local tipo AWS SAM) sin necesidad de crear ni autenticar una cuenta de Cloudflare.
+
+## 2. Comandos disponibles
+
+Todos los scripts están definidos en `package.json`:
+
+| Comando | Acción |
+| :--- | :--- |
+| `pnpm dev` | Inicia el servidor de desarrollo local (`astro dev`). |
+| `pnpm validate` | Valida esquemas YAML, reglas cruzadas del catálogo e higiene de datos en el código fuente (`node scripts/validate.ts`). |
+| `pnpm check` | Ejecuta la comprobación de tipos de Astro y TypeScript (`astro check`). |
+| `pnpm build` | Compila el paquete 100 % estático para Workers Static Assets (`astro build --force`). |
+| `pnpm validate:dist` | Escanea la higiene de datos sobre los activos compilados en `.cloudflare/output/v1/workers/default/assets/**` (`node scripts/validate.ts --dist`). |
+| `pnpm test` | Ejecuta pruebas unitarias, de higiene, de exportación y E2E con Playwright y axe (`node --test --test-concurrency=1 tests/*.test.mjs`). |
+| `pnpm preview` | Sirve el paquete compilado localmente sobre `workerd` (`astro preview`). |
+| `pnpm check:live <URL>` | Verifica cabeceras de seguridad, CSP, aislamiento CORS, redirecciones, página 404 y formatos de datos abiertos contra un servidor local o desplegado (`node scripts/check-live.ts`). |
+| `pnpm check:links` | Comprueba de forma respetuosa todas las URL de fuentes y archivos; clasifica respuestas 403 y 429 como bloqueadas aparte de los enlaces rotos (`node scripts/check-links.ts`; acepta `--fail-on-broken`). |
+| `pnpm cf-typegen` | Regenera las definiciones de tipos del entorno de Cloudflare con la CLI `cf` (`cf workers types`). |
+
+Además, para verificar el empaquetado de Cloudflare sin credenciales ni publicación (usando la CLI `cf`, equivalente a AWS SAM CLI), ejecute:
+
+```bash
+pnpm exec cf deploy --prebuilt --dry-run
+```
+
+## 3. Estructura del proyecto
+
+| Ruta | Responsabilidad |
+| :--- | :--- |
+| `src/content/entidades/` | Un archivo YAML 1.2 plano por entidad registrada (`<id>.yaml`). |
+| `src/content/incidentes/` | Un archivo YAML 1.2 plano por incidente documentado (`<YYYY-MM-slug>.yaml`). |
+| `src/lib/` | Esquemas Zod (`schemas.ts`), reglas cruzadas (`rules.ts`), higiene (`hygiene.ts`), resolución de logotipos (`logos.ts`), carga del catálogo y exportadores. |
+| `src/pages/` | Rutas estáticas del sitio, páginas editoriales (`/declaracion`, `/criterios`), filtros estáticos (`/incidentes/<dimension>/<valor>/`) y endpoints de datos abiertos (`/datos/`, `/rss.xml`). |
+| `src/components/` | Componentes reutilizables de interfaz en Astro (logotipos, medidor de riesgo, barras de filtro, migas de pan). |
+| `src/scripts/` | Mejora progresiva en cliente: búsqueda (`search.ts`) y filtros combinables (`filters.ts`). |
+| `src/styles/global.css` | Hoja de estilos principal servida como activo externo. |
+| `public/logos/` | Logotipos propios de entidades y los tres SVG genéricos por tipo de entidad. |
+| `public/_headers` | Cabeceras HTTP de seguridad, CSP y reglas CORS para Cloudflare Workers Static Assets (equivalente a una CloudFront Response Headers Policy). |
+| `scripts/` | Herramientas ejecutables en Node: validador (`validate.ts`), verificador en vivo (`check-live.ts`) y comprobador de enlaces (`check-links.ts`). |
+| `tests/` | Pruebas automatizadas unitarias, de contratos de exportación y E2E con Playwright y axe. |
+| `.github/workflows/` | Flujos de CI (`validate.yml`), despliegue a producción (`deploy.yml`) y monitoreo semanal de enlaces (`links.yml`). |
+
+## 4. Cómo añadir una entidad o un incidente
+
+Cada registro vive en un único archivo **YAML 1.2 plano** (extensión `.yaml`, sin subdirectorios, `.yml` ni `.json`). El nombre del archivo sin extensión debe coincidir exactamente con el campo `id`.
+
+### Ejemplo mínimo válido de entidad
+
+Archivo: `src/content/entidades/autoridad-ejemplo.yaml`
+
+```yaml
+id: autoridad-ejemplo
+nombre: Autoridad Nacional de Ejemplo
+siglas: ANE
+tipo: publica
+sector: gobierno central
+```
+
+Campos definidos en `src/lib/schemas.ts`:
+- Obligatorios: `id` (slug en minúsculas con guiones simples), `nombre`, `tipo` (`publica`, `privada_panama` o `multinacional`) y `sector`.
+- Opcionales: `siglas` y `nombres_anteriores` (lista de cadenas).
+
+### Ejemplo mínimo válido de incidente
+
+Archivo: `src/content/incidentes/2026-03-autoridad-ejemplo-portal.yaml`
+
+```yaml
+id: 2026-03-autoridad-ejemplo-portal
+entidad_id: autoridad-ejemplo
+estado: confirmado
+tipo_incidente: exposicion_configuracion
+fecha_publicacion: "2026-03-15"
+riesgo: alto
+titulo: Exposición de expedientes en portal de trámites
+resumen: Una configuración incorrecta dejó accesibles documentos de trámites ciudadanos en línea.
+hechos: |
+  El portal público de trámites permitió la descarga sin autenticación de formularios
+  almacenados en un directorio abierto hasta que el acceso fue restringido.
+datos_expuestos:
+  - cedula
+  - contacto
+respuesta_entidad: |
+  La institución confirmó el cierre del directorio expuesto e informó la apertura de
+  una revisión interna.
+recomendaciones: |
+  Desconfíe de llamadas o mensajes no solicitados que mencionen trámites previos y
+  verifique cualquier comunicación por los canales oficiales de la entidad.
+fuentes:
+  - titulo: Comunicado oficial sobre revisión del portal de trámites
+    url: https://ejemplo.gob.pa/comunicados/revision-portal
+    url_archivo: https://web.archive.org/web/20260316143000/https://ejemplo.gob.pa/comunicados/revision-portal
+    medio: Autoridad Nacional de Ejemplo
+    fecha: "2026-03-15"
+    tipo: oficial
+fecha_revision: "2026-03-16"
+```
+
+Campos adicionales opcionales en `src/lib/schemas.ts`:
+- `fecha_incidente`, `personas_afectadas` (número entero no negativo o texto descriptivo), `datos_expuestos_detalle`, `alcance_panama` y `correcciones` (lista de `{ fecha, descripcion }`).
+- Valores permitidos:
+  - `estado`: `confirmado`, `reportado_sin_confirmar`, `desmentido`.
+  - `tipo_incidente`: `filtracion`, `ransomware`, `acceso_no_autorizado`, `exposicion_configuracion`, `otro`.
+  - `riesgo`: `critico`, `alto`, `medio`, `bajo`.
+  - `datos_expuestos`: `cedula`, `salud`, `financieros`, `credenciales`, `biometricos`, `contacto`, `otros`.
+  - `fuentes[].tipo`: `oficial`, `prensa`, `resolucion`, `investigacion`.
+
+### Reglas editoriales y técnicas clave
+
+- **Sin claves desconocidas ni fórmulas:** los esquemas usan objetos estrictos (`z.strictObject`). Los campos cortos exportados a CSV (`titulo`, `nombre`, `siglas`, `sector`, `medio`) no pueden comenzar por `=`, `+`, `-` ni `@`.
+- **Unicidad de nombres de entidad:** `nombre`, `siglas` y `nombres_anteriores` deben ser únicos en todo el catálogo sin distinguir mayúsculas ni tildes.
+- **Coherencia de fechas:** todas las fechas usan formato ISO `YYYY-MM-DD` y deben cumplir `fecha_incidente <= fecha_publicacion <= fecha_revision <= hoy`. Las fechas de `fuentes` no pueden ser futuras, y las entradas de `correcciones` deben estar en orden cronológico dentro del rango `[fecha_publicacion, fecha_revision]`.
+- **Requisito para multinacionales:** si la entidad tiene `tipo: multinacional`, el campo `alcance_panama` es obligatorio y debe documentar el impacto concreto sobre personas en Panamá.
+- **Respaldo de fuentes (`url_archivo`):** se recomienda incluir una instantánea inmutable por HTTPS en un archivo aprobado (`web.archive.org`, `archive.ph`, `archive.today`, `archive.is`, `perma.cc` o `ghostarchive.org`). En Wayback Machine debe usar el formato de 14 dígitos (`https://web.archive.org/web/<14 dígitos>/<URL original>`) y el dominio archivado debe coincidir con `url`.
+- **Higiene estricta de datos:** jamás incluya datos personales filtrados (cédulas, correos electrónicos personales, contraseñas), cadenas hexadecimales de 32 o más caracteres, prefijos `bcrypt` ni enlaces a foros o repositorios de filtraciones. Para excepciones legítimas y revisadas (como el buzón institucional `contacto@esclusas.org` en `src/pages/criterios.astro`), utilice `config/hygiene-allowlist.txt` con el formato `ruta|literal|motivo`. Los proveedores de correo de consumo nunca pueden incluirse en la lista de excepciones.
+- **Slugs inmutables:** nunca renombre ni elimine un archivo `.yaml` ya publicado, porque su `id` forma la URL permanente del registro. Toda corrección posterior se edita sobre el mismo archivo y se documenta en `correcciones`.
+
+### Verificación obligatoria antes de abrir PR
+
+Ejecute la secuencia completa en local y confirme que todos los pasos terminen sin errores:
+
+```bash
+pnpm validate && pnpm check && pnpm build && pnpm validate:dist && pnpm test
+```
+
+## 5. Logotipos de entidades y licencias
+
+- **Resolución en tiempo de compilación:** el plugin `virtual:esclusas-logos` en `astro.config.mjs` (consumido por `src/lib/logos.ts`) inspecciona `public/logos/` en Node durante el build para evitar lecturas de disco dentro de `workerd`. Busca `public/logos/<id>.{avif,webp,svg,png}` siguiendo ese orden exacto de prioridad (`avif`, luego `webp`, luego `svg` y por último `png`).
+- **Respaldo automático:** si una entidad no tiene archivo propio en `public/logos/`, `resolveEntityLogo` asigna automáticamente uno de los tres SVG genéricos según su `tipo`: `entidad-publica.svg`, `entidad-privada.svg` o `entidad-multinacional.svg`.
+- **Formato recomendado:** imagen cuadrada de `128x128` píxeles en formato WebP sin pérdida.
+- **Regla legal estricta:** jamás copie archivos marcados como `Fair use` o bajo licencias no libres desde Wikipedia. Si incorpora un emblema procedente de Wikimedia Commons con una licencia Creative Commons (por ejemplo, CC BY-SA 3.0 o CC BY-SA 4.0), debe documentar su autor, enlace de origen y licencia tanto en `src/pages/datos/index.astro` como en `README.md`.
+
+## 6. Arquitectura estática, CSP y accesibilidad
+
+- **Funcionalidad completa sin JavaScript:** todas las páginas, fichas de incidentes, directorios de entidades y filtros por dimensión (`/incidentes/anio/`, `/incidentes/riesgo/`, `/incidentes/tipo-entidad/`, `/incidentes/dato/`) se prerrenderizan en HTML estático. La búsqueda en cliente (`src/scripts/search.ts`) y los filtros combinables (`src/scripts/filters.ts`) operan únicamente como mejora progresiva.
+- **Política estricta de CSP y activos externos:** `public/_headers` (equivalente a una CloudFront Response Headers Policy) aplica en todas las rutas (`/*`) una CSP estricta (`default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'`) junto con cabeceras de seguridad (`X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Strict-Transport-Security` y `Permissions-Policy`), además de `Access-Control-Allow-Origin: *` limitado exclusivamente a `/datos/incidentes.json`, `/datos/incidentes.csv` y `/rss.xml`. Por ello:
+  - No use estilos en línea (`style="..."`).
+  - No use `<script is:inline>`.
+  - No use URIs `data:` en CSS ni HTML (`astro.config.mjs` fija `build.inlineStylesheets: 'never'` y `vite.build.assetsInlineLimit: 0`).
+  - No cargue fuentes, scripts ni imágenes desde terceros.
+- **Pruebas E2E y accesibilidad:** `pnpm test` corre con `--test-concurrency=1` para ejecutar pruebas unitarias, validaciones de exportación y pruebas E2E de Playwright contra el sitio compilado en `workerd`, verificando cabeceras, ausencia de violaciones de CSP y cumplimiento de WCAG 2.1 niveles A y AA con `@axe-core/playwright`.
+
+## 7. Flujo de contribución y CI
+
+### Privacidad en confirmaciones Git
+
+Antes de crear confirmaciones, configure un nombre y un correo que no expongan datos personales (por ejemplo, su dirección `noreply` de GitHub):
+
+```bash
+git config user.name "<su-usuario>"
+git config user.email "<id>+<su-usuario>@users.noreply.github.com"
+```
+
+### Pull Requests y verificaciones automáticas
+
+1. Cree una rama desde `main`, realice sus cambios y ejecute la verificación local completa.
+2. Abra un Pull Request hacia `main`. La administración del repositorio y la fusión final corresponden al mantenedor bajo protección de rama.
+3. El flujo `.github/workflows/validate.yml` se ejecuta sin secretos en cada Pull Request y en cada envío a `main`, y exige que pasen todas estas comprobaciones:
+   - Instalación reproducible (`pnpm install --frozen-lockfile`).
+   - Validación de esquemas, reglas cruzadas e higiene (`pnpm validate`).
+   - Comprobación de tipos (`pnpm check`).
+   - Compilación estática e higiene de activos generados (`pnpm build` y `pnpm validate:dist`).
+   - Empaquetado en seco para Cloudflare Workers Static Assets (`pnpm exec cf deploy --prebuilt --dry-run`, equivalente a empaquetar con AWS SAM CLI para S3 + CloudFront).
+   - Pruebas E2E con Playwright y accesibilidad con axe (`pnpm test`).
+   - Verificación de slugs inmutables (falla si el PR renombra o borra archivos `.yaml` en `src/content/`).
+   - Escaneo del historial completo de Git en busca de secretos con `gitleaks`.
+
+### Lista rápida antes de enviar un PR
+
+- [ ] Configuré autor y correo de Git adecuados para privacidad.
+- [ ] No renombré ni eliminé ningún `.yaml` ya publicado en `src/content/`.
+- [ ] Si añadí un logotipo de Wikimedia Commons con licencia Creative Commons, actualicé `src/pages/datos/index.astro` y `README.md`.
+- [ ] Ejecuté `pnpm validate && pnpm check && pnpm build && pnpm validate:dist && pnpm test` sin errores.
+- [ ] Probé `pnpm exec cf deploy --prebuilt --dry-run` si modifiqué configuración de compilación o rutas.
+
+### Documentación relacionada
+
+- [Arquitectura y decisiones técnicas](docs/architecture.md): modelo de datos completo, motivos de la arquitectura 100 % estática, mapeo completo de Cloudflare a AWS y contratos de datos abiertos.
+- [Guía de despliegue y operaciones](docs/deploy.md): configuración de Cloudflare Workers Static Assets (equivalente a S3 + CloudFront), Cloudflare WAF (equivalente a AWS WAF), dominio personalizado, endurecimiento del repositorio y monitoreo de enlaces.
