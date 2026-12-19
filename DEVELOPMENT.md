@@ -7,7 +7,7 @@ Esta guía explica cómo levantar **Esclusas** (`esclusas.org`) en local, añadi
 | Herramienta | Versión requerida | Notas |
 | :--- | :--- | :--- |
 | Node.js | `>= 22.23.4` | CI fija `26.11.1` en `.github/workflows/validate.yml`. |
-| `pnpm` | `12.29.0` | Fijado mediante `packageManager` en `package.json` (habilitable con `corepack enable`). |
+| `pnpm` | `12.30.1` | Fijado mediante `packageManager` en `package.json` (habilitable con `corepack enable`). |
 | Chromium (Playwright) | Gestionado por `pnpm-lock.yaml` | Necesario para `pnpm test`; instalar una vez con `pnpm exec playwright install chromium`. |
 
 Pasos para iniciar en local:
