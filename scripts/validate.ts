@@ -19,7 +19,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join, relative } from 'node:path';
 import type { ZodType } from 'astro/zod';
 import { loadAllowlist, scanText } from '../src/lib/hygiene.ts';
-import { checkCatalog, type CatalogRecord } from '../src/lib/rules.ts';
+import { checkCatalog, panamaToday, type CatalogRecord } from '../src/lib/rules.ts';
 import { entidadSchema, incidenteSchema, type Entidad, type Incidente } from '../src/lib/schemas.ts';
 import { listRecordFiles, parseRecord, type ParsedRecord } from '../src/lib/yaml-loader.ts';
 
@@ -158,7 +158,7 @@ const recordsAreValid = problems.every((problem) => problem.rule !== 'yaml' && p
 // misleading "does not exist" errors.
 if (recordsAreValid) {
   const parsedByFile = new Map([...entidades, ...incidentes].map((record) => [record.file, record.parsed]));
-  const today = new Date().toISOString().slice(0, 10);
+  const today = panamaToday();
   for (const issue of checkCatalog(entidades, incidentes, { today })) {
     report(issue.file, parsedByFile.get(issue.file)?.lineOf(issue.path) ?? 1, issue.rule, issue.message);
   }

@@ -1,5 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { checkCatalog } from './rules';
+import { checkCatalog, panamaToday } from './rules';
 
 export interface ValidatedCatalog {
   entidades: CollectionEntry<'entidades'>[];
@@ -22,7 +22,7 @@ async function validateCatalog(): Promise<ValidatedCatalog> {
       stem: incident.id,
       data: { ...incident.data, entidad_id: incident.data.entidad_id.id },
     })),
-    { today: new Date().toISOString().slice(0, 10) },
+    { today: panamaToday() },
   );
   if (issues.length > 0) {
     const lines = issues.map((issue) => `${issue.file}: [${issue.rule}] ${issue.message}`);

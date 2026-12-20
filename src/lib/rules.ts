@@ -45,6 +45,10 @@ export interface CatalogIssue {
 }
 
 const byStem = (a: { stem: string }, b: { stem: string }) => (a.stem < b.stem ? -1 : a.stem > b.stem ? 1 : 0);
+const PANAMA_ISO_DATE = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Panama' });
+
+/** Current calendar date in Panama (YYYY-MM-DD), avoiding UTC rollover 5 hours early. */
+export const panamaToday = (now = new Date()): string => PANAMA_ISO_DATE.format(now);
 
 /**
  * Checks every rule that spans more than one field or record. Dates are ISO
@@ -60,7 +64,7 @@ export function checkCatalog(
   const entitiesById = new Map<string, EntityRecord>();
   const nameOwners = new Map<string, EntityRecord>();
 
-  for (const entity of [...entidades].sort(byStem)) {
+  for (const entity of entidades.toSorted(byStem)) {
     const add = (rule: CatalogRule, path: CatalogIssue['path'], message: string) =>
       issues.push({ file: entity.file, rule, path, message });
 
@@ -88,7 +92,7 @@ export function checkCatalog(
     }
   }
 
-  for (const incident of [...incidentes].sort(byStem)) {
+  for (const incident of incidentes.toSorted(byStem)) {
     const add = (rule: CatalogRule, path: CatalogIssue['path'], message: string) =>
       issues.push({ file: incident.file, rule, path, message });
     const { data } = incident;
