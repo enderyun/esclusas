@@ -868,7 +868,11 @@ test('the built site serves the open data exports as static assets on workerd', 
       const html = await (await get('/datos/')).text();
       assert.match(html, /<html lang="es-PA">/);
       assert.ok(!/\sstyle\s*=/i.test(html), 'Expected no inline style attribute');
-      assert.ok(!/<(?:script|style)\b/i.test(html), 'Expected no inline script or style element');
+      assert.ok(!/<style\b/i.test(html), 'Expected no inline style element');
+      for (const [, attrs, body] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+        assert.equal(body.trim(), '', 'Expected no inline script content');
+        assert.match(attrs, /\bsrc="\/_astro\/[\w.-]+\.js"/, 'Expected external progressive script under /_astro/');
+      }
       // Astro drops a line break between text and an inline element, which glues two words together.
       const glued = /[\p{L}\p{N},.;:]<(?:a|code)\b[^>]*>[^<]*/u.exec(html);
       assert.equal(glued, null, `Expected a space before the inline element in "${glued?.[0]}"`);

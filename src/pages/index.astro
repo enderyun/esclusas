@@ -23,15 +23,15 @@ const customLogos = getCustomLogoMap(entidades);
   description="Registro cívico independiente de brechas de seguridad y filtraciones de datos con fuentes públicas que afectan a personas en Panamá."
   wide
 >
-  <section class="search-hero" aria-label="Búsqueda en Esclusas">
+  <section class="search-hero">
     <div class="hero-brand">
       <img class="hero-mark" src="/esclusas-mark.svg" alt="" width="60" height="44" />
       <h1 class="hero-title">Esclusas</h1>
       <p class="hero-sub">Brechas de datos en Panamá</p>
     </div>
 
-    <div class="search-box" data-search-box data-entity-logos={JSON.stringify(customLogos)}>
-      <form class="search-form" role="search" data-search-form hidden>
+    <search class="search-box" data-search-box data-entity-logos={JSON.stringify(customLogos)}>
+      <form class="search-form" aria-label="Buscar en Esclusas" data-search-form>
         <label class="visually-hidden" for="buscador-esclusas">Buscar entidad, incidente o tipo de dato</label>
         <div class="search-field">
           <svg class="search-icon" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
@@ -40,19 +40,38 @@ const customLogos = getCustomLogoMap(entidades);
           </svg>
           <input
             id="buscador-esclusas"
+            name="q"
             type="search"
+            role="combobox"
             autocomplete="off"
+            autocorrect="off"
+            autocapitalize="none"
             spellcheck="false"
+            enterkeyhint="search"
+            aria-autocomplete="list"
+            aria-haspopup="dialog"
+            aria-controls="resultados-busqueda"
+            aria-expanded="false"
             placeholder="Buscar entidad o incidente..."
             data-search-input
           />
-          <kbd class="search-kbd" aria-hidden="true">/</kbd>
+          <button type="submit" class="search-submit" aria-label="Ir al primer resultado" data-search-submit hidden>
+            Ir
+          </button>
+          <kbd class="search-kbd" aria-hidden="true" data-search-kbd>/</kbd>
         </div>
       </form>
 
       <p class="visually-hidden" aria-live="polite" data-search-status></p>
 
-      <div id="resultados-busqueda" class="search-panel" data-search-panel hidden>
+      <div
+        id="resultados-busqueda"
+        class="search-panel"
+        role="dialog"
+        aria-label="Resultados de búsqueda"
+        data-search-panel
+        hidden
+      >
         <div class="search-group" data-search-entities hidden>
           <p class="search-group-title">Entidades</p>
           <ul class="search-list" role="list" data-search-entities-list></ul>
@@ -81,7 +100,7 @@ const customLogos = getCustomLogoMap(entidades);
       <template data-search-entity-template>
         <li>
           <a class="search-hit" href="#" data-hit-link>
-            <img class="search-logo" src="/logos/entidad-publica.svg" alt="" width="32" height="32" data-hit-logo />
+            <img class="search-logo" src="/logos/entidad-publica.svg" alt="" width="32" height="32" decoding="async" data-hit-logo />
             <span class="search-hit-body">
               <strong class="search-hit-name" data-hit-name></strong>
               <span class="search-hit-meta" data-hit-meta></span>
@@ -109,10 +128,10 @@ const customLogos = getCustomLogoMap(entidades);
           </a>
         </li>
       </template>
-    </div>
+    </search>
   </section>
 
-  <section class="home-section register-block" aria-labelledby="sec-entidades">
+  <section class="home-section register-block">
     <div class="section-bar">
       <h2 id="sec-entidades" class="section-title">
         Entidades <span class="section-count" data-filter-count>{formatNumber(entidades.length)}</span>
@@ -132,11 +151,12 @@ const customLogos = getCustomLogoMap(entidades);
       sort="recent"
       headingLevel={3}
       labelledBy="sec-entidades"
+      eagerCount={0}
     />
     <p class="empty" data-filter-empty hidden>Ninguna entidad coincide con los filtros seleccionados.</p>
   </section>
 
-  <section class="home-section register-block" aria-labelledby="sec-incidentes">
+  <section class="home-section register-block">
     <div class="section-bar">
       <h2 id="sec-incidentes" class="section-title">
         Cronología <span class="section-count">{formatNumber(catalog.total)}</span>

@@ -44,6 +44,7 @@ function initIncidentFilters(): void {
   const countEl = section.querySelector<HTMLElement>('[data-filter-count]');
   const emptyEl = section.querySelector<HTMLElement>('[data-filter-empty]');
   const statusEl = form.querySelector<HTMLElement>('[data-filter-status]');
+  const submitBtn = form.querySelector<HTMLButtonElement>('[data-filter-submit]');
   const resetBtn = form.querySelector<HTMLButtonElement>('[data-filter-reset]');
 
   const yearSelect = form.querySelector<HTMLSelectElement>('[data-filter-select="anio"]');
@@ -51,7 +52,14 @@ function initIncidentFilters(): void {
   const typeSelect = form.querySelector<HTMLSelectElement>('[data-filter-select="tipo"]');
   const dataSelect = form.querySelector<HTMLSelectElement>('[data-filter-select="dato"]');
 
-  const rows = [...section.querySelectorAll<HTMLElement>('[data-incident-row]')];
+  const rows = [...section.querySelectorAll<HTMLElement>('[data-incident-row]')].map((el) => ({
+    el,
+    year: el.dataset.year ?? '',
+    risk: el.dataset.risk ?? '',
+    entityType: el.dataset.entityType ?? '',
+    exposed: new Set((el.dataset.exposed ?? '').split(',').filter(Boolean)),
+    group: el.closest<HTMLElement>('[data-year-group]'),
+  }));
   const yearGroups = [...section.querySelectorAll<HTMLElement>('[data-year-group]')];
   const lockedDim = form.dataset.lockedDim ?? '';
   const lockedValue = form.dataset.lockedValue ?? '';
@@ -88,43 +96,49 @@ function initIncidentFilters(): void {
     const values = currentValues();
     syncActiveStyles();
 
-    // On the home overview (capped at 5 rows), picking any filter opens /incidentes/ with the selection.
+    // On the home overview (capped at 5 rows), wait for explicit form submit before navigating.
     if (redirectMode) {
-      if (syncUrl && (values.anio || values.riesgo || values.tipo || values.dato)) {
-        window.location.assign(buildQueryUrl('/incidentes/', values));
+      const hasAny = Boolean(values.anio || values.riesgo || values.tipo || values.dato);
+      if (resetBtn) resetBtn.hidden = !hasAny;
+      return;
+    }
+
+    // If the user changed the locked dimension of a static filter page, reveal an explicit submit button
+    // instead of auto-navigating on select change (WCAG 3.2.2).
+    if (lockedDim && values[lockedDim as keyof typeof values] !== lockedValue) {
+      if (submitBtn) submitBtn.hidden = false;
+      if (resetBtn) resetBtn.hidden = false;
+      if (syncUrl && statusEl) {
+        statusEl.textContent = 'Pulse «Ver en incidentes» para aplicar este cambio en el listado completo.';
       }
       return;
     }
-
-    // If the user changed the locked dimension of a static filter page, jump to /incidentes/
-    // with the full combined selection so the complete catalog is available.
-    if (lockedDim && values[lockedDim as keyof typeof values] !== lockedValue) {
-      window.location.assign(buildQueryUrl('/incidentes/', values));
-      return;
-    }
+    if (submitBtn) submitBtn.hidden = true;
 
     let visibleCount = 0;
+    const visibleGroups = new Set<HTMLElement>();
     for (const row of rows) {
-      const exposed = (row.dataset.exposed ?? '').split(',').filter(Boolean);
       const matches =
-        (!values.anio || row.dataset.year === values.anio) &&
-        (!values.riesgo || row.dataset.risk === values.riesgo) &&
-        (!values.tipo || row.dataset.entityType === values.tipo) &&
-        (!values.dato || exposed.includes(values.dato));
-      row.hidden = !matches;
-      if (matches) visibleCount++;
+        (!values.anio || row.year === values.anio) &&
+        (!values.riesgo || row.risk === values.riesgo) &&
+        (!values.tipo || row.entityType === values.tipo) &&
+        (!values.dato || row.exposed.has(values.dato));
+      row.el.hidden = !matches;
+      if (matches) {
+        visibleCount++;
+        if (row.group) visibleGroups.add(row.group);
+      }
     }
 
     for (const group of yearGroups) {
-      const hasVisible = group.querySelector('[data-incident-row]:not([hidden])') !== null;
-      group.hidden = !hasVisible;
+      group.hidden = !visibleGroups.has(group);
     }
 
     const hasAnyFilter = Boolean(values.anio || values.riesgo || values.tipo || values.dato);
     if (countEl) countEl.textContent = formatNumber(visibleCount);
     if (emptyEl) emptyEl.hidden = rows.length === 0 || visibleCount > 0;
     if (resetBtn) resetBtn.hidden = !hasAnyFilter;
-    if (statusEl) {
+    if (syncUrl && statusEl) {
       statusEl.textContent =
         visibleCount === 0
           ? 'Ningún incidente coincide con los filtros seleccionados.'
@@ -140,6 +154,11 @@ function initIncidentFilters(): void {
     select?.addEventListener('change', () => apply(true));
   }
 
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    window.location.assign(buildQueryUrl('/incidentes/', currentValues()));
+  });
+
   resetBtn?.addEventListener('click', () => {
     if (lockedDim) {
       window.location.assign('/incidentes/');
@@ -149,6 +168,7 @@ function initIncidentFilters(): void {
     if (riskSelect) riskSelect.value = '';
     if (typeSelect) typeSelect.value = '';
     if (dataSelect) dataSelect.value = '';
+    (yearSelect ?? riskSelect ?? typeSelect ?? dataSelect)?.focus();
     apply(true);
   });
 
@@ -169,7 +189,7 @@ function initEntityFilters(): void {
   const typeSelect = form.querySelector<HTMLSelectElement>('[data-filter-select="tipo"]');
   const sectorSelect = form.querySelector<HTMLSelectElement>('[data-filter-select="sector"]');
   const riskSelect = form.querySelector<HTMLSelectElement>('[data-filter-select="riesgo"]');
-  const repeatSelect = form.querySelector<HTMLSelectElement>('[data-filter-select="reincidente"]');
+  const repeatCheckbox = form.querySelector<HTMLInputElement>('[data-filter-checkbox="reincidente"]');
 
   const rows = [...section.querySelectorAll<HTMLElement>('[data-entity-row]')];
 
@@ -179,9 +199,11 @@ function initEntityFilters(): void {
   setValidSelectValue(typeSelect, initialParams.get('tipo'));
   setValidSelectValue(sectorSelect, initialParams.get('sector'));
   setValidSelectValue(riskSelect, initialParams.get('riesgo'));
-  setValidSelectValue(repeatSelect, initialParams.get('reincidente'));
+  if (repeatCheckbox && initialParams.get('reincidente') === '1') {
+    repeatCheckbox.checked = true;
+  }
 
-  const selects = [typeSelect, sectorSelect, riskSelect, repeatSelect];
+  const selects = [typeSelect, sectorSelect, riskSelect];
   const syncActiveStyles = () => {
     for (const select of selects) {
       syncSelectState(select);
@@ -193,7 +215,7 @@ function initEntityFilters(): void {
       tipo: typeSelect?.value ?? '',
       sector: sectorSelect?.value ?? '',
       riesgo: riskSelect?.value ?? '',
-      reincidente: repeatSelect?.value ?? '',
+      reincidente: repeatCheckbox?.checked ? '1' : '',
     };
     syncActiveStyles();
 
@@ -213,7 +235,7 @@ function initEntityFilters(): void {
     if (countEl) countEl.textContent = formatNumber(visibleCount);
     if (emptyEl) emptyEl.hidden = rows.length === 0 || visibleCount > 0;
     if (resetBtn) resetBtn.hidden = !hasAnyFilter;
-    if (statusEl) {
+    if (syncUrl && statusEl) {
       statusEl.textContent =
         visibleCount === 0
           ? 'Ninguna entidad coincide con los filtros seleccionados.'
@@ -225,15 +247,17 @@ function initEntityFilters(): void {
     }
   };
 
-  for (const select of [typeSelect, sectorSelect, riskSelect, repeatSelect]) {
+  for (const select of selects) {
     select?.addEventListener('change', () => apply(true));
   }
+  repeatCheckbox?.addEventListener('change', () => apply(true));
 
   resetBtn?.addEventListener('click', () => {
     if (typeSelect) typeSelect.value = '';
     if (sectorSelect) sectorSelect.value = '';
     if (riskSelect) riskSelect.value = '';
-    if (repeatSelect) repeatSelect.value = '';
+    if (repeatCheckbox) repeatCheckbox.checked = false;
+    (typeSelect ?? sectorSelect ?? riskSelect ?? repeatCheckbox)?.focus();
     apply(true);
   });
 

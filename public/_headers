@@ -1,19 +1,61 @@
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  Speculation-Rules: "/speculation-rules.json"
+
+/speculation-rules.json
+  Content-Type: application/speculationrules+json; charset=utf-8
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  ! Speculation-Rules
+
+/robots.txt
+  ! Speculation-Rules
+
+/sitemap-*.xml
+  ! Speculation-Rules
+
+/_astro/*
+  ! Speculation-Rules
+
+/logos/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  ! Speculation-Rules
+
+/esclusas-mark.svg
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  ! Speculation-Rules
+
+/favicon.svg
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  ! Speculation-Rules
+
+/favicon.ico
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  ! Speculation-Rules
 
 /datos/incidentes.json
   Content-Type: application/json; charset=utf-8
   Access-Control-Allow-Origin: *
+  ! Cross-Origin-Resource-Policy
+  Cross-Origin-Resource-Policy: cross-origin
+  ! Speculation-Rules
 
 /datos/incidentes.csv
   Content-Type: text/csv; charset=utf-8
   Access-Control-Allow-Origin: *
+  ! Cross-Origin-Resource-Policy
+  Cross-Origin-Resource-Policy: cross-origin
+  ! Speculation-Rules
 
 /rss.xml
   Content-Type: application/rss+xml; charset=utf-8
   Access-Control-Allow-Origin: *
+  ! Cross-Origin-Resource-Policy
+  Cross-Origin-Resource-Policy: cross-origin
+  ! Speculation-Rules

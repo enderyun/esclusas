@@ -18,11 +18,14 @@ interface Props {
   emptyMessage: string;
   /** False on the profile of the entity itself, where each row shows the specific incident title. */
   showEntity?: boolean;
+  /** Heading tag inside each incident row so document outline stays sequential (h2 on /incidentes/, h3 under h2 sections). */
+  headingLevel?: 2 | 3;
   /** Prefix for year heading ids so multiple timelines on one page stay unique. */
   idPrefix?: string;
 }
 
-const { incidentes, emptyMessage, showEntity = true, idPrefix = 'anio' } = Astro.props;
+const { incidentes, emptyMessage, showEntity = true, headingLevel = 3, idPrefix = 'anio' } = Astro.props;
+const Heading = headingLevel === 2 ? 'h2' : 'h3';
 
 // Group consecutive incidents by publication year, preserving the caller's exact order.
 const yearGroups: { year: string; items: ExportedIncident[] }[] = [];
@@ -82,7 +85,7 @@ const statusClassOf = (estado: ExportedIncident['estado']) => {
                       </span>
                       <div class="tl-main">
                         <div class="tl-text">
-                          <h3>
+                          <Heading>
                             <a class="tl-entity" href={incidentUrl(incidente.id)}>
                               {showEntity ? (
                                 <>
@@ -93,7 +96,7 @@ const statusClassOf = (estado: ExportedIncident['estado']) => {
                                 incidente.titulo
                               )}
                             </a>
-                          </h3>
+                          </Heading>
                           <p class="tl-data">
                             <span class="visually-hidden">Datos expuestos: </span>
                             {datos}

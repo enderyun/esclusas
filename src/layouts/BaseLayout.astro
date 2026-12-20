@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import noJsStylesUrl from '../styles/no-js.css?url';
 import { ROUTES } from '../lib/routes';
 
 interface Props {
@@ -37,6 +38,8 @@ const isSectionActive = (prefixes: readonly string[]) => prefixes.some((prefix) 
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="text-scale" content="scale" />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
@@ -49,6 +52,7 @@ const isSectionActive = (prefixes: readonly string[]) => prefixes.some((prefix) 
     <link rel="alternate" type="application/rss+xml" title="Esclusas: brechas de datos en Panamá" href={ROUTES.rss} />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <noscript><link rel="stylesheet" href={noJsStylesUrl} /></noscript>
   </head>
   <body>
     <a class="skip-link" href="#contenido">Ir al contenido</a>
@@ -59,44 +63,13 @@ const isSectionActive = (prefixes: readonly string[]) => prefixes.some((prefix) 
           <span>{SITE_NAME}</span>
         </a>
         <nav class="site-nav" aria-label="Principal">
-          <ul role="list">
-            {
-              PRIMARY_SECTIONS.map(({ href, label, prefixes }) => (
-                <li>
-                  <a
-                    href={href}
-                    class:list={[isSectionActive(prefixes) && 'is-active']}
-                    aria-current={pathname === href ? 'page' : undefined}
-                  >
-                    <span class="nav-label-wrap">
-                      <span class="nav-sizer" aria-hidden="true">{label}</span>
-                      <span class="nav-text">{label}</span>
-                    </span>
-                  </a>
-                </li>
-              ))
-            }
-            <li class="nav-divider" aria-hidden="true"></li>
-            {
-              REFERENCE_SECTIONS.map(({ href, label, prefixes }) => (
-                <li>
-                  <a
-                    href={href}
-                    class:list={[isSectionActive(prefixes) && 'is-active']}
-                    aria-current={pathname === href ? 'page' : undefined}
-                  >
-                    <span class="nav-label-wrap">
-                      <span class="nav-sizer" aria-hidden="true">{label}</span>
-                      <span class="nav-text">{label}</span>
-                    </span>
-                  </a>
-                </li>
-              ))
-            }
-          </ul>
-        </nav>
-        <details class="mobile-menu">
-          <summary class="mobile-menu-trigger" aria-label="Abrir o cerrar menú de navegación">
+          <button
+            type="button"
+            class="mobile-menu-trigger"
+            popovertarget="site-menu"
+            popovertargetaction="toggle"
+            aria-controls="site-menu"
+          >
             <svg class="mobile-menu-icon icon-open" viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
               <path d="M3 5.5h14M3 10h14M3 14.5h14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
             </svg>
@@ -104,44 +77,48 @@ const isSectionActive = (prefixes: readonly string[]) => prefixes.some((prefix) 
               <path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
             </svg>
             <span>Menú</span>
-          </summary>
-          <div class="mobile-menu-panel">
-            <nav class="frame mobile-nav" aria-label="Menú principal">
-              <ul role="list">
-                {
-                  PRIMARY_SECTIONS.map(({ href, label, prefixes }) => (
-                    <li>
-                      <a
-                        href={href}
-                        class:list={[isSectionActive(prefixes) && 'is-active']}
-                        aria-current={pathname === href ? 'page' : undefined}
-                      >
-                        {label}
-                      </a>
-                    </li>
-                  ))
-                }
-                <li class="mobile-nav-divider" aria-hidden="true"></li>
-                {
-                  REFERENCE_SECTIONS.map(({ href, label, prefixes }) => (
-                    <li>
-                      <a
-                        href={href}
-                        class:list={[isSectionActive(prefixes) && 'is-active']}
-                        aria-current={pathname === href ? 'page' : undefined}
-                      >
-                        {label}
-                      </a>
-                    </li>
-                  ))
-                }
-              </ul>
-            </nav>
+          </button>
+          <div id="site-menu" class="site-menu" popover="auto">
+            <ul class="site-menu-list">
+              {
+                PRIMARY_SECTIONS.map(({ href, label, prefixes }) => (
+                  <li>
+                    <a
+                      href={href}
+                      class:list={[isSectionActive(prefixes) && 'is-active']}
+                      aria-current={pathname === href ? 'page' : undefined}
+                    >
+                      <span class="nav-label-wrap">
+                        <span class="nav-sizer" aria-hidden="true">{label}</span>
+                        <span class="nav-text">{label}</span>
+                      </span>
+                    </a>
+                  </li>
+                ))
+              }
+              <li class="nav-divider" aria-hidden="true"></li>
+              {
+                REFERENCE_SECTIONS.map(({ href, label, prefixes }) => (
+                  <li>
+                    <a
+                      href={href}
+                      class:list={[isSectionActive(prefixes) && 'is-active']}
+                      aria-current={pathname === href ? 'page' : undefined}
+                    >
+                      <span class="nav-label-wrap">
+                        <span class="nav-sizer" aria-hidden="true">{label}</span>
+                        <span class="nav-text">{label}</span>
+                      </span>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
           </div>
-        </details>
+        </nav>
       </div>
     </header>
-    <main id="contenido" class:list={['frame', wide ? 'frame-wide' : 'frame-read']}>
+    <main id="contenido" tabindex="-1" class:list={['frame', wide ? 'frame-wide' : 'frame-read']}>
       <slot />
     </main>
     <footer class="site-footer">
@@ -151,7 +128,7 @@ const isSectionActive = (prefixes: readonly string[]) => prefixes.some((prefix) 
           recursos de terceros.
         </p>
         <nav aria-label="Pie de página">
-          <ul role="list">
+          <ul>
             <li><a href={ROUTES.openData}>Datos abiertos</a></li>
             <li><a href={ROUTES.declaration}>Declaración</a></li>
             <li><a href={ROUTES.criteria}>Criterios</a></li>

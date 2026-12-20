@@ -1,0 +1,17 @@
+{
+  "prefetch": [
+    {
+      "where": {
+        "and": [
+          { "href_matches": "/*" },
+          { "not": { "href_matches": "/datos/incidentes.*" } },
+          { "not": { "href_matches": "/rss.xml" } },
+          { "not": { "href_matches": "/sitemap*.xml" } },
+          { "not": { "href_matches": "/robots.txt" } },
+          { "not": { "href_matches": "/speculation-rules.json" } }
+        ]
+      },
+      "eagerness": "moderate"
+    }
+  ]
+}

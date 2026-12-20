@@ -23,7 +23,7 @@ const { incidentes, current } = Astro.props;
 
 // Only the years with incidents have a page. The other dimensions are closed
 // vocabularies, so each of their values has a page even without incidents.
-const years = [...new Set(incidentes.map(publicationYear))].sort().reverse();
+const years = [...new Set(incidentes.map(publicationYear))].sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
 const groups = [
   { id: 'anio', title: 'Año', options: years.map((year) => ({ label: year, href: yearFilterUrl(year) })) },
   {
@@ -63,7 +63,7 @@ const openFilter = groups.flatMap(({ options }) => options).find(({ href }) => h
   }
   <details class="filters-disclosure">
     <summary>
-      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
         <path d="M2 5h6m5 0h1M2 11h1m5 0h6"></path>
         <circle cx="10.5" cy="5" r="1.75"></circle>
         <circle cx="5.5" cy="11" r="1.75"></circle>
@@ -77,7 +77,7 @@ const openFilter = groups.flatMap(({ options }) => options).find(({ href }) => h
           groups.map(({ id, title, options }) => (
             <div class="filter-group">
               <p id={`filtro-${id}`}>{title}</p>
-              <ul role="list" aria-labelledby={`filtro-${id}`}>
+              <ul aria-labelledby={`filtro-${id}`}>
                 {options.map(({ label, href }) => {
                   const count = countOf(href);
                   return (

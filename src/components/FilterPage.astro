@@ -39,7 +39,7 @@ const matching = incidentes.filter((incidente) => filterUrlsOf(incidente).includ
       </div>
     </div>
     <IncidentFilterBar incidentes={incidentes} current={current} />
-    <IncidentList incidentes={matching} emptyMessage="Ningún incidente coincide con este filtro." />
+    <IncidentList incidentes={matching} headingLevel={2} emptyMessage="Ningún incidente coincide con este filtro." />
     <p class="empty" data-filter-empty hidden>Ningún incidente coincide con los filtros seleccionados.</p>
   </section>
 </BaseLayout>
