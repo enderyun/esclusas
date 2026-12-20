@@ -11,6 +11,9 @@
  *   waits a short delay between two requests.
  * - 403 and 429 are "blocked": reported for information, never counted as
  *   broken, never retried, and never worked around.
+ * - An unavailable source URL whose citing records all have an active ("ok")
+ *   url_archivo snapshot is classified as "archived": reported for information,
+ *   never counted as broken. Broken archive links always stay broken.
  *
  * This module must not import `astro:content`: Node runs it directly.
  */
@@ -88,13 +91,15 @@ export type LookupFn = (
 ) => void;
 
 export type LinkKind = 'source' | 'archive';
-export type LinkStatus = 'ok' | 'blocked' | 'broken';
+export type LinkStatus = 'ok' | 'blocked' | 'archived' | 'broken';
 
 export interface LinkReference {
   incidentId: string;
   /** Title of the source that holds the link. */
   title: string;
   kind: LinkKind;
+  /** Paired url_archivo snapshot when `kind === 'source'` and the record defines one. */
+  archiveUrl?: string;
 }
 
 export interface LinkTarget {
@@ -121,7 +126,14 @@ export interface LinkResult extends LinkTarget {
 }
 
 export interface LinkReport {
-  summary: { checked: number; ok: number; blocked: number; broken: number; missingArchive: number };
+  summary: {
+    checked: number;
+    ok: number;
+    blocked: number;
+    archived: number;
+    broken: number;
+    missingArchive: number;
+  };
   results: LinkResult[];
   missingArchive: MissingArchive[];
 }
@@ -165,7 +177,12 @@ export async function collectLinks(dir: string): Promise<{ targets: LinkTarget[]
     }
     const { id, fuentes } = record.data;
     for (const fuente of fuentes) {
-      cite(fuente.url, { incidentId: id, title: fuente.titulo, kind: 'source' });
+      cite(fuente.url, {
+        incidentId: id,
+        title: fuente.titulo,
+        kind: 'source',
+        ...(fuente.url_archivo ? { archiveUrl: fuente.url_archivo } : {}),
+      });
       if (fuente.url_archivo) cite(fuente.url_archivo, { incidentId: id, title: fuente.titulo, kind: 'archive' });
       else missingArchive.push({ incidentId: id, title: fuente.titulo, url: fuente.url });
     }
@@ -413,17 +430,35 @@ export async function checkLinks(targets: readonly LinkTarget[], options: CheckO
   return results;
 }
 
+function isBackedByActiveArchive(result: LinkResult, statusByUrl: ReadonlyMap<string, LinkStatus>): boolean {
+  return (
+    result.status === 'broken' &&
+    result.references.length > 0 &&
+    result.references.every(
+      (reference) =>
+        reference.kind === 'source' &&
+        reference.archiveUrl !== undefined &&
+        statusByUrl.get(reference.archiveUrl) === 'ok',
+    )
+  );
+}
+
 export function buildReport(results: LinkResult[], missingArchive: MissingArchive[]): LinkReport {
-  const count = (status: LinkStatus) => results.filter((result) => result.status === status).length;
+  const statusByUrl = new Map<string, LinkStatus>(results.map((result) => [result.url, result.status]));
+  const classified = results.map((result) =>
+    isBackedByActiveArchive(result, statusByUrl) ? { ...result, status: 'archived' as const } : result,
+  );
+  const count = (status: LinkStatus) => classified.filter((result) => result.status === status).length;
   return {
     summary: {
-      checked: results.length,
+      checked: classified.length,
       ok: count('ok'),
       blocked: count('blocked'),
+      archived: count('archived'),
       broken: count('broken'),
       missingArchive: missingArchive.length,
     },
-    results,
+    results: classified,
     missingArchive,
   };
 }
@@ -442,11 +477,12 @@ export function formatJson(report: LinkReport): string {
 export function formatText(report: LinkReport): string {
   const { summary } = report;
   const lines = [
-    `${counted(summary.checked, 'unique link', 'unique links')} checked: ${summary.ok} ok, ${summary.blocked} blocked, ${summary.broken} broken.`,
+    `${counted(summary.checked, 'unique link', 'unique links')} checked: ${summary.ok} ok, ${summary.blocked} blocked, ${summary.archived} archived, ${summary.broken} broken.`,
     `${counted(summary.missingArchive, 'source has', 'sources have')} no url_archivo snapshot.`,
   ];
   const sections = [
     ['broken', 'Broken:'],
+    ['archived', 'Archived (source unavailable, active url_archivo; informational only):'],
     ['blocked', 'Blocked (403 or 429, informational only):'],
   ] as const;
   for (const [status, heading] of sections) {
@@ -462,12 +498,13 @@ export function formatText(report: LinkReport): string {
 export function formatMarkdown(report: LinkReport): string {
   const { summary } = report;
   const broken = report.results.filter((result) => result.status === 'broken');
+  const archived = report.results.filter((result) => result.status === 'archived');
   const lines = [
     '## Link check',
     '',
-    '| Checked | OK | Blocked | Broken | Missing archive |',
-    '| -: | -: | -: | -: | -: |',
-    `| ${summary.checked} | ${summary.ok} | ${summary.blocked} | ${summary.broken} | ${summary.missingArchive} |`,
+    '| Checked | OK | Blocked | Archived | Broken | Missing archive |',
+    '| -: | -: | -: | -: | -: | -: |',
+    `| ${summary.checked} | ${summary.ok} | ${summary.blocked} | ${summary.archived} | ${summary.broken} | ${summary.missingArchive} |`,
     '',
     '### Broken links',
     '',
@@ -480,6 +517,19 @@ export function formatMarkdown(report: LinkReport): string {
       const incidents = unique(result.references.map((reference) => `\`${reference.incidentId}\``)).join(', ');
       const kinds = unique(result.references.map((reference) => reference.kind)).join(', ');
       lines.push(`| ${incidents} | ${kinds} | <${cell(result.url)}> | ${cell(result.reason)} |`);
+    }
+  }
+  lines.push(
+    '',
+    '### Archived sources',
+    '',
+    `${counted(summary.archived, 'unavailable source has', 'unavailable sources have')} an active url_archivo snapshot. Archived sources are informational and do not count as broken.`,
+  );
+  if (archived.length > 0) {
+    lines.push('', '| Incident | URL | Reason |', '| - | - | - |');
+    for (const result of archived) {
+      const incidents = unique(result.references.map((reference) => `\`${reference.incidentId}\``)).join(', ');
+      lines.push(`| ${incidents} | <${cell(result.url)}> | ${cell(result.reason)} |`);
     }
   }
   lines.push(

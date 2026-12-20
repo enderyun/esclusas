@@ -74,7 +74,7 @@ try {
   const { summary } = report;
   console.error(
     `check:links: ${summary.checked} unique links checked: ${summary.ok} ok, ${summary.blocked} blocked, ` +
-      `${summary.broken} broken; ${summary.missingArchive} sources without url_archivo`,
+      `${summary.archived} archived, ${summary.broken} broken; ${summary.missingArchive} sources without url_archivo`,
   );
   if (options['fail-on-broken'] && summary.broken > 0) process.exitCode = 1;
 } catch (error) {

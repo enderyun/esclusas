@@ -17,7 +17,15 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
-import { checkLinks, collectLinks, isNonPublicIp } from '../src/lib/link-check.ts';
+import {
+  buildReport,
+  checkLinks,
+  collectLinks,
+  formatJson,
+  formatMarkdown,
+  formatText,
+  isNonPublicIp,
+} from '../src/lib/link-check.ts';
 
 const REPO_ROOT = resolve(import.meta.dirname, '..');
 const CHECK_LINKS = join(REPO_ROOT, 'scripts', 'check-links.ts');
@@ -271,7 +279,7 @@ test('every source and archive URL is collected once, with every reference, and 
       {
         url: shared,
         references: [
-          { incidentId: '2026-01-primero', title: 'Nota compartida', kind: 'source' },
+          { incidentId: '2026-01-primero', title: 'Nota compartida', kind: 'source', archiveUrl: sharedArchive },
           { incidentId: '2026-02-segundo', title: 'La misma nota, citada otra vez', kind: 'source' },
         ],
       },
@@ -364,7 +372,7 @@ test('the command line checks the records, writes the Markdown and JSON reports,
     assert.match(run.stderr, /5 unique links/);
 
     const report = JSON.parse(readFileSync(jsonPath, 'utf-8'));
-    assert.deepEqual(report.summary, { checked: 5, ok: 2, blocked: 1, broken: 2, missingArchive: 4 });
+    assert.deepEqual(report.summary, { checked: 5, ok: 2, blocked: 1, archived: 0, broken: 2, missingArchive: 4 });
     const statusOf = Object.fromEntries(report.results.map((result) => [result.url, [result.status, result.reason]]));
     assert.deepEqual(statusOf[vigente], ['ok', 'HTTP 200']);
     assert.deepEqual(statusOf['http://diario-viejo.example.org/nota-movida'], ['ok', 'HTTP 200']);
@@ -392,10 +400,11 @@ test('the command line checks the records, writes the Markdown and JSON reports,
     assert.deepEqual(proxy.tunnels, ['web.archive.org:443']);
 
     const markdown = readFileSync(markdownPath, 'utf-8');
-    assert.match(markdown, /\| 5 \| 2 \| 1 \| 2 \| 4 \|/);
+    assert.match(markdown, /\| 5 \| 2 \| 1 \| 0 \| 2 \| 4 \|/);
     assert.match(markdown, /^\| `2026-02-filtracion-dos` \| source \| <http:\/\/gobierno\.example\.org\/comunicado-retirado> \| HTTP 404 \|$/m);
     assert.match(markdown, /^\| `2026-01-filtracion-uno` \| archive \| <https:\/\/web\.archive\.org\/web\/20260105101010\/http:\/\/diario\.example\.org\/nota-vigente> \| network error/m);
     assert.ok(!markdown.includes('revista.example.org'), 'Blocked links are counted, not listed as broken');
+    assert.match(markdown, /\b0 unavailable sources have an active url_archivo snapshot\b/);
     assert.match(markdown, /\b1 link answered 403 or 429\b/);
     assert.match(markdown, /\b4 sources have no url_archivo\b/);
     assert.doesNotMatch(markdown, TYPOGRAPHIC_DASHES);
@@ -737,5 +746,120 @@ test('async, empty, single-string, NAT64, and HTTPS non-public DNS resolutions a
     assert.equal(result.status, 'broken', result.url);
     assert.equal(result.httpStatus, null, result.url);
     assert.equal(result.reason, 'non-public resolved address', result.url);
+  }
+});
+
+test('unavailable sources backed by an ok url_archivo on every citing record are classified as archived, not broken', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'esclusas-links-archived-'));
+  const retiredWithArchive = 'http://hotel.example.org/protectingourcustomers/hotellist/';
+  const retiredArchive = `https://web.archive.org/web/20160206132813/${retiredWithArchive}`;
+
+  const sharedAllArchived = 'https://prensa.example.org/nota-retirada-con-respaldos';
+  const sharedArchiveA = `https://web.archive.org/web/20260101101010/${sharedAllArchived}`;
+  const sharedArchiveB = `https://web.archive.org/web/20260102101010/${sharedAllArchived}`;
+
+  const sharedPartial = 'https://prensa.example.org/nota-retirada-parcial';
+  const sharedPartialArchive = `https://web.archive.org/web/20260103101010/${sharedPartial}`;
+
+  const blockedArchiveSource = 'https://gobierno.example.org/aviso-retirado-archivo-bloqueado';
+  const blockedArchive = `https://web.archive.org/web/20260104101010/${blockedArchiveSource}`;
+
+  const brokenArchiveSource = 'https://gobierno.example.org/aviso-retirado-archivo-roto';
+  const brokenArchive = `https://web.archive.org/web/20260105101010/${brokenArchiveSource}`;
+
+  const healthySourceBrokenArchive = 'https://diario.example.org/nota-activa-archivo-roto';
+  const deadArchive = `https://web.archive.org/web/20260106101010/${healthySourceBrokenArchive}`;
+
+  try {
+    writeIncident(dir, '2026-01-caso-uno', [
+      { titulo: 'Lista retirada', url: retiredWithArchive, url_archivo: retiredArchive },
+      { titulo: 'Nota compartida A', url: sharedAllArchived, url_archivo: sharedArchiveA },
+      { titulo: 'Nota parcial con archivo', url: sharedPartial, url_archivo: sharedPartialArchive },
+      { titulo: 'Aviso archivo bloqueado', url: blockedArchiveSource, url_archivo: blockedArchive },
+      { titulo: 'Aviso archivo roto', url: brokenArchiveSource, url_archivo: brokenArchive },
+      { titulo: 'Nota activa archivo roto', url: healthySourceBrokenArchive, url_archivo: deadArchive },
+    ]);
+    writeIncident(dir, '2026-02-caso-dos', [
+      { titulo: 'Nota compartida B', url: sharedAllArchived, url_archivo: sharedArchiveB },
+      { titulo: 'Nota parcial sin archivo', url: sharedPartial },
+    ]);
+
+    const { targets, missingArchive } = await collectLinks(dir);
+    const outcomes = new Map([
+      [retiredWithArchive, { status: 'broken', httpStatus: 503, method: 'HEAD', redirects: 0, reason: 'HTTP 503' }],
+      [retiredArchive, { status: 'ok', httpStatus: 200, method: 'HEAD', redirects: 0, reason: 'HTTP 200' }],
+      [sharedAllArchived, { status: 'broken', httpStatus: 410, method: 'HEAD', redirects: 0, reason: 'HTTP 410' }],
+      [sharedArchiveA, { status: 'ok', httpStatus: 200, method: 'HEAD', redirects: 0, reason: 'HTTP 200' }],
+      [sharedArchiveB, { status: 'ok', httpStatus: 200, method: 'HEAD', redirects: 0, reason: 'HTTP 200' }],
+      [sharedPartial, { status: 'broken', httpStatus: 404, method: 'HEAD', redirects: 0, reason: 'HTTP 404' }],
+      [sharedPartialArchive, { status: 'ok', httpStatus: 200, method: 'HEAD', redirects: 0, reason: 'HTTP 200' }],
+      [blockedArchiveSource, { status: 'broken', httpStatus: 503, method: 'HEAD', redirects: 0, reason: 'HTTP 503' }],
+      [blockedArchive, { status: 'blocked', httpStatus: 429, method: 'HEAD', redirects: 0, reason: 'HTTP 429' }],
+      [brokenArchiveSource, { status: 'broken', httpStatus: 503, method: 'HEAD', redirects: 0, reason: 'HTTP 503' }],
+      [brokenArchive, { status: 'broken', httpStatus: 404, method: 'HEAD', redirects: 0, reason: 'HTTP 404' }],
+      [healthySourceBrokenArchive, { status: 'ok', httpStatus: 200, method: 'HEAD', redirects: 0, reason: 'HTTP 200' }],
+      [deadArchive, { status: 'broken', httpStatus: 404, method: 'HEAD', redirects: 0, reason: 'HTTP 404' }],
+    ]);
+
+    const rawResults = targets.map((entry) => ({ ...entry, ...outcomes.get(entry.url) }));
+    const report = buildReport(rawResults, missingArchive);
+
+    // Input results are not mutated in place.
+    assert.equal(rawResults.find((result) => result.url === retiredWithArchive).status, 'broken');
+
+    assert.deepEqual(report.summary, {
+      checked: 13,
+      ok: 5,
+      blocked: 1,
+      archived: 2,
+      broken: 5,
+      missingArchive: 1,
+    });
+
+    const statusByUrl = Object.fromEntries(report.results.map((result) => [result.url, result.status]));
+    assert.equal(statusByUrl[retiredWithArchive], 'archived');
+    assert.equal(statusByUrl[sharedAllArchived], 'archived');
+    assert.equal(statusByUrl[sharedPartial], 'broken', 'Missing archive on one citing record keeps the source broken');
+    assert.equal(statusByUrl[blockedArchiveSource], 'broken', 'Blocked archive does not excuse an unavailable source');
+    assert.equal(statusByUrl[brokenArchiveSource], 'broken', 'Broken archive does not excuse an unavailable source');
+    assert.equal(statusByUrl[brokenArchive], 'broken');
+    assert.equal(statusByUrl[deadArchive], 'broken', 'Broken archive always stays broken even when the source is ok');
+
+    const markdown = formatMarkdown(report);
+    assert.match(markdown, /\| 13 \| 5 \| 1 \| 2 \| 5 \| 1 \|/);
+    assert.match(markdown, /### Archived sources/);
+    assert.match(markdown, /\b2 unavailable sources have an active url_archivo snapshot\b/);
+    assert.match(markdown, new RegExp(`^\\| \`2026-01-caso-uno\` \\| <${retiredWithArchive.replaceAll('/', '\\/')}> \\| HTTP 503 \\|$`, 'm'));
+    const brokenSection = markdown.slice(markdown.indexOf('### Broken links'), markdown.indexOf('### Archived sources'));
+    assert.ok(!brokenSection.includes(retiredWithArchive), 'Archived source must not appear in Broken links');
+    assert.ok(!brokenSection.includes(sharedAllArchived), 'Fully archived shared source must not appear in Broken links');
+    assert.ok(brokenSection.includes(sharedPartial), 'Partially archived shared source must appear in Broken links');
+    assert.ok(brokenSection.includes(blockedArchiveSource), 'Source with blocked archive must appear in Broken links');
+    assert.ok(brokenSection.includes(deadArchive), 'Broken archive must appear in Broken links');
+    assert.doesNotMatch(markdown, TYPOGRAPHIC_DASHES);
+
+    const text = formatText(report);
+    assert.match(text, /13 unique links checked: 5 ok, 1 blocked, 2 archived, 5 broken\./);
+    assert.match(text, /Archived \(source unavailable, active url_archivo; informational only\):/);
+    assert.doesNotMatch(text, TYPOGRAPHIC_DASHES);
+
+    assert.deepEqual(JSON.parse(formatJson(report)).summary, report.summary);
+
+    // When the only unavailable source has an active archive, summary.broken is 0.
+    const cleanOnlyArchived = buildReport(
+      rawResults.filter((result) => result.url === retiredWithArchive || result.url === retiredArchive),
+      [],
+    );
+    assert.deepEqual(cleanOnlyArchived.summary, {
+      checked: 2,
+      ok: 1,
+      blocked: 0,
+      archived: 1,
+      broken: 0,
+      missingArchive: 0,
+    });
+    assert.match(formatMarkdown(cleanOnlyArchived), /No broken links\./);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 });

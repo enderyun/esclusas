@@ -40,7 +40,7 @@ Todos los scripts están definidos en `package.json`:
 | `pnpm test` | Ejecuta pruebas unitarias, de higiene, de exportación y E2E con Playwright y axe (`node --test --test-concurrency=1 tests/*.test.mjs`). |
 | `pnpm preview` | Sirve el paquete compilado localmente sobre `workerd` (`astro preview`). |
 | `pnpm check:live <URL>` | Verifica cabeceras de seguridad, CSP, aislamiento CORS, redirecciones, página 404 y formatos de datos abiertos contra un servidor local o desplegado (`node scripts/check-live.ts`). |
-| `pnpm check:links` | Comprueba de forma respetuosa todas las URL de fuentes y archivos; clasifica respuestas 403 y 429 como bloqueadas aparte de los enlaces rotos (`node scripts/check-links.ts`; acepta `--fail-on-broken`). |
+| `pnpm check:links` | Comprueba de forma respetuosa todas las URL de fuentes y archivos; clasifica respuestas 403 y 429 como bloqueadas y fuentes retiradas con `url_archivo` activa como archivadas, aparte de los enlaces rotos (`node scripts/check-links.ts`; acepta `--fail-on-broken`). |
 | `pnpm cf-typegen` | Regenera las definiciones de tipos del entorno de Cloudflare con la CLI `cf` (`cf workers types`). |
 
 Además, para verificar el empaquetado de Cloudflare sin credenciales ni publicación (usando la CLI `cf`, equivalente a AWS SAM CLI), ejecute:

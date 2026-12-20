@@ -121,7 +121,7 @@ pnpm check:live https://esclusas.org
 ### Weekly source and archive link check (`.github/workflows/links.yml`)
 - **Schedule**: runs every Monday at 11:17 UTC (06:17 Panama time) and supports manual `workflow_dispatch`.
 - **Non-blocking behavior**: `pnpm check:links` exits `0` by default even when broken links are found (pass `--fail-on-broken` locally if you want a non-zero exit code).
-- **Polite requests and classification**: identifies itself with `EsclusasLinkChecker/1.0 (+https://esclusas.org/criterios/)`, sends `HEAD` first (falling back to `GET` only on 405 or 501), limits concurrency to 3 requests total and 1 per host with a 1-second per-host delay, and classifies HTTP 403 and 429 responses as `blocked` rather than `broken` without retrying or bypassing access controls.
+- **Polite requests and classification**: identifies itself with `EsclusasLinkChecker/1.0 (+https://esclusas.org/criterios/)`, sends `HEAD` first (falling back to `GET` only on 405 or 501), limits concurrency to 3 requests total and 1 per host with a 1-second per-host delay, classifies HTTP 403 and 429 responses as `blocked` rather than `broken` without retrying or bypassing access controls, and classifies an unavailable source URL as `archived` (informational) when every citing record has an active (`ok`) `url_archivo` snapshot. Broken archive links always stay `broken`.
 - **Single tracking issue**: when broken links exist, the workflow creates or updates one GitHub issue titled `[links] Broken source or archive links` with the Markdown report and workflow run URL. When a later run finds zero broken links, the workflow closes that issue automatically.
 
 ### Local troubleshooting quick reference
