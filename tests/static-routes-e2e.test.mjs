@@ -42,7 +42,8 @@ const CONTACT_MAILBOX = 'contacto@esclusas.org';
 
 const CSP =
   "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; " +
-  "manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+  "manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; " +
+  "require-trusted-types-for 'script'; trusted-types 'none'";
 
 const SECURITY_HEADERS = {
   'content-security-policy': CSP,
@@ -51,6 +52,7 @@ const SECURITY_HEADERS = {
   'referrer-policy': 'no-referrer',
   'strict-transport-security': 'max-age=31536000; includeSubDomains',
   'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+  'cross-origin-opener-policy': 'same-origin',
 };
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
@@ -349,10 +351,11 @@ test('the built site serves every static route without JavaScript, under a stric
       });
       return { response, body, text: body.toString('utf-8') };
     };
-    const assertSecurityHeaders = (response, path) => {
+    const assertSecurityHeaders = (response, path, expectedCorp = 'same-origin') => {
       for (const [header, value] of Object.entries(SECURITY_HEADERS)) {
         assert.equal(response.headers.get(header), value, `${path}: ${header}`);
       }
+      assert.equal(response.headers.get('cross-origin-resource-policy'), expectedCorp, `${path}: cross-origin-resource-policy`);
     };
 
     const stylesheets = new Set();
@@ -364,6 +367,7 @@ test('the built site serves every static route without JavaScript, under a stric
         assert.equal(response.status, 200, route);
         assert.equal(response.headers.get('content-type'), 'text/html; charset=utf-8', route);
         assert.equal(response.headers.get('access-control-allow-origin'), null, `${route}: unexpected CORS header`);
+        assert.equal(response.headers.get('speculation-rules'), '"/speculation-rules.json"', `${route}: expected Speculation-Rules header`);
         assertSecurityHeaders(response, route);
 
         assert.match(html, /^<!DOCTYPE html><html lang="es-PA">/, route);
@@ -413,6 +417,7 @@ test('the built site serves every static route without JavaScript, under a stric
         assert.equal(response.headers.get('content-type'), 'text/css; charset=utf-8', href);
         assert.equal(response.headers.get('cache-control'), 'public, max-age=31536000, immutable', href);
         assert.equal(response.headers.get('access-control-allow-origin'), null, `${href}: unexpected CORS header`);
+        assert.equal(response.headers.get('speculation-rules'), null, `${href}: CSS asset must omit Speculation-Rules`);
         assertSecurityHeaders(response, href);
         assert.ok(css.length > 0, `${href}: expected a non-empty stylesheet`);
         assert.ok(!/@import/i.test(css), `${href}: unexpected @import`);
@@ -450,18 +455,28 @@ test('the built site serves every static route without JavaScript, under a stric
       const svg = await probe('/favicon.svg');
       assert.equal(svg.response.status, 200);
       assert.equal(svg.response.headers.get('content-type'), 'image/svg+xml');
+      assert.equal(svg.response.headers.get('cache-control'), 'public, max-age=86400, stale-while-revalidate=604800');
       assert.match(svg.text, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
       assert.ok(!/<script|\son[a-z]+\s*=|href\s*=|url\(|<style|\sstyle\s*=/i.test(svg.text), 'Expected a self-contained favicon.svg');
 
       const ico = await probe('/favicon.ico');
       assert.equal(ico.response.status, 200);
       assert.equal(ico.response.headers.get('content-type'), 'image/vnd.microsoft.icon');
+      assert.equal(ico.response.headers.get('cache-control'), 'public, max-age=86400, stale-while-revalidate=604800');
       // ICONDIR: reserved 0, type 1 (icon), then the number of images.
       assert.deepEqual([...ico.body.subarray(0, 4)], [0, 0, 1, 0]);
       assert.ok(ico.body.readUInt16LE(4) >= 1, 'Expected at least one image in favicon.ico');
 
-      for (const file of [index, sitemap, robots, svg, ico]) {
+      const specRules = await probe('/speculation-rules.json');
+      assert.equal(specRules.response.status, 200);
+      assert.equal(specRules.response.headers.get('content-type'), 'application/speculationrules+json; charset=utf-8');
+      assert.equal(specRules.response.headers.get('cache-control'), 'public, max-age=86400, stale-while-revalidate=604800');
+      assert.equal(specRules.response.headers.get('speculation-rules'), null);
+      assert.ok(Array.isArray(JSON.parse(specRules.text).prefetch), 'Expected prefetch rules in /speculation-rules.json');
+
+      for (const file of [index, sitemap, robots, svg, ico, specRules]) {
         assert.equal(file.response.headers.get('access-control-allow-origin'), null);
+        assert.equal(file.response.headers.get('speculation-rules'), null, `${file.response.url}: non-HTML asset must omit Speculation-Rules`);
       }
     });
 
@@ -489,7 +504,8 @@ test('the built site serves every static route without JavaScript, under a stric
         const { response } = await probe(file);
         assert.equal(response.status, 200, file);
         assert.equal(response.headers.get('access-control-allow-origin'), '*', file);
-        assertSecurityHeaders(response, file);
+        assert.equal(response.headers.get('speculation-rules'), null, `${file}: machine files must omit Speculation-Rules`);
+        assertSecurityHeaders(response, file, 'cross-origin');
       }
       const withCors = headerRecords.filter((record) => record.cors !== null).map((record) => record.path);
       assert.deepEqual(sorted(withCors), sorted(DATA_FILES));
@@ -912,6 +928,8 @@ test('the built site serves every static route without JavaScript, under a stric
       const logoRes = await probe('/logos/autoridad-tramites-ficticia.webp');
       assert.equal(logoRes.response.status, 200);
       assert.equal(logoRes.response.headers.get('content-type'), 'image/webp');
+      assert.equal(logoRes.response.headers.get('cache-control'), 'public, max-age=86400, stale-while-revalidate=604800');
+      assert.equal(logoRes.response.headers.get('speculation-rules'), null, 'Logo asset must omit Speculation-Rules');
 
       // Search by siglas and by former name (nombres_anteriores).
       await searchInput.fill('antf');
@@ -1030,16 +1048,23 @@ test('the built site serves every static route without JavaScript, under a stric
       // Re-open / for the inline CSP control test below.
       await open(strict, '/');
 
-      // Control: the same collector reports both an inline <style> and an inline <script> blocked by CSP.
+      // Control: the same collector reports both an inline <style> blocked by style-src and a script sink blocked by Trusted Types.
       const beforeControl = events.violations.length;
-      await strict.evaluate(() => {
+      const ttBlocked = await strict.evaluate(() => {
         const style = document.createElement('style');
         style.textContent = 'body { outline: 1px solid red; }';
         document.head.append(style);
-        const inlineScript = document.createElement('script');
-        inlineScript.textContent = 'window.__cspInlineExecuted = true;';
-        document.head.append(inlineScript);
+        let blocked = false;
+        try {
+          const inlineScript = document.createElement('script');
+          inlineScript.textContent = 'window.__cspInlineExecuted = true;';
+          document.head.append(inlineScript);
+        } catch (err) {
+          blocked = err instanceof TypeError;
+        }
+        return blocked;
       });
+      assert.equal(ttBlocked, true, 'Trusted Types must reject string assignment to script.textContent with TypeError');
       for (let attempt = 0; attempt < 200 && events.violations.length < beforeControl + 2; attempt++) {
         await strict.waitForTimeout(25);
       }
@@ -1066,8 +1091,8 @@ test('the built site serves every static route without JavaScript, under a stric
       assert.match(notFoundEvents.console[0].text, /status of 404/);
       assert.deepEqual(
         sorted(control.map((violation) => `${violation.directive}|${violation.blockedURI}|${violation.disposition}`)),
-        ['script-src-elem|inline|enforce', 'style-src-elem|inline|enforce'],
-        'Expected the collector to report both inline style and inline script violations',
+        ['require-trusted-types-for|trusted-types-sink|enforce', 'style-src-elem|inline|enforce'],
+        'Expected the collector to report both Trusted Types script-sink and inline style violations',
       );
     });
 

@@ -38,6 +38,7 @@ interface RouteCheck {
   /** Text that the content-type header must include. */
   contentType?: string;
   cors?: 'wildcard' | 'none';
+  speculationRules?: 'present' | 'none';
   securityHeaders: boolean;
   /** Further problems, looked for only when the status is one of `status`. */
   inspect?: (body: Uint8Array, response: Response, url: URL) => string[];
@@ -91,16 +92,36 @@ const redirectsTo =
       : [`location must resolve to ${target} on the same origin, got ${describe(location)}`];
   };
 
+function speculationRulesProblems(body: Uint8Array): string[] {
+  let data: unknown;
+  try {
+    data = JSON.parse(decode(body));
+  } catch {
+    return ['body is not valid JSON'];
+  }
+  if (data === null || typeof data !== 'object' || Array.isArray(data)) return ['body must be a JSON object'];
+  const { prefetch } = data as Record<string, unknown>;
+  return Array.isArray(prefetch) && prefetch.length > 0 ? [] : ['prefetch must be a non-empty array'];
+}
+
 // The order of the checks is the order of the report.
 const ROUTES: readonly RouteCheck[] = [
   ...HTML_ROUTES.map(
-    (path): RouteCheck => ({ path, status: [200], contentType: 'text/html', cors: 'none', securityHeaders: true }),
+    (path): RouteCheck => ({
+      path,
+      status: [200],
+      contentType: 'text/html',
+      cors: 'none',
+      speculationRules: 'present',
+      securityHeaders: true,
+    }),
   ),
   {
     path: '/datos/incidentes.json',
     status: [200],
     contentType: 'application/json',
     cors: 'wildcard',
+    speculationRules: 'none',
     securityHeaders: true,
     inspect: jsonExportProblems,
   },
@@ -109,6 +130,7 @@ const ROUTES: readonly RouteCheck[] = [
     status: [200],
     contentType: 'text/csv',
     cors: 'wildcard',
+    speculationRules: 'none',
     securityHeaders: true,
     inspect: csvExportProblems,
   },
@@ -117,11 +139,27 @@ const ROUTES: readonly RouteCheck[] = [
     status: [200],
     contentType: 'application/rss+xml',
     cors: 'wildcard',
+    speculationRules: 'none',
     securityHeaders: true,
     inspect: bodyContains('<rss'),
   },
-  { path: '/robots.txt', status: [200], securityHeaders: false, inspect: bodyContains('Sitemap:') },
-  { path: '/sitemap-index.xml', status: [200], securityHeaders: false, inspect: bodyContains('<sitemapindex', '<sitemap>') },
+  {
+    path: '/speculation-rules.json',
+    status: [200],
+    contentType: 'application/speculationrules+json',
+    cors: 'none',
+    speculationRules: 'none',
+    securityHeaders: true,
+    inspect: speculationRulesProblems,
+  },
+  { path: '/robots.txt', status: [200], speculationRules: 'none', securityHeaders: false, inspect: bodyContains('Sitemap:') },
+  {
+    path: '/sitemap-index.xml',
+    status: [200],
+    speculationRules: 'none',
+    securityHeaders: false,
+    inspect: bodyContains('<sitemapindex', '<sitemap>'),
+  },
   // Requested without its trailing slash: the static assets handler must redirect.
   { path: '/declaracion', status: [301, 307, 308], securityHeaders: true, inspect: redirectsTo('/declaracion/') },
   {
@@ -219,8 +257,12 @@ const tokensOf = (value: string | null, separator: string) =>
     .map((part) => part.trim().toLowerCase())
     .filter(Boolean);
 
-/** The headers that public/_headers sets on every route (`/*`). */
-function securityHeaderProblems(headers: Headers, expectedCsp: string): string[] {
+/** The headers that public/_headers sets on every route (`/*`), plus route-scoped CORP. */
+function securityHeaderProblems(
+  headers: Headers,
+  expectedCsp: string,
+  expectedCorp: 'same-origin' | 'cross-origin',
+): string[] {
   const problems: string[] = [];
   const csp = headers.get('content-security-policy');
   if (csp === null) problems.push('content-security-policy is missing');
@@ -230,6 +272,8 @@ function securityHeaderProblems(headers: Headers, expectedCsp: string): string[]
     ['x-frame-options', 'DENY'],
     ['x-content-type-options', 'nosniff'],
     ['referrer-policy', 'no-referrer'],
+    ['cross-origin-opener-policy', 'same-origin'],
+    ['cross-origin-resource-policy', expectedCorp],
   ] as const;
   for (const [name, expected] of exact) {
     const value = headers.get(name);
@@ -289,7 +333,19 @@ async function checkRoute(route: RouteCheck, options: LiveCheckOptions): Promise
   }
   const cors = route.cors && corsProblem(response.headers, route.cors);
   if (cors) problems.push(cors);
-  if (route.securityHeaders) problems.push(...securityHeaderProblems(response.headers, options.expectedCsp));
+  if (route.speculationRules === 'present') {
+    const value = response.headers.get('speculation-rules');
+    if (value?.trim() !== '"/speculation-rules.json"') {
+      problems.push(`speculation-rules must be "\\"/speculation-rules.json\\"", got ${describe(value)}`);
+    }
+  } else if (route.speculationRules === 'none') {
+    const value = response.headers.get('speculation-rules');
+    if (value !== null) problems.push(`speculation-rules must be absent, got ${describe(value)}`);
+  }
+  if (route.securityHeaders) {
+    const expectedCorp = route.cors === 'wildcard' ? 'cross-origin' : 'same-origin';
+    problems.push(...securityHeaderProblems(response.headers, options.expectedCsp, expectedCorp));
+  }
   if (route.inspect && statusMatches) problems.push(...route.inspect(body, response, url));
   return { path: route.path, problems };
 }

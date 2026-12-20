@@ -133,12 +133,15 @@ describe('Esclusas scaffold, static assets output, and YAML catalog validation',
       const headers = readFileSync(join(defaultWorkerDir, 'assets/_headers'), 'utf-8');
       assert.ok(
         headers.includes(
-          "\n  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'\n",
+          "\n  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'\n",
         ),
         `Expected the full CSP header in _headers:\n${headers}`,
       );
       assert.match(headers, /X-Frame-Options:\s*DENY/);
       assert.match(headers, /X-Content-Type-Options:\s*nosniff/);
+      assert.match(headers, /Cross-Origin-Opener-Policy:\s*same-origin/);
+      assert.match(headers, /Cross-Origin-Resource-Policy:\s*same-origin/);
+      assert.match(headers, /!\s*Cross-Origin-Resource-Policy\n\s+Cross-Origin-Resource-Policy:\s*cross-origin/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

@@ -32,25 +32,44 @@ const SECURITY_HEADERS = {
   'referrer-policy': 'no-referrer',
   'strict-transport-security': 'max-age=31536000; includeSubDomains',
   'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+  'cross-origin-opener-policy': 'same-origin',
+  'cross-origin-resource-policy': 'same-origin',
 };
 const HTML_ROUTES = ['/', '/entidades/', '/incidentes/', '/datos/', '/criterios/', '/declaracion/'];
 const DATA_ROUTES = ['/datos/incidentes.json', '/datos/incidentes.csv', '/rss.xml'];
 const NOT_FOUND = '/ruta-inexistente-esclusas-check/';
-const ALL_CHECKS = [...HTML_ROUTES, ...DATA_ROUTES, '/robots.txt', '/sitemap-index.xml', '/declaracion', NOT_FOUND];
+const ALL_CHECKS = [
+  ...HTML_ROUTES,
+  ...DATA_ROUTES,
+  '/speculation-rules.json',
+  '/robots.txt',
+  '/sitemap-index.xml',
+  '/declaracion',
+  NOT_FOUND,
+];
 
 /** What the production site answers for `path`. */
 function productionResponse(path) {
-  const page = (status, head) => ({
+  const page = (status, head, extraHeaders = {}) => ({
     status,
-    headers: { ...SECURITY_HEADERS, 'content-type': 'text/html; charset=utf-8' },
+    headers: { ...SECURITY_HEADERS, 'content-type': 'text/html; charset=utf-8', ...extraHeaders },
     body: `<!DOCTYPE html><html lang="es-PA"><head>${head}<title>Esclusas</title></head><body></body></html>`,
   });
   const data = (contentType, body) => ({
     status: 200,
-    headers: { ...SECURITY_HEADERS, 'content-type': contentType, 'access-control-allow-origin': '*' },
+    headers: {
+      ...SECURITY_HEADERS,
+      'content-type': contentType,
+      'access-control-allow-origin': '*',
+      'cross-origin-resource-policy': 'cross-origin',
+    },
     body,
   });
-  if (HTML_ROUTES.includes(path)) return page(200, '<link rel="canonical" href="https://esclusas.org/">');
+  if (HTML_ROUTES.includes(path)) {
+    return page(200, '<link rel="canonical" href="https://esclusas.org/">', {
+      'speculation-rules': '"/speculation-rules.json"',
+    });
+  }
   switch (path) {
     case '/datos/incidentes.json':
       return data('application/json; charset=utf-8', JSON.stringify({ esquema: 'esclusas/incidentes@1', total: 0, incidentes: [] }));
@@ -58,6 +77,12 @@ function productionResponse(path) {
       return data('text/csv; charset=utf-8', '\uFEFFid,url,entidad_id\r\n');
     case '/rss.xml':
       return data('application/rss+xml; charset=utf-8', '<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel></channel></rss>');
+    case '/speculation-rules.json':
+      return {
+        status: 200,
+        headers: { ...SECURITY_HEADERS, 'content-type': 'application/speculationrules+json; charset=utf-8' },
+        body: JSON.stringify({ prefetch: [{ where: { href_matches: '/*' }, eagerness: 'moderate' }] }),
+      };
     case '/robots.txt':
       return {
         status: 200,
@@ -187,6 +212,24 @@ test('each broken contract fails the check that owns it, and only that check', a
       path: '/datos/incidentes.json',
       mutate: (response) => ({ ...response, headers: withoutHeader(response.headers, 'access-control-allow-origin') }),
       problem: /access-control-allow-origin must be "\*", got none/,
+    },
+    {
+      name: 'COOP is missing on HTML routes',
+      path: '/entidades/',
+      mutate: (response) => ({ ...response, headers: withoutHeader(response.headers, 'cross-origin-opener-policy') }),
+      problem: /cross-origin-opener-policy must be "same-origin", got none/,
+    },
+    {
+      name: 'CORP blocks cross-origin reads on the JSON export',
+      path: '/datos/incidentes.json',
+      mutate: (response) => ({ ...response, headers: { ...response.headers, 'cross-origin-resource-policy': 'same-origin' } }),
+      problem: /cross-origin-resource-policy must be "cross-origin", got "same-origin"/,
+    },
+    {
+      name: 'Speculation-Rules leaks onto robots.txt',
+      path: '/robots.txt',
+      mutate: (response) => ({ ...response, headers: { ...response.headers, 'speculation-rules': '"/speculation-rules.json"' } }),
+      problem: /speculation-rules must be absent/,
     },
     {
       name: 'the 404 page is indexable',
