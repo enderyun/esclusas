@@ -1031,6 +1031,57 @@ test('the built site serves every static route without JavaScript, under a stric
       await incForm.locator('[data-filter-reset]').click();
       assert.equal(await textOf(strict.locator('[data-filter-count]')), String(oracle.incidentes.length));
 
+      // Sorting on /incidentes/: chronological year groups for recent/oldest, flat list with year on date for risk/name.
+      const incSort = incForm.locator('[data-filter-sort]');
+      assert.equal(await incSort.inputValue(), 'reciente', '/incidentes/: default sort must be reciente');
+      await incSort.selectOption('antiguo');
+      assert.equal(new URL(strict.url()).searchParams.get('orden'), 'antiguo');
+      assert.deepEqual(
+        await strict.locator('[data-year-group]:not([hidden])').evaluateAll((nodes) => nodes.map((n) => n.dataset.year)),
+        ['2024', '2025', '2026'],
+        '/incidentes/: oldest-first sort must reverse chronological year groups',
+      );
+      assert.deepEqual(
+        await hrefsOf(strict.locator('[data-incident-row]:not([hidden]) :is(h2, h3) a')),
+        [...oracle.incidentes].reverse().map(incidentPath),
+      );
+      await incSort.selectOption('riesgo');
+      assert.equal(await strict.locator('[data-flat-list]').isVisible(), true, '/incidentes/: risk sort must use flat list');
+      assert.equal(await strict.locator('[data-year-group]:not([hidden])').count(), 0, '/incidentes/: year groups hide in flat sort');
+      assert.deepEqual(
+        await hrefsOf(strict.locator('[data-flat-list] [data-incident-row]:not([hidden]) :is(h2, h3) a')),
+        [
+          '/incidente/2024-06-autoridad-tramites-expedientes/',
+          '/incidente/2025-02-clinica-bahia-azul-ransomware/',
+          '/incidente/2025-11-globex-datos-acceso/',
+          '/incidente/2026-05-autoridad-tramites-rumor/',
+          '/incidente/2026-03-municipio-rio-claro-exposicion/',
+        ],
+      );
+      assert.match(
+        await textOf(strict.locator('[data-flat-list] time.tl-date').first()),
+        /12 jun 2024/,
+        '/incidentes/: flat sort must reveal the year alongside day and month',
+      );
+      await incSort.selectOption('nombre-desc');
+      assert.equal(
+        await hrefsOf(strict.locator('[data-flat-list] [data-incident-row]:not([hidden]) :is(h2, h3) a')).then((list) => list[0]),
+        '/incidente/2026-03-municipio-rio-claro-exposicion/',
+      );
+      await incForm.locator('[data-filter-reset]').click();
+      assert.equal(await incSort.inputValue(), 'reciente', '/incidentes/: reset must restore default reciente sort');
+      assert.equal(await strict.locator('[data-flat-list]').isVisible(), false, '/incidentes/: reset must restore chronological year groups');
+      assert.deepEqual(
+        await hrefsOf(strict.locator('[data-incident-row]:not([hidden]) :is(h2, h3) a')),
+        oracle.incidentes.map(incidentPath),
+      );
+      await open(strict, '/incidentes/?orden=antiguo');
+      assert.equal(await strict.locator('[data-incident-filters] [data-filter-sort]').inputValue(), 'antiguo');
+      assert.deepEqual(
+        await hrefsOf(strict.locator('[data-incident-row]:not([hidden]) :is(h2, h3) a')),
+        [...oracle.incidentes].reverse().map(incidentPath),
+      );
+
       // Combinable <select> filters on a pre-filtered static page (/incidentes/anio/2024/).
       await open(strict, '/incidentes/anio/2024/');
       const preForm = strict.locator('[data-incident-filters]');
@@ -1084,9 +1135,89 @@ test('the built site serves every static route without JavaScript, under a stric
       assert.equal(await textOf(strict.locator('[data-filter-count]')), String(oracle.entidades.length));
       assert.equal(
         await strict.evaluate(() => document.activeElement?.id),
-        'filtro-ent-tipo',
-        'Resetting entity filters must restore focus to the first filter control',
+        'filtro-ent-buscar',
+        'Resetting entity filters on /entidades/ must restore focus to the first filter control (search input)',
       );
+      // Inline entity search on /entidades/: accent-insensitive name, siglas, former names, clear button, Escape, and "/" shortcut.
+      const entSearch = entForm.locator('[data-filter-search]');
+      assert.equal(await entSearch.isVisible(), true, '/entidades/: inline search input should be visible with JS');
+      await entSearch.fill('clinica');
+      assert.equal(await textOf(strict.locator('[data-filter-count]')), '1');
+      assert.deepEqual(
+        await hrefsOf(strict.locator('[data-entity-row]:not([hidden]) th a')),
+        ['/entidad/clinica-bahia-azul/'],
+      );
+      assert.equal(new URL(strict.url()).searchParams.get('q'), 'clinica');
+      assert.equal(await entForm.locator('[data-filter-search-clear]').isVisible(), true);
+      await entForm.locator('[data-filter-search-clear]').click();
+      assert.equal(await entSearch.inputValue(), '');
+      assert.equal(await textOf(strict.locator('[data-filter-count]')), String(oracle.entidades.length));
+      await entSearch.fill('antf');
+      assert.deepEqual(
+        await hrefsOf(strict.locator('[data-entity-row]:not([hidden]) th a')),
+        ['/entidad/autoridad-tramites-ficticia/'],
+      );
+      await entSearch.fill('alcaldia rio claro');
+      assert.deepEqual(
+        await hrefsOf(strict.locator('[data-entity-row]:not([hidden]) th a')),
+        ['/entidad/municipio-rio-claro/'],
+      );
+      await entSearch.press('Escape');
+      assert.equal(await entSearch.inputValue(), '');
+      assert.equal(await textOf(strict.locator('[data-filter-count]')), String(oracle.entidades.length));
+      await strict.locator('h1').click();
+      await strict.keyboard.press('/');
+      assert.equal(await strict.evaluate(() => document.activeElement?.id), 'filtro-ent-buscar');
+
+      // Sorting on /entidades/: default is nombre-asc; supports recent, oldest, Z-A, incident count, and risk.
+      const entSort = entForm.locator('[data-filter-sort]');
+      assert.equal(await entSort.inputValue(), 'nombre-asc', '/entidades/: default sort must be nombre-asc');
+      await entSort.selectOption('reciente');
+      assert.equal(new URL(strict.url()).searchParams.get('orden'), 'reciente');
+      assert.deepEqual(await hrefsOf(strict.locator('[data-entity-row]:not([hidden]) th a')), [
+        '/entidad/autoridad-tramites-ficticia/',
+        '/entidad/municipio-rio-claro/',
+        '/entidad/globex-datos/',
+        '/entidad/clinica-bahia-azul/',
+      ]);
+      await entSort.selectOption('antiguo');
+      assert.deepEqual(await hrefsOf(strict.locator('[data-entity-row]:not([hidden]) th a')), [
+        '/entidad/clinica-bahia-azul/',
+        '/entidad/globex-datos/',
+        '/entidad/municipio-rio-claro/',
+        '/entidad/autoridad-tramites-ficticia/',
+      ]);
+      await entSort.selectOption('nombre-desc');
+      assert.deepEqual(await hrefsOf(strict.locator('[data-entity-row]:not([hidden]) th a')), [
+        '/entidad/municipio-rio-claro/',
+        '/entidad/globex-datos/',
+        '/entidad/clinica-bahia-azul/',
+        '/entidad/autoridad-tramites-ficticia/',
+      ]);
+      await entSort.selectOption('riesgo');
+      assert.deepEqual(await hrefsOf(strict.locator('[data-entity-row]:not([hidden]) th a')), [
+        '/entidad/autoridad-tramites-ficticia/',
+        '/entidad/clinica-bahia-azul/',
+        '/entidad/globex-datos/',
+        '/entidad/municipio-rio-claro/',
+      ]);
+      await entForm.locator('[data-filter-reset]').click();
+      assert.equal(await entSort.inputValue(), 'nombre-asc', '/entidades/: reset must restore nombre-asc sort');
+      assert.deepEqual(
+        await hrefsOf(strict.locator('[data-entity-row]:not([hidden]) th a')),
+        oracle.entidades.map(entityPath),
+      );
+
+      // URL hydration of both search query and sort order on /entidades/.
+      await open(strict, '/entidades/?q=gobierno&orden=nombre-desc');
+      assert.equal(await strict.locator('[data-entity-filters] [data-filter-search]').inputValue(), 'gobierno');
+      assert.equal(await strict.locator('[data-entity-filters] [data-filter-sort]').inputValue(), 'nombre-desc');
+      assert.deepEqual(await hrefsOf(strict.locator('[data-entity-row]:not([hidden]) th a')), [
+        '/entidad/municipio-rio-claro/',
+        '/entidad/autoridad-tramites-ficticia/',
+      ]);
+      await open(strict, '/entidades/');
+
       // Repeat filter is a reversible single-click checkbox toggle.
       const repeatCheck = entForm.locator('[data-filter-checkbox="reincidente"]');
       assert.equal(await repeatCheck.getAttribute('type'), 'checkbox');
@@ -1095,19 +1226,34 @@ test('the built site serves every static route without JavaScript, under a stric
       await repeatCheck.uncheck();
       assert.equal(await textOf(strict.locator('[data-filter-count]')), String(oracle.entidades.length));
 
-      // Home page (/) exposes compact inline filters for Entidades and explicit submit for Incidentes (no auto-navigation on change).
+      // Home page (/) exposes compact inline filters and sort for Entidades (without duplicating the hero search)
+      // and explicit submit for Incidentes (no auto-navigation on change).
       await open(strict, '/');
       const homeEntForm = strict.locator('[data-entity-filters]');
       assert.equal(await homeEntForm.isVisible(), true, '/: compact entity filter strip should be visible with JS');
+      assert.equal(await homeEntForm.locator('[data-filter-search]').count(), 0, '/: home directory must not duplicate the hero search bar');
+      assert.equal(await homeEntForm.locator('[data-filter-sort]').inputValue(), 'reciente', '/: home entity default sort must be reciente');
+      await homeEntForm.locator('[data-filter-sort]').selectOption('nombre-asc');
+      assert.deepEqual(
+        await hrefsOf(strict.locator('[data-entity-row]:not([hidden]) th a')),
+        oracle.entidades.map(entityPath),
+      );
       await homeEntForm.locator('[data-filter-select="riesgo"]').selectOption('critico');
       assert.equal(await textOf(strict.locator('#sec-entidades [data-filter-count]')), '1');
       await homeEntForm.locator('[data-filter-reset]').click();
       assert.equal(await textOf(strict.locator('#sec-entidades [data-filter-count]')), String(oracle.entidades.length));
+      assert.equal(await homeEntForm.locator('[data-filter-sort]').inputValue(), 'reciente', '/: reset must restore home reciente sort');
+      assert.equal(
+        await strict.evaluate(() => document.activeElement?.id),
+        'filtro-ent-tipo',
+        'Resetting entity filters on / must restore focus to the first filter control',
+      );
       const homeIncForm = strict.locator('[data-incident-filters]');
       await homeIncForm.locator('[data-filter-select="riesgo"]').selectOption('critico');
+      await homeIncForm.locator('[data-filter-sort]').selectOption('antiguo');
       assert.equal(new URL(strict.url()).pathname, '/', '/: changing incident select must not auto-navigate without submit');
       await Promise.all([
-        strict.waitForURL('**/incidentes/?riesgo=critico'),
+        strict.waitForURL('**/incidentes/?riesgo=critico&orden=antiguo'),
         homeIncForm.locator('[data-filter-submit]').click(),
       ]);
 
@@ -1269,6 +1415,11 @@ test('the built site serves every static route without JavaScript, under a stric
       await axeRiskSelect.click();
       recordAxe('/entidades/?picker=riesgo', await new AxeBuilder({ page: axePage }).withTags(WCAG_TAGS).analyze());
       await axePage.keyboard.press('Escape');
+      await axePage.locator('[data-entity-filters] [data-filter-search]').fill('clinica');
+      recordAxe('/entidades/?q=clinica', await new AxeBuilder({ page: axePage }).withTags(WCAG_TAGS).analyze());
+
+      await open(axePage, '/incidentes/?orden=riesgo');
+      recordAxe('/incidentes/?orden=riesgo', await new AxeBuilder({ page: axePage }).withTags(WCAG_TAGS).analyze());
 
       // Mobile viewport (375x812): compact single-row header with zero-JS native popover menu.
       const mobileContext = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 375, height: 812 } });

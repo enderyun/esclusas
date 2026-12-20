@@ -2,6 +2,7 @@
 import '../styles/filter-bar.css';
 import type { ExportedIncident } from '../lib/export';
 import { capitalize, DATOS_EXPUESTOS_LABELS, RIESGO_LABELS, TIPO_ENTIDAD_LABELS } from '../lib/labels';
+import { INCIDENT_SORT_OPTIONS } from '../lib/listing';
 import { publicationYear } from '../lib/routes';
 import { ENTITY_TYPES, EXPOSED_DATA_CATEGORIES, RISK_LEVELS } from '../lib/schemas';
 
@@ -121,10 +122,47 @@ if (current) {
     </div>
   </div>
 
+  {
+    redirectToIncidents && (
+      <div class="filter-field">
+        <label class="filter-label" for="filtro-inc-orden">Ordenar por</label>
+        <div class="filter-select-wrap">
+          <select id="filtro-inc-orden" name="orden" data-filter-sort data-default-sort="reciente">
+            <button><selectedcontent></selectedcontent></button>
+            {INCIDENT_SORT_OPTIONS.map(({ value, label }) => (
+              <option value={value} selected={value === 'reciente'}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+    )
+  }
+
   <button type="submit" class="filter-submit" data-filter-submit hidden={!redirectToIncidents}>
     {redirectToIncidents ? 'Filtrar' : 'Ver en incidentes'}
   </button>
   <button type="button" class="filter-reset" data-filter-reset hidden>Limpiar</button>
+
+  {
+    !redirectToIncidents && (
+      <div class="filter-field filter-sort-field">
+        <label class="filter-label" for="filtro-inc-orden">Ordenar por</label>
+        <div class="filter-select-wrap">
+          <select id="filtro-inc-orden" name="orden" data-filter-sort data-default-sort="reciente">
+            <button><selectedcontent></selectedcontent></button>
+            {INCIDENT_SORT_OPTIONS.map(({ value, label }) => (
+              <option value={value} selected={value === 'reciente'}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+    )
+  }
+
   <p class="visually-hidden" aria-live="polite" data-filter-status></p>
 </form>
 

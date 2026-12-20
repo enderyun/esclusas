@@ -2,14 +2,20 @@
 import '../styles/filter-bar.css';
 import type { ExportedIncident } from '../lib/export';
 import { capitalize, RIESGO_LABELS, TIPO_ENTIDAD_LABELS } from '../lib/labels';
+import { ENTITY_SORT_OPTIONS } from '../lib/listing';
 import { ENTITY_TYPES, RISK_LEVELS, type Entidad } from '../lib/schemas';
 
 interface Props {
   entidades: readonly Entidad[];
   incidentes: readonly ExportedIncident[];
+  /** Matches EntityDirectory's initial server-rendered sort so the sort picker stays honest on load. */
+  defaultSort?: 'alpha' | 'recent';
+  /** Show an inline search input above the filter pills (enabled on /entidades/; home already has the hero search). */
+  searchable?: boolean;
 }
 
-const { entidades, incidentes } = Astro.props;
+const { entidades, incidentes, defaultSort = 'alpha', searchable = false } = Astro.props;
+const initialSort = defaultSort === 'recent' ? 'reciente' : 'nombre-asc';
 
 const byEntity = Map.groupBy(incidentes, ({ entidad }) => entidad.id);
 
@@ -31,7 +37,51 @@ const countRisk = (risk: string) => rows.filter((r) => r.topRisk === risk).lengt
 const repeatCount = rows.filter((r) => r.isRepeat).length;
 ---
 
-<form class="filter-bar" aria-label="Filtrar entidades" data-entity-filters>
+<form
+  class="filter-bar"
+  aria-label={searchable ? 'Buscar y filtrar entidades' : 'Filtrar entidades'}
+  data-entity-filters
+>
+  {
+    searchable && (
+      <div class="filter-search-row">
+        <label class="visually-hidden" for="filtro-ent-buscar">
+          Buscar entidad por nombre, siglas o sector
+        </label>
+        <div class="filter-search-field">
+          <svg class="filter-search-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+            <circle cx="8.75" cy="8.75" r="5.75" fill="none" stroke="currentColor" stroke-width="1.75" />
+            <path d="M13.25 13.25L17 17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+          </svg>
+          <input
+            id="filtro-ent-buscar"
+            type="search"
+            name="q"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            enterkeyhint="search"
+            placeholder="Buscar entidad por nombre, siglas o sector..."
+            data-filter-search
+          />
+          <button
+            type="button"
+            class="filter-search-clear"
+            aria-label="Limpiar búsqueda"
+            data-filter-search-clear
+            hidden
+          >
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+            </svg>
+          </button>
+          <kbd class="filter-search-kbd" aria-hidden="true" data-filter-search-kbd>/</kbd>
+        </div>
+      </div>
+    )
+  }
+
   <div class="filter-field">
     <label class="filter-label" for="filtro-ent-tipo">Tipo</label>
     <div class="filter-select-wrap">
@@ -95,6 +145,26 @@ const repeatCount = rows.filter((r) => r.isRepeat).length;
   </div>
 
   <button type="button" class="filter-reset" data-filter-reset hidden>Limpiar</button>
+
+  <div class="filter-field filter-sort-field">
+    <label class="filter-label" for="filtro-ent-orden">Ordenar por</label>
+    <div class="filter-select-wrap">
+      <select
+        id="filtro-ent-orden"
+        name="orden"
+        data-filter-sort
+        data-default-sort={initialSort}
+      >
+        <button><selectedcontent></selectedcontent></button>
+        {ENTITY_SORT_OPTIONS.map(({ value, label }) => (
+          <option value={value} selected={value === initialSort}>
+            {label}
+          </option>
+        ))}
+      </select>
+    </div>
+  </div>
+
   <p class="visually-hidden" aria-live="polite" data-filter-status></p>
 </form>
 
@@ -106,6 +176,96 @@ const repeatCount = rows.filter((r) => r.isRepeat).length;
   @layer reset, base, layout, components, utilities;
 
   @layer components {
+    .filter-search-row {
+      flex: 1 0 100%;
+      margin-block-end: 0.25rem;
+    }
+
+    .filter-search-field {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      inline-size: 100%;
+      max-inline-size: 26rem;
+      min-block-size: 2.5rem;
+      padding-inline: 0.875rem 0.625rem;
+      border: 1px solid var(--border-control);
+      border-radius: 999px;
+      background: var(--paper);
+      transition: border-color 0.14s ease;
+    }
+
+    @media (hover: hover) {
+      .filter-search-field:hover {
+        border-color: var(--border-control-hover);
+      }
+    }
+
+    .filter-search-field:focus-within {
+      border-color: var(--blue);
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 3px var(--focus-halo);
+    }
+
+    .filter-search-icon {
+      flex: none;
+      color: var(--ink-faint);
+    }
+
+    .filter-search-field input {
+      flex: 1;
+      min-inline-size: 0;
+      min-block-size: 2.25rem;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-ui);
+      font-size: 0.875rem;
+      outline: none;
+    }
+
+    .filter-search-field input::placeholder {
+      color: var(--ink-faint);
+    }
+
+    .filter-search-field input::-webkit-search-cancel-button {
+      appearance: none;
+    }
+
+    .filter-search-clear {
+      display: inline-grid;
+      place-items: center;
+      flex: none;
+      min-inline-size: 1.75rem;
+      min-block-size: 1.75rem;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink-soft);
+      cursor: pointer;
+    }
+
+    @media (hover: hover) {
+      .filter-search-clear:hover {
+        background: var(--wash);
+        color: var(--navy);
+      }
+    }
+
+    .filter-search-kbd {
+      flex: none;
+      padding: 0.0625rem 0.375rem;
+      border: 1px solid var(--rule);
+      border-radius: 0.3125rem;
+      background: var(--wash);
+      color: var(--ink-soft);
+      font-family: var(--font-code);
+      font-size: 0.75rem;
+      line-height: 1.3;
+    }
+
     .filter-toggle {
       display: inline-flex;
       align-items: center;
@@ -148,9 +308,33 @@ const repeatCount = rows.filter((r) => r.isRepeat).length;
     }
 
     @media (pointer: coarse) {
+      .filter-search-field {
+        min-block-size: 2.75rem;
+      }
+
+      .filter-search-field input {
+        min-block-size: 2.75rem;
+        font-size: max(1rem, 1em);
+      }
+
+      .filter-search-clear {
+        min-inline-size: 2.75rem;
+        min-block-size: 2.75rem;
+      }
+
+      .filter-search-kbd {
+        display: none;
+      }
+
       .filter-toggle {
         min-block-size: 2.75rem;
         font-size: max(1rem, 1em);
+      }
+    }
+
+    @media (forced-colors: active) {
+      .filter-search-field:focus-within {
+        outline: 2px solid Highlight;
       }
     }
   }

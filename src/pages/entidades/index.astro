@@ -21,7 +21,7 @@ const catalog = buildJsonExport(entidades, incidentes, { site: Astro.site });
         Entidades <span class="section-count" data-filter-count>{formatNumber(entidades.length)}</span>
       </h1>
     </div>
-    <EntityFilterBar entidades={entidades} incidentes={catalog.incidentes} />
+    <EntityFilterBar entidades={entidades} incidentes={catalog.incidentes} defaultSort="alpha" searchable />
     <EntityDirectory
       entidades={entidades}
       incidentes={catalog.incidentes}
@@ -29,6 +29,6 @@ const catalog = buildJsonExport(entidades, incidentes, { site: Astro.site });
       headingLevel={2}
       labelledBy="titulo-entidades"
     />
-    <p class="empty" data-filter-empty hidden>Ninguna entidad coincide con los filtros seleccionados.</p>
+    <p class="empty" data-filter-empty hidden>Ninguna entidad coincide con la búsqueda o los filtros seleccionados.</p>
   </section>
 </BaseLayout>

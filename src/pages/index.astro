@@ -144,7 +144,9 @@ const customLogos = getCustomLogoMap(entidades);
         )
       }
     </div>
-    {entidades.length > 0 && <EntityFilterBar entidades={entidades} incidentes={catalog.incidentes} />}
+    {entidades.length > 0 && (
+      <EntityFilterBar entidades={entidades} incidentes={catalog.incidentes} defaultSort="recent" />
+    )}
     <EntityDirectory
       entidades={entidades}
       incidentes={catalog.incidentes}

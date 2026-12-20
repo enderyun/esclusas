@@ -257,6 +257,12 @@
     cursor: pointer;
   }
 
+  @container main (inline-size >= 52rem) {
+    .filter-sort-field {
+      margin-inline-start: auto;
+    }
+  }
+
   @media (hover: hover) {
     .filter-reset:hover {
       color: var(--navy);

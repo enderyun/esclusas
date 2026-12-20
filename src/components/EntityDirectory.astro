@@ -7,6 +7,7 @@ import {
   RIESGO_LABELS,
   TIPO_ENTIDAD_LABELS,
 } from '../lib/labels';
+import { buildEntitySearchHaystack } from '../lib/listing';
 import { entityUrl } from '../lib/routes';
 import { RISK_LEVELS, type Entidad } from '../lib/schemas';
 import EntityLogo from './EntityLogo.astro';
@@ -95,6 +96,16 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
             data-sector={entidad.sector}
             data-risk={topRisk ?? 'sin_riesgo_activo'}
             data-repeat={isRepeat ? '1' : '0'}
+            data-name={entidad.nombre}
+            data-last-date={latestDate ?? ''}
+            data-incidents={String(total)}
+            data-search={buildEntitySearchHaystack({
+              nombre: entidad.nombre,
+              siglas: entidad.siglas,
+              nombres_anteriores: entidad.nombres_anteriores,
+              sector: entidad.sector,
+              tipoLabel: TIPO_ENTIDAD_LABELS[entidad.tipo],
+            })}
           >
             <th class="dir-entity" scope="row">
               <div class="dir-entity-wrap">

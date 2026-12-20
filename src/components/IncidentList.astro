@@ -22,9 +22,18 @@ interface Props {
   headingLevel?: 2 | 3;
   /** Prefix for year heading ids so multiple timelines on one page stay unique. */
   idPrefix?: string;
+  /** Emit a hidden flat list container so client-side non-chronological sorts can flatten year groups. */
+  sortable?: boolean;
 }
 
-const { incidentes, emptyMessage, showEntity = true, headingLevel = 3, idPrefix = 'anio' } = Astro.props;
+const {
+  incidentes,
+  emptyMessage,
+  showEntity = true,
+  headingLevel = 3,
+  idPrefix = 'anio',
+  sortable = false,
+} = Astro.props;
 const Heading = headingLevel === 2 ? 'h2' : 'h3';
 
 // Group consecutive incidents by publication year, preserving the caller's exact order.
@@ -50,11 +59,11 @@ const statusClassOf = (estado: ExportedIncident['estado']) => {
   incidentes.length === 0 ? (
     <p class="empty">{emptyMessage}</p>
   ) : (
-    <div class="chrono-list">
+    <div class="chrono-list" data-chrono-list>
       {yearGroups.map(({ year, items }) => {
         const yearId = `${idPrefix}-${year}`;
         return (
-          <div class="tl-year" data-year-group>
+          <div class="tl-year" data-year-group data-year={year}>
             <div class="tl-year-head">
               <p class="tl-year-label" id={yearId}>{year}</p>
               <span class="tl-rail" aria-hidden="true">
@@ -71,14 +80,18 @@ const statusClassOf = (estado: ExportedIncident['estado']) => {
                 return (
                   <li
                     data-incident-row
+                    data-id={incidente.id}
+                    data-date={incidente.fecha_publicacion}
                     data-year={publicationYear(incidente)}
                     data-risk={incidente.riesgo}
+                    data-entity-name={entidad.nombre}
                     data-entity-type={entidad.tipo}
                     data-exposed={incidente.datos_expuestos.join(',')}
                   >
                     <article class:list={['tl-item', `tl-${incidente.riesgo}`, statusClassOf(incidente.estado)]}>
                       <time class="tl-date" datetime={incidente.fecha_publicacion}>
                         {formatDayMonth(incidente.fecha_publicacion)}
+                        <span class="tl-date-year">{' '}{publicationYear(incidente)}</span>
                       </time>
                       <span class="tl-rail" aria-hidden="true">
                         <span class="tl-level" />
@@ -123,6 +136,7 @@ const statusClassOf = (estado: ExportedIncident['estado']) => {
           </div>
         );
       })}
+      {sortable && <ol class="tl-list tl-flat-list" role="list" aria-label="Incidentes ordenados" data-flat-list hidden></ol>}
     </div>
   )
 }
@@ -168,11 +182,32 @@ const statusClassOf = (estado: ExportedIncident['estado']) => {
       content: '';
     }
 
-    .chrono-list > .tl-year:first-child .tl-year-head .tl-rail::before {
+    .chrono-list > .tl-year:nth-child(1 of .tl-year:not([hidden])) .tl-year-head .tl-rail::before {
       inset-block-start: 1.375rem;
     }
 
-    .chrono-list > .tl-year:last-child .tl-list > li:last-child .tl-rail::before {
+    .chrono-list > .tl-year:nth-last-child(1 of .tl-year:not([hidden])) .tl-list > li:nth-last-child(1 of :not([hidden])) .tl-rail::before {
+      inset-block-end: auto;
+      height: 1.5rem;
+    }
+
+    .chrono-list.is-flat-sort {
+      --date-w: 7rem;
+    }
+
+    .tl-date-year {
+      display: none;
+    }
+
+    .chrono-list.is-flat-sort .tl-date-year {
+      display: inline;
+    }
+
+    .tl-flat-list > li:nth-child(1 of :not([hidden])) .tl-rail::before {
+      inset-block-start: 1.375rem;
+    }
+
+    .tl-flat-list > li:nth-last-child(1 of :not([hidden])) .tl-rail::before {
       inset-block-end: auto;
       height: 1.5rem;
     }
@@ -378,6 +413,10 @@ const statusClassOf = (estado: ExportedIncident['estado']) => {
       .chrono-list {
         --date-w: 3.5rem;
         --rail-w: 1.375rem;
+      }
+
+      .chrono-list.is-flat-sort {
+        --date-w: 5.5rem;
       }
 
       .tl-year-label,
