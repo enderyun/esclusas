@@ -206,16 +206,20 @@ const customLogos = getCustomLogoMap(entidades);
 
     .hero-mark {
       display: block;
+      width: 4rem;
+      height: 4rem;
+      padding: 0.4375rem;
+      border-radius: 0.875rem;
+      object-fit: contain;
+    }
+
+    :global(:root[data-theme='dark']) .hero-mark {
+      background: var(--logo-plate);
     }
 
     @media (prefers-color-scheme: dark) {
-      .hero-mark {
-        width: 4rem;
-        height: 4rem;
-        padding: 0.4375rem;
-        border-radius: 0.875rem;
+      :global(:root:not([data-theme='light'])) .hero-mark {
         background: var(--logo-plate);
-        object-fit: contain;
       }
     }
 

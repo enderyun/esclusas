@@ -3,7 +3,8 @@
 [data-search-form],
 [data-entity-filters],
 [data-incident-filters],
-[data-copy-wrap] {
+[data-copy-wrap],
+[data-theme-toggle] {
   display: none;
 }
 

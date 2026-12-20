@@ -377,25 +377,15 @@ test('the built site serves every static route without JavaScript, under a stric
         assert.ok(!/\son[a-z]+\s*=/i.test(html), `${route}: unexpected inline event handler`);
         assert.ok(!/(?:src|href|srcset)\s*=\s*["']?\s*data:/i.test(html), `${route}: unexpected data: URI`);
 
-        // Only interactive listing routes and /datos/ (citation copy button) load an external progressive module.
+        // Every HTML route loads external progressive scripts under /_astro/ with zero inline code.
         const scriptTags = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
-        const isInteractiveRoute =
-          route === '/' ||
-          route === '/datos/' ||
-          route === '/entidades/' ||
-          route === '/incidentes/' ||
-          route.startsWith('/incidentes/');
-        if (isInteractiveRoute) {
-          assert.ok(scriptTags.length > 0, `${route}: expected an external progressive enhancement script`);
-          for (const [, attrs, body] of scriptTags) {
-            assert.equal(body.trim(), '', `${route}: inline script content is forbidden under strict CSP`);
-            const srcMatch = /\bsrc="([^"]+)"/.exec(attrs);
-            assert.ok(srcMatch, `${route}: script tag must load an external file (${attrs})`);
-            assert.match(srcMatch[1], /^\/_astro\/[\w.-]+\.js$/, `${route}: script must come from /_astro/ (${srcMatch[1]})`);
-            scripts.add(srcMatch[1]);
-          }
-        } else {
-          assert.equal(scriptTags.length, 0, `${route}: unexpected script element on a static page`);
+        assert.ok(scriptTags.length > 0, `${route}: expected external progressive enhancement scripts`);
+        for (const [, attrs, body] of scriptTags) {
+          assert.equal(body.trim(), '', `${route}: inline script content is forbidden under strict CSP`);
+          const srcMatch = /\bsrc="([^"]+)"/.exec(attrs);
+          assert.ok(srcMatch, `${route}: script tag must load an external file (${attrs})`);
+          assert.match(srcMatch[1], /^\/_astro\/[\w.-]+\.js$/, `${route}: script must come from /_astro/ (${srcMatch[1]})`);
+          scripts.add(srcMatch[1]);
         }
 
         // Astro drops a line break between text and an inline element, which glues two words together.
@@ -807,7 +797,7 @@ test('the built site serves every static route without JavaScript, under a stric
       // Markup inside a record is shown as text, never interpreted.
       await open(page, '/incidente/2025-02-clinica-bahia-azul-ransomware/');
       assert.ok((await textOf(page.locator('main'))).includes('<script>alert("prueba")</script>'));
-      assert.equal(await page.locator('script').count(), 0);
+      assert.equal(await page.locator('main script').count(), 0);
     });
 
     await t.test('without JavaScript, the directory and the entity profiles show each entity and its history', async () => {
@@ -1329,6 +1319,110 @@ test('the built site serves every static route without JavaScript, under a stric
         '/datos/: copy button must copy the exact CC BY 4.0 attribution line',
       );
 
+      // Header theme toggle: follows system scheme by default, overrides on click, persists across navigation/reload, and updates brand plates.
+      await open(strict, '/');
+      const lightToggle = strict.locator('[data-theme-toggle]');
+      assert.equal(await lightToggle.isVisible(), true, 'Theme toggle must be visible with JavaScript');
+      assert.equal(await lightToggle.getAttribute('aria-pressed'), 'false', 'Light OS default must report aria-pressed="false"');
+      assert.equal(await strict.locator('html').getAttribute('data-theme'), null, 'System default must not set data-theme before user override');
+      assert.equal(
+        await strict.evaluate(() => getComputedStyle(document.body).backgroundColor),
+        'rgb(255, 255, 255)',
+        'Light OS default must render light background',
+      );
+
+      const measureLayout = (targetPage) =>
+        targetPage.evaluate(() => {
+          const rect = (selector) => {
+            const box = document.querySelector(selector)?.getBoundingClientRect();
+            return box ? { x: box.x, y: box.y, width: box.width, height: box.height } : null;
+          };
+          return {
+            brand: rect('.brand'),
+            heroMark: rect('.hero-mark'),
+            heroTitle: rect('.hero-title'),
+            firstSection: rect('.section-title'),
+          };
+        });
+      const layoutBeforeToggle = await measureLayout(strict);
+
+      await lightToggle.click();
+      assert.equal(await strict.locator('html').getAttribute('data-theme'), 'dark', 'Clicking toggle in light mode must set data-theme="dark"');
+      assert.equal(await lightToggle.getAttribute('aria-pressed'), 'true', 'Dark override must report aria-pressed="true"');
+      assert.deepEqual(
+        await measureLayout(strict),
+        layoutBeforeToggle,
+        'Switching between light and dark mode must cause zero layout shift',
+      );
+      assert.equal(await strict.evaluate(() => localStorage.getItem('esclusas-theme')), 'dark', 'Theme choice must persist in localStorage');
+      assert.equal(
+        await strict.evaluate(() => getComputedStyle(document.body).backgroundColor),
+        'rgb(11, 17, 32)',
+        'Dark override must switch page background to dark token',
+      );
+      assert.equal(
+        await strict.evaluate(() => getComputedStyle(document.querySelector('.brand img')).backgroundColor),
+        'rgb(255, 255, 255)',
+        'Dark override must apply light logo plate to header brand mark',
+      );
+      assert.equal(
+        await strict.evaluate(() => getComputedStyle(document.querySelector('.hero-mark')).backgroundColor),
+        'rgb(255, 255, 255)',
+        'Dark override must apply light logo plate to home hero mark',
+      );
+
+      // Persisted dark override survives cross-page navigation and reload.
+      await open(strict, '/criterios/');
+      assert.equal(await strict.locator('html').getAttribute('data-theme'), 'dark', '/criterios/: persisted dark override must apply on load');
+      assert.equal(await strict.locator('[data-theme-toggle]').getAttribute('aria-pressed'), 'true');
+      assert.equal(
+        await strict.evaluate(() => getComputedStyle(document.body).backgroundColor),
+        'rgb(11, 17, 32)',
+      );
+
+      // Clicking again switches back to light and persists.
+      await strict.locator('[data-theme-toggle]').click();
+      assert.equal(await strict.locator('html').getAttribute('data-theme'), 'light', 'Second click must switch to data-theme="light"');
+      assert.equal(await strict.locator('[data-theme-toggle]').getAttribute('aria-pressed'), 'false');
+      assert.equal(await strict.evaluate(() => localStorage.getItem('esclusas-theme')), 'light');
+      await strict.evaluate(() => localStorage.removeItem('esclusas-theme'));
+
+      // Dark OS preference can also be overridden to light mode, removing dark-mode logo plates.
+      const darkOverrideContext = await browser.newContext({ colorScheme: 'dark' });
+      const darkOverridePage = await darkOverrideContext.newPage();
+      await open(darkOverridePage, '/');
+      const darkToggle = darkOverridePage.locator('[data-theme-toggle]');
+      assert.equal(await darkToggle.getAttribute('aria-pressed'), 'true', 'Dark OS default must report aria-pressed="true"');
+      assert.equal(
+        await darkOverridePage.evaluate(() => getComputedStyle(document.body).backgroundColor),
+        'rgb(11, 17, 32)',
+      );
+      await darkToggle.click();
+      assert.equal(await darkOverridePage.locator('html').getAttribute('data-theme'), 'light');
+      assert.equal(await darkToggle.getAttribute('aria-pressed'), 'false');
+      assert.equal(
+        await darkOverridePage.evaluate(() => getComputedStyle(document.body).backgroundColor),
+        'rgb(255, 255, 255)',
+        'Light override on dark OS must render light background',
+      );
+      assert.equal(
+        await darkOverridePage.evaluate(() => getComputedStyle(document.querySelector('.brand img')).backgroundColor),
+        'rgba(0, 0, 0, 0)',
+        'Light override on dark OS must remove dark-mode logo plate from header mark',
+      );
+      assert.equal(
+        await darkOverridePage.evaluate(() => getComputedStyle(document.querySelector('.hero-mark')).backgroundColor),
+        'rgba(0, 0, 0, 0)',
+        'Light override on dark OS must remove dark-mode logo plate from hero mark',
+      );
+      await darkOverridePage.reload({ waitUntil: 'load' });
+      assert.equal(await darkOverridePage.locator('html').getAttribute('data-theme'), 'light', 'Light override must persist after reload');
+      assert.equal(
+        await darkOverridePage.evaluate(() => getComputedStyle(document.body).backgroundColor),
+        'rgb(255, 255, 255)',
+      );
+      await darkOverrideContext.close();
+
       // Re-open / for the inline CSP control test below.
       await open(strict, '/');
 
@@ -1438,7 +1532,8 @@ test('the built site serves every static route without JavaScript, under a stric
       assert.equal(await mobileNoJs.locator('#site-menu a').first().isVisible(), true, 'Mobile menu links should become visible');
       await mobileNoJs.keyboard.press('Escape');
       assert.equal(await mobileNoJs.locator('#site-menu').isVisible(), false, 'Mobile popover menu must dismiss on Escape without JavaScript');
-      // Zero-JS hides the progressive citation copy button on /datos/.
+      // Zero-JS hides the progressive citation copy button on /datos/ and the header theme toggle.
+      assert.equal(await mobileNoJs.locator('[data-theme-toggle]').isVisible(), false, 'Header theme toggle stays hidden without JavaScript');
       await open(mobileNoJs, '/datos/');
       assert.equal(await mobileNoJs.locator('[data-copy-wrap]').isVisible(), false, '/datos/: copy button stays hidden without JavaScript');
       // Mobile entity directory hides thead completely (display: none) to avoid shifted column headers.
@@ -1451,6 +1546,13 @@ test('the built site serves every static route without JavaScript, under a stric
 
       await axePage.setViewportSize({ width: 375, height: 812 });
       await open(axePage, '/incidentes/');
+      const mobileToggleBox = await axePage.locator('[data-theme-toggle]').boundingBox();
+      const mobileMenuBox = await axePage.locator('.mobile-menu-trigger').boundingBox();
+      assert.ok(mobileToggleBox && mobileMenuBox, 'Mobile header must display both theme toggle and menu trigger');
+      assert.ok(
+        mobileToggleBox.x + mobileToggleBox.width <= mobileMenuBox.x,
+        `Theme toggle must appear to the left of Menú on mobile (toggle right=${mobileToggleBox.x + mobileToggleBox.width}, menu left=${mobileMenuBox.x})`,
+      );
       recordAxe('/incidentes/?mobile=closed', await new AxeBuilder({ page: axePage }).withTags(WCAG_TAGS).analyze());
       await axePage.locator('.mobile-menu-trigger').click();
       await axePage.locator('#site-menu').waitFor({ state: 'visible' });
