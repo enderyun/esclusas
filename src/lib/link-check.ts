@@ -9,8 +9,8 @@
  *   body is dropped as soon as the headers arrive.
  * - At most three requests run at once and at most one per host, and a host
  *   waits a short delay between two requests.
- * - 403 and 429 are "blocked": reported for information, never counted as
- *   broken, never retried, and never worked around.
+ * - 403, 429, and TCP ECONNREFUSED on archive hosts are "blocked": reported for
+ *   information, never counted as broken, never retried, and never worked around.
  * - An unavailable source URL whose citing records all have an active ("ok")
  *   url_archivo snapshot is classified as "archived": reported for information,
  *   never counted as broken. Broken archive links always stay broken.
@@ -414,7 +414,11 @@ async function checkLink(
     try {
       response = await onHost(target.host, delayMs, () => request(target, method, timeoutMs, options));
     } catch (error) {
-      return outcome('broken', failureReason(error, timeoutMs));
+      const reason = failureReason(error, timeoutMs);
+      if (ARCHIVE_HOST_SET.has(target.hostname.toLowerCase()) && errorCodeOf(error) === 'ECONNREFUSED') {
+        return outcome('blocked', reason);
+      }
+      return outcome('broken', reason);
     }
     httpStatus = response.status;
 
@@ -516,7 +520,7 @@ export function formatText(report: LinkReport): string {
   const sections = [
     ['broken', 'Broken:'],
     ['archived', 'Archived (source unavailable, active url_archivo; informational only):'],
-    ['blocked', 'Blocked (403 or 429, informational only):'],
+    ['blocked', 'Blocked (403, 429, or archive host ECONNREFUSED; informational only):'],
   ] as const;
   for (const [status, heading] of sections) {
     const listed = report.results.filter((result) => result.status === status);
@@ -569,7 +573,7 @@ export function formatMarkdown(report: LinkReport): string {
     '',
     '### Blocked links',
     '',
-    `${counted(summary.blocked, 'link answered', 'links answered')} 403 or 429. Blocked links are informational and do not count as broken: the checker does not retry them or work around access controls.`,
+    `${counted(summary.blocked, 'link answered', 'links answered')} 403 or 429 (or refused connections on an archive host). Blocked links are informational and do not count as broken: the checker does not retry them or work around access controls.`,
     '',
     '### Sources without an archive',
     '',

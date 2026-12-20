@@ -916,3 +916,56 @@ test('archive hosts use the longer archiveHostDelayMs independently of hostDelay
     await server.close();
   }
 });
+
+test('ECONNREFUSED on archive hosts is classified as blocked, while regular hosts, 404s, and DNS errors stay broken', async () => {
+  // Reserve an ephemeral port and close it immediately so TCP connections fail with ECONNREFUSED.
+  const closedServer = await startServer((_req, res) => res.writeHead(200).end());
+  const closedPort = new URL(closedServer.origin).port;
+  await closedServer.close();
+
+  const openServer = await startServer((_req, res) => res.writeHead(404).end());
+  const openPort = new URL(openServer.origin).port;
+
+  const lookup = (host, opts, cb) => {
+    if (host === 'archive.ph') {
+      return cb(Object.assign(new Error('not found'), { code: 'ENOTFOUND' }), opts?.all ? [] : '', 4);
+    }
+    if (opts && typeof opts === 'object' && opts.all) cb(null, [{ address: '127.0.0.1', family: 4 }]);
+    else cb(null, '127.0.0.1', 4);
+  };
+
+  try {
+    const archiveRefused = `http://web.archive.org:${closedPort}/web/20260101000000/https://example.org/nota`;
+    const regularRefused = `http://diario.example.org:${closedPort}/nota`;
+    const archiveNotFound = `http://web.archive.org:${openPort}/web/20260101000000/https://example.org/missing`;
+    const archiveDnsFail = `http://archive.ph:${openPort}/missing`;
+
+    const results = await checkLinks(
+      [archiveRefused, regularRefused, archiveNotFound, archiveDnsFail].map(target),
+      {
+        hostDelayMs: 0,
+        archiveHostDelayMs: 0,
+        timeoutMs: 2_000,
+        allowPrivateTargets: true,
+        lookup,
+      },
+    );
+
+    const byUrl = new Map(results.map((result) => [result.url, result]));
+    assert.equal(byUrl.get(archiveRefused).status, 'blocked');
+    assert.equal(byUrl.get(archiveRefused).httpStatus, null);
+    assert.equal(byUrl.get(archiveRefused).reason, 'network error (ECONNREFUSED)');
+
+    assert.equal(byUrl.get(regularRefused).status, 'broken');
+    assert.equal(byUrl.get(regularRefused).reason, 'network error (ECONNREFUSED)');
+
+    assert.equal(byUrl.get(archiveNotFound).status, 'broken');
+    assert.equal(byUrl.get(archiveNotFound).httpStatus, 404);
+    assert.equal(byUrl.get(archiveNotFound).reason, 'HTTP 404');
+
+    assert.equal(byUrl.get(archiveDnsFail).status, 'broken');
+    assert.equal(byUrl.get(archiveDnsFail).reason, 'network error (ENOTFOUND)');
+  } finally {
+    await openServer.close();
+  }
+});
