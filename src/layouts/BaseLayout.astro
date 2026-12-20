@@ -224,10 +224,12 @@ const isSectionActive = (prefixes: readonly string[]) => prefixes.some((prefix) 
 
     @media (prefers-color-scheme: dark) {
       .brand img {
-        box-sizing: content-box;
-        padding: 0.1875rem 0.25rem;
-        border-radius: 0.375rem;
+        width: 1.875rem;
+        height: 1.875rem;
+        padding: 0.25rem;
+        border-radius: 0.4375rem;
         background: var(--logo-plate);
+        object-fit: contain;
       }
     }
 
