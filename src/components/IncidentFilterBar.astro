@@ -1,4 +1,5 @@
 ---
+import '../styles/filter-bar.css';
 import type { ExportedIncident } from '../lib/export';
 import { capitalize, DATOS_EXPUESTOS_LABELS, RIESGO_LABELS, TIPO_ENTIDAD_LABELS } from '../lib/labels';
 import { publicationYear } from '../lib/routes';
@@ -130,3 +131,48 @@ if (current) {
 <script>
   import '../scripts/filters';
 </script>
+
+<style>
+  @layer reset, base, layout, components, utilities;
+
+  @layer components {
+    .filter-submit {
+      flex: none;
+      min-block-size: 2rem;
+      padding: 0.3rem 0.875rem;
+      border: 1px solid var(--navy);
+      border-radius: 999px;
+      background: var(--navy);
+      color: var(--on-accent);
+      font-family: var(--font-ui);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      line-height: 1.3;
+      cursor: pointer;
+    }
+
+    @media (hover: hover) {
+      .filter-submit:hover {
+        border-color: var(--blue);
+        background: var(--blue);
+      }
+    }
+
+    .filter-submit:active {
+      border-color: var(--navy);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .filter-submit:active {
+        scale: 0.98;
+      }
+    }
+
+    @media (pointer: coarse) {
+      .filter-submit {
+        min-block-size: 2.75rem;
+        font-size: max(1rem, 1em);
+      }
+    }
+  }
+</style>

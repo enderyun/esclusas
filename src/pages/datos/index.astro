@@ -319,3 +319,135 @@ const { total, actualizado } = buildJsonExport(entidades, incidentes, { site: As
     import '../../scripts/copy';
   </script>
 </BaseLayout>
+
+<style>
+  @layer reset, base, layout, components, utilities;
+
+  @layer components {
+    /* Totals of the registry: one quiet line of label and value pairs. */
+    .totals {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1.75rem;
+      margin: 0.875rem 0 0;
+      font-size: 0.875rem;
+    }
+
+    .totals > div {
+      display: flex;
+      align-items: baseline;
+      gap: 0.4375rem;
+    }
+
+    .totals dt {
+      color: var(--ink-soft);
+    }
+
+    .totals dd {
+      margin: 0;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    :global(.frame-read) .totals {
+      margin-block-start: 1.5rem;
+    }
+
+    /* Citation copy control on /datos/. */
+    .citation-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.75rem;
+    }
+
+    .copy-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .copy-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-inline-size: 1.5rem;
+      min-block-size: 1.75rem;
+      padding: 0.25rem 0.6875rem;
+      border: 1px solid var(--border-control);
+      border-radius: 999px;
+      background: var(--paper);
+      color: var(--navy);
+      font-family: var(--font-ui);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    @media (hover: hover) {
+      .copy-button:hover {
+        border-color: var(--navy);
+        background: var(--tint-strong);
+      }
+    }
+
+    .copy-button:active {
+      border-color: var(--navy);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .copy-button:active {
+        scale: 0.98;
+      }
+    }
+
+    .copy-tip {
+      color: var(--ink-soft);
+      font-family: var(--font-ui);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .copy-wrap.is-copied .copy-tip {
+      opacity: 1;
+    }
+
+    /* Data dictionary tables */
+    .table-scroll {
+      max-inline-size: 100%;
+      margin-block-start: 1.75rem;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      /* Pure-CSS scroll shadows reveal horizontal overflow without JS or data: URIs. */
+      background:
+        linear-gradient(to right, var(--paper) 30%, transparent) left center / 2.5rem 100% no-repeat local,
+        linear-gradient(to left, var(--paper) 30%, transparent) right center / 2.5rem 100% no-repeat local,
+        radial-gradient(farthest-side at 0 50%, var(--scroll-shadow), transparent) left center / 0.875rem 100% no-repeat scroll,
+        radial-gradient(farthest-side at 100% 50%, var(--scroll-shadow), transparent) right center / 0.875rem 100% no-repeat scroll;
+    }
+
+    .table-scroll table {
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+
+    @container main (inline-size < 42rem) {
+      .table-scroll tbody th {
+        position: sticky;
+        inset-inline-start: 0;
+        z-index: 1;
+        background: var(--paper);
+      }
+    }
+
+    @media (pointer: coarse) {
+      .copy-button {
+        min-block-size: 2.75rem;
+      }
+    }
+  }
+</style>

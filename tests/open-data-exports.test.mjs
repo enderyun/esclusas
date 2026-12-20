@@ -880,9 +880,9 @@ test('the built site serves the open data exports as static assets on workerd', 
       for (const href of ['/datos/incidentes.json', '/datos/incidentes.csv', '/rss.xml']) {
         assert.ok(html.includes(`href="${href}"`), `Expected a link to ${href}`);
       }
-      assert.match(html, new RegExp(`<dt>Entidades registradas</dt>\\s*<dd>${oracle.entidades.length}</dd>`));
-      assert.match(html, new RegExp(`<dt>Incidentes documentados</dt>\\s*<dd>${oracle.incidentes.length}</dd>`));
-      assert.ok(html.includes(`<time datetime="${oracle.actualizado}">`), 'Expected the date of the latest review');
+      assert.match(html, new RegExp(`<dt(?:\\s[^>]*)?>Entidades registradas</dt>\\s*<dd(?:\\s[^>]*)?>${oracle.entidades.length}</dd>`));
+      assert.match(html, new RegExp(`<dt(?:\\s[^>]*)?>Incidentes documentados</dt>\\s*<dd(?:\\s[^>]*)?>${oracle.incidentes.length}</dd>`));
+      assert.match(html, new RegExp(`<time\\s+datetime="${oracle.actualizado}"(?:\\s[^>]*)?>`), 'Expected the date of the latest review');
 
       assert.ok(html.includes('CC BY 4.0'));
       assert.ok(html.includes('Esclusas y colaboradores'));
@@ -896,7 +896,7 @@ test('the built site serves the open data exports as static assets on workerd', 
         const nested = [incidente, incidente.entidad, ...incidente.fuentes, ...(incidente.correcciones ?? [])];
         for (const record of nested) Object.keys(record).forEach((key) => published.add(key));
       }
-      const documented = new Set([...html.matchAll(/<code>([^<]+)<\/code>/g)].map(([, code]) => code));
+      const documented = new Set([...html.matchAll(/<code(?:\s[^>]*)?>([^<]+)<\/code>/g)].map(([, code]) => code));
       for (const field of published) assert.ok(documented.has(field), `Expected the dictionary to explain "${field}"`);
     });
 

@@ -1,10 +1,10 @@
 ---
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import EntityLogo from '../../components/EntityLogo.astro';
 import HelpTip from '../../components/HelpTip.astro';
 import IncidentList from '../../components/IncidentList.astro';
-import BaseLayout from '../../layouts/BaseLayout.astro';
 import { loadValidatedCatalog } from '../../lib/catalog';
 import { buildJsonExport, plainRecords } from '../../lib/export';
 import { capitalize, countLabel, TIPO_ENTIDAD_LABELS } from '../../lib/labels';
@@ -98,3 +98,15 @@ const isRepeat = history.filter(({ estado }) => estado !== 'desmentido').length 
     />
   </section>
 </BaseLayout>
+
+<style>
+  @layer reset, base, layout, components, utilities;
+
+  @layer components {
+    .entity-head {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+  }
+</style>

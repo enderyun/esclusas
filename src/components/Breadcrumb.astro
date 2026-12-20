@@ -29,3 +29,79 @@ const { items } = Astro.props;
     }
   </ol>
 </nav>
+
+<style>
+  @layer reset, base, layout, components, utilities;
+
+  @layer components {
+    .breadcrumb {
+      margin-block-end: 1.125rem;
+      font-size: 0.8125rem;
+      line-height: 1.4;
+    }
+
+    .breadcrumb ol {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.25rem 0;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .breadcrumb li {
+      display: inline-flex;
+      align-items: center;
+      color: var(--ink-soft);
+    }
+
+    .breadcrumb li + li::before {
+      content: '/';
+      content: '/' / '';
+      margin-inline: 0.5rem;
+      color: var(--rule-tick);
+    }
+
+    .breadcrumb a {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: 1.5rem;
+      padding-block: 0.125rem;
+      color: var(--ink-soft);
+      text-decoration: none;
+    }
+
+    @media (hover: hover) {
+      .breadcrumb a:hover {
+        color: var(--navy);
+        text-decoration: underline;
+        text-underline-offset: 0.18em;
+      }
+    }
+
+    .breadcrumb a:focus-visible {
+      color: var(--navy);
+      text-decoration: underline;
+      text-underline-offset: 0.18em;
+    }
+
+    .breadcrumb [aria-current='page'] {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    @media (pointer: coarse) {
+      .breadcrumb a {
+        min-block-size: 2.75rem;
+      }
+    }
+
+    @media (forced-colors: active) {
+      .breadcrumb [aria-current='page'] {
+        text-decoration: underline;
+        text-underline-offset: 0.18em;
+      }
+    }
+  }
+</style>

@@ -28,3 +28,59 @@ const { riesgo, compact = false, prefix = 'Riesgo' } = Astro.props;
     )
   }
 </span>
+
+<style>
+  @layer reset, base, layout, components, utilities;
+
+  @layer components {
+    .risk {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4375rem;
+      padding: 0.34375rem 0.625rem;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      font-size: 0.78125rem;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .risk > span:not(:global(.lock-meter)) {
+      line-height: 1;
+      text-box: trim-both cap alphabetic;
+    }
+
+    .risk-level {
+      text-transform: capitalize;
+    }
+
+    .risk-critico {
+      color: var(--risk-critico-ink);
+      background: var(--risk-critico-bg);
+      border-color: var(--risk-critico-border);
+    }
+
+    .risk-alto {
+      color: var(--risk-alto-ink);
+      background: var(--risk-alto-bg);
+      border-color: var(--risk-alto-border);
+    }
+
+    .risk-medio {
+      color: var(--risk-medio-ink);
+      background: var(--risk-medio-bg);
+      border-color: var(--risk-medio-border);
+    }
+
+    .risk-bajo {
+      color: var(--ink-soft);
+      background: var(--risk-bajo-bg);
+      border-color: var(--rule-strong);
+    }
+
+    .risk-bajo :global(.lock-meter i.on) {
+      background: var(--risk-bajo);
+    }
+  }
+</style>

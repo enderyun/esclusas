@@ -70,7 +70,7 @@ const openFilter = groups.flatMap(({ options }) => options).find(({ href }) => h
       </svg>
       Filtros
     </summary>
-    {/* The tray leaves the narrow column of the control and spans the bar: see .filters-anchor in global.css. */}
+    {/* The tray leaves the narrow column of the control and spans the bar: see .filters-anchor below. */}
     <div class="filters-anchor">
       <div class="filters-tray">
         {
@@ -101,3 +101,234 @@ const openFilter = groups.flatMap(({ options }) => options).find(({ href }) => h
     </div>
   </details>
 </nav>
+
+<style>
+  @layer reset, base, layout, components, utilities;
+
+  @layer components {
+    /* Zero-JS static filters: hidden when JS is active; unlayered no-js.css restores display: flex. */
+    .filters {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.875rem;
+    }
+
+    :where(.filters[data-static-filters]) {
+      display: none;
+    }
+
+    .filters-open {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      min-block-size: 2.25rem;
+      margin: 0;
+      font-size: 0.875rem;
+    }
+
+    .filters-open span {
+      padding: 0.1875rem 0.6875rem;
+      border-radius: 999px;
+      background: var(--tint);
+      color: var(--navy);
+      font-weight: 500;
+    }
+
+    .filters-open a {
+      white-space: nowrap;
+    }
+
+    .filters-disclosure summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4375rem;
+      padding: 0.4375rem 0.9375rem;
+      border: 1px solid var(--border-control);
+      border-radius: 999px;
+      background: var(--paper);
+      color: var(--ink-soft);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      list-style: none;
+      user-select: none;
+    }
+
+    .filters-disclosure summary svg {
+      flex: none;
+    }
+
+    .filters-disclosure summary::after {
+      content: '';
+      width: 0.375rem;
+      height: 0.375rem;
+      margin-inline-start: 0.125rem;
+      border-right: 1.5px solid currentColor;
+      border-bottom: 1.5px solid currentColor;
+      transform: translateY(-20%) rotate(45deg);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .filters-disclosure summary::after {
+        transition: transform 0.14s ease;
+      }
+    }
+
+    .filters-disclosure[open] summary::after {
+      transform: translateY(20%) rotate(225deg);
+    }
+
+    @media (hover: hover) {
+      .filters-disclosure summary:hover {
+        border-color: var(--border-control-hover);
+        color: var(--ink);
+      }
+    }
+
+    .filters-disclosure[open] summary {
+      border-color: var(--navy);
+      background: var(--tint);
+      color: var(--navy);
+      font-weight: 600;
+    }
+
+    .filters-disclosure summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .filters-anchor {
+      width: 0;
+      margin-inline-start: 100%;
+    }
+
+    .filters-tray {
+      display: flex;
+      flex-direction: column;
+      gap: 0.875rem;
+      inline-size: 18rem;
+      margin-block-start: 0.75rem;
+      margin-inline-start: -18rem;
+      padding: 1.125rem 1.25rem;
+      border: 1px solid var(--rule);
+      border-radius: 0.875rem;
+      background: var(--surface-subtle);
+    }
+
+    @supports (inline-size: 1cqi) {
+      .filters-tray {
+        inline-size: 100cqi;
+        margin-inline-start: -100cqi;
+      }
+    }
+
+    .filter-group {
+      display: grid;
+      grid-template-columns: 8.5rem minmax(0, 1fr);
+      align-items: baseline;
+      gap: 0.5rem 1rem;
+    }
+
+    .filter-group p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+
+    .filter-group ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4375rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .filter-group li {
+      margin: 0;
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4375rem;
+      padding: 0.3125rem 0.6875rem;
+      border: 1px solid var(--border-control);
+      border-radius: 0.5rem;
+      background: var(--paper);
+      color: var(--ink);
+      font-size: 0.84375rem;
+      font-weight: 500;
+      line-height: 1.3;
+      text-decoration: none;
+    }
+
+    @media (hover: hover) {
+      .filter-chip:hover {
+        border-color: var(--blue);
+        background: var(--tint);
+        color: var(--navy);
+        text-decoration: none;
+      }
+    }
+
+    .filter-chip:active {
+      border-color: var(--navy);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .filter-chip:active {
+        scale: 0.98;
+      }
+    }
+
+    .filter-chip-empty {
+      border-style: dashed;
+      color: var(--ink-soft);
+    }
+
+    .filter-chip[aria-current] {
+      border-color: var(--navy);
+      background: var(--navy);
+      color: var(--on-accent);
+      font-weight: 600;
+    }
+
+    .count {
+      color: var(--ink-soft);
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .filter-chip[aria-current] .count {
+      color: var(--on-accent-muted);
+    }
+
+    @container main (inline-size < 42rem) {
+      .filter-group {
+        grid-template-columns: 1fr;
+        gap: 0.375rem;
+      }
+    }
+
+    @media (pointer: coarse) {
+      .filter-chip,
+      .filters-disclosure summary {
+        min-block-size: 2.75rem;
+      }
+
+      .filter-group ul {
+        gap: 0.5rem;
+      }
+    }
+
+    @media (forced-colors: active) {
+      .filter-chip[aria-current] {
+        border: 1px solid Highlight;
+        text-decoration: underline;
+        text-underline-offset: 0.18em;
+      }
+    }
+  }
+</style>

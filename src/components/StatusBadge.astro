@@ -15,3 +15,72 @@ const { estado } = Astro.props;
   <span class="status-mark" aria-hidden="true"></span>
   <span>{capitalize(ESTADO_LABELS[estado])}</span>
 </span>
+
+<style>
+  @layer reset, base, layout, components, utilities;
+
+  @layer components {
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: var(--ink-soft);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .status > span:not(.status-mark) {
+      line-height: 1;
+      text-box: trim-both cap alphabetic;
+    }
+
+    /* Status mark: solid when confirmed, dashed outline when unconfirmed, struck through when refuted. */
+    .status-mark {
+      flex: none;
+      width: 0.625rem;
+      height: 0.625rem;
+      border: 1.5px solid currentColor;
+      border-radius: 2px;
+    }
+
+    .status-confirmado .status-mark {
+      background: currentColor;
+    }
+
+    .status-reportado-sin-confirmar .status-mark {
+      border-style: dashed;
+    }
+
+    .status-desmentido .status-mark {
+      background: linear-gradient(
+        to top right,
+        transparent calc(50% - 1px),
+        currentColor calc(50% - 1px),
+        currentColor calc(50% + 1px),
+        transparent calc(50% + 1px)
+      );
+    }
+
+    @media (forced-colors: active) {
+      .status-confirmado .status-mark {
+        forced-color-adjust: none;
+        border-color: CanvasText;
+        background: CanvasText;
+      }
+
+      .status-desmentido .status-mark {
+        forced-color-adjust: none;
+        border-color: CanvasText;
+        background: linear-gradient(
+          to top right,
+          transparent calc(50% - 1px),
+          CanvasText calc(50% - 1px),
+          CanvasText calc(50% + 1px),
+          transparent calc(50% + 1px)
+        );
+      }
+    }
+  }
+</style>

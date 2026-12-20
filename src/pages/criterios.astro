@@ -1,7 +1,7 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
 import RiskBadge from '../components/RiskBadge.astro';
 import StatusBadge from '../components/StatusBadge.astro';
-import BaseLayout from '../layouts/BaseLayout.astro';
 import { ROUTES } from '../lib/routes';
 
 // The only place where the public mailbox is written; config/hygiene-allowlist.txt allows it for this file.
@@ -101,3 +101,35 @@ const CONTACT_MAILBOX = 'contacto@esclusas.org';
     </p>
   </section>
 </BaseLayout>
+
+<style>
+  @layer reset, base, layout, components, utilities;
+
+  @layer components {
+    .definitions {
+      margin: 0;
+    }
+
+    .definitions dt {
+      margin-block-start: 1.5rem;
+    }
+
+    /* Here a badge is the term being defined, so it reads as a term. */
+    .definitions dt :global(:is(.risk, .status)) {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .definitions dt :global(.status) {
+      color: var(--ink);
+    }
+
+    .definitions dd {
+      margin: 0.375rem 0 0;
+      font-family: var(--font-read);
+      font-size: 1.125rem;
+      line-height: 1.7;
+      text-wrap: pretty;
+    }
+  }
+</style>

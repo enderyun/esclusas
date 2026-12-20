@@ -158,3 +158,300 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
     </table>
   )
 }
+
+<style>
+  @layer reset, base, layout, components, utilities;
+
+  @layer components {
+    .dir-entity-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.875rem;
+      min-inline-size: 0;
+    }
+
+    .dir-entity-text {
+      min-inline-size: 0;
+    }
+
+    /* Entity directory: one row per institution on soft alternating bands */
+    .directory {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      table-layout: fixed;
+      font-size: 0.9375rem;
+      line-height: 1.4;
+    }
+
+    .col-entity {
+      width: 36%;
+    }
+
+    .col-sector {
+      width: 19%;
+    }
+
+    .col-count {
+      width: 11%;
+    }
+
+    .col-last {
+      width: 16%;
+    }
+
+    .col-gravest {
+      width: 18%;
+    }
+
+    .directory thead th {
+      padding: 0 1rem 0.625rem;
+      border: 0;
+      color: var(--ink-soft);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      text-align: start;
+    }
+
+    .directory thead .head-center {
+      text-align: center;
+    }
+
+    .directory tbody th,
+    .directory tbody td {
+      padding: 0.875rem 1rem;
+      border: 0;
+      font-weight: 400;
+      text-align: start;
+      vertical-align: middle;
+      white-space: normal;
+    }
+
+    .directory tbody tr:nth-child(odd) > * {
+      background: var(--band);
+    }
+
+    .directory tbody tr > :first-child {
+      border-start-start-radius: 0.625rem;
+      border-end-start-radius: 0.625rem;
+    }
+
+    .directory tbody tr > :last-child {
+      border-start-end-radius: 0.625rem;
+      border-end-end-radius: 0.625rem;
+    }
+
+    .directory tbody tr {
+      position: relative;
+      /* Establish an abspos containing block on table rows so the row link covers all cells without JS. */
+      transform: translate(0);
+      cursor: pointer;
+    }
+
+    .directory tbody tr:hover,
+    .directory tbody tr:focus-within {
+      z-index: 10;
+    }
+
+    @media (hover: hover) {
+      .directory tbody tr:hover > * {
+        background: var(--band-hover);
+      }
+
+      .directory tbody tr:hover .dir-entity a {
+        color: var(--navy);
+        text-decoration: underline;
+      }
+    }
+
+    .dir-name {
+      margin: 0;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .dir-entity a {
+      color: var(--ink);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .dir-entity a::after {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      content: '';
+    }
+
+    .ent-type {
+      display: block;
+      margin-block-start: 0.125rem;
+      color: var(--ink-soft);
+      font-size: 0.78125rem;
+    }
+
+    .ent-sector-inline,
+    .date-label {
+      display: none;
+    }
+
+    .count-word {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .dir-sector,
+    .dir-last {
+      color: var(--ink-soft);
+    }
+
+    .dir-last {
+      white-space: nowrap;
+    }
+
+    .directory tbody .dir-count {
+      text-align: center;
+    }
+
+    .count-pill {
+      display: inline-grid;
+      place-items: center;
+      min-inline-size: 1.875rem;
+      min-block-size: 1.625rem;
+      padding: 0.125rem 0.5rem;
+      border: 1px solid var(--rule-strong);
+      border-radius: 999px;
+      background: var(--paper);
+      color: var(--navy);
+      font-size: 0.8125rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dot-risk {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .dot-risk > span:not(:global(.lock-meter)) {
+      line-height: 1;
+      text-box: trim-both cap alphabetic;
+    }
+
+    .dot-risk-critico {
+      color: var(--crimson);
+    }
+
+    .dot-risk-alto {
+      color: var(--navy);
+    }
+
+    .dot-risk-medio {
+      color: var(--blue);
+    }
+
+    .dot-risk-bajo {
+      color: var(--ink-soft);
+    }
+
+    .dot-risk-bajo :global(.lock-meter i.on) {
+      background: var(--risk-bajo);
+    }
+
+    @container main (inline-size < 52rem) {
+      .directory,
+      .directory tbody {
+        display: block;
+      }
+
+      .directory colgroup,
+      .directory thead {
+        display: none;
+      }
+
+      .directory tbody tr {
+        display: grid;
+        grid-template-areas:
+          'entity entity gravest'
+          'count last last';
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 0.5rem 1rem;
+        padding: 0.875rem 1rem;
+        border-radius: 0.625rem;
+      }
+
+      .directory tbody tr:nth-child(odd) {
+        background: var(--band);
+      }
+
+      @media (hover: hover) {
+        .directory tbody tr:hover {
+          background: var(--band-hover);
+        }
+      }
+
+      .directory tbody tr > *,
+      .directory tbody tr:nth-child(odd) > *,
+      .directory tbody tr:hover > * {
+        padding: 0;
+        border-radius: 0;
+        background: none;
+      }
+
+      .dir-entity {
+        grid-area: entity;
+      }
+
+      .dir-sector {
+        display: none;
+      }
+
+      .ent-sector-inline,
+      .date-label {
+        display: inline;
+      }
+
+      .count-word {
+        position: static;
+        width: auto;
+        height: auto;
+        overflow: visible;
+        clip-path: none;
+        margin-inline-start: 0.375rem;
+        color: var(--ink-soft);
+        font-size: 0.875rem;
+      }
+
+      .directory tbody .dir-count {
+        grid-area: count;
+        text-align: start;
+      }
+
+      .dir-last {
+        grid-area: last;
+        font-size: 0.875rem;
+        text-align: end;
+        white-space: normal;
+      }
+
+      .dir-last time {
+        white-space: nowrap;
+      }
+
+      .dir-gravest {
+        grid-area: gravest;
+        align-self: start;
+      }
+    }
+  }
+</style>

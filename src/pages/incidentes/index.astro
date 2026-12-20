@@ -1,8 +1,8 @@
 ---
+import BaseLayout from '../../layouts/BaseLayout.astro';
 import FilterNav from '../../components/FilterNav.astro';
 import IncidentFilterBar from '../../components/IncidentFilterBar.astro';
 import IncidentList from '../../components/IncidentList.astro';
-import BaseLayout from '../../layouts/BaseLayout.astro';
 import { loadValidatedCatalog } from '../../lib/catalog';
 import { buildJsonExport, plainRecords } from '../../lib/export';
 import { formatNumber } from '../../lib/labels';
