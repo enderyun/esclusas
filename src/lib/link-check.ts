@@ -22,15 +22,25 @@ import { readFileSync } from 'node:fs';
 import http from 'node:http';
 import https from 'node:https';
 import { BlockList, isIP } from 'node:net';
-import { FORBIDDEN_URL_CHARS, incidenteSchema, publicUrlProblem } from './schemas.ts';
+import { ARCHIVE_HOSTS, FORBIDDEN_URL_CHARS, incidenteSchema, publicUrlProblem } from './schemas.ts';
 import { listRecordFiles, parseRecord } from './yaml-loader.ts';
 
 export const USER_AGENT = 'EsclusasLinkChecker/1.0 (+https://esclusas.org/criterios/)';
 export const MAX_REDIRECTS = 5;
+export const DEFAULT_TIMEOUT_MS = 30_000;
+export const DEFAULT_HOST_DELAY_MS = 1_000;
+export const DEFAULT_ARCHIVE_HOST_DELAY_MS = 3_000;
 
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 const NON_PUBLIC_IP_CODE = 'ERR_NON_PUBLIC_IP';
-const DEFAULT_OPTIONS = { concurrency: 3, timeoutMs: 15_000, hostDelayMs: 1_000, allowPrivateTargets: false };
+const ARCHIVE_HOST_SET = new Set(ARCHIVE_HOSTS);
+const DEFAULT_OPTIONS = {
+  concurrency: 3,
+  timeoutMs: DEFAULT_TIMEOUT_MS,
+  hostDelayMs: DEFAULT_HOST_DELAY_MS,
+  archiveHostDelayMs: DEFAULT_ARCHIVE_HOST_DELAY_MS,
+  allowPrivateTargets: false,
+};
 
 // RFC 6890 / IANA special-purpose IPv4 and IPv6 ranges that must never be contacted by the link checker.
 const NON_PUBLIC_IPS = new BlockList();
@@ -145,10 +155,21 @@ export interface CheckOptions {
   timeoutMs?: number;
   /** Pause between two requests to the same host. */
   hostDelayMs?: number;
+  /** Pause between two requests to the same archive host (such as web.archive.org). */
+  archiveHostDelayMs?: number;
   /** Allow loopback, private, and explicit-port targets (local tests only). */
   allowPrivateTargets?: boolean;
   /** Custom DNS lookup function (tests only). */
   lookup?: LookupFn;
+}
+
+/** Returns the inter-request pause for `hostname` (longer for archive hosts). */
+export function hostDelayFor(
+  hostname: string,
+  hostDelayMs: number = DEFAULT_HOST_DELAY_MS,
+  archiveHostDelayMs: number = DEFAULT_ARCHIVE_HOST_DELAY_MS,
+): number {
+  return ARCHIVE_HOST_SET.has(hostname.toLowerCase()) ? archiveHostDelayMs : hostDelayMs;
 }
 
 /**
@@ -197,17 +218,17 @@ export async function collectLinks(dir: string): Promise<{ targets: LinkTarget[]
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-type HostQueue = <T>(host: string, task: () => Promise<T>) => Promise<T>;
+type HostQueue = <T>(host: string, delayMs: number, task: () => Promise<T>) => Promise<T>;
 
 /**
  * Runs the tasks of each host one at a time, with `delayMs` between the end of
  * one task and the start of the next. A host is a name and a port. The delay
  * runs only when a next task waits, so no timer outlives the last request.
  */
-function createHostQueue(delayMs: number): HostQueue {
+function createHostQueue(): HostQueue {
   // Per host: settles with the time its last queued task ended.
   const freeAt = new Map<string, Promise<number>>();
-  return (host, task) => {
+  return (host, delayMs, task) => {
     const previous = freeAt.get(host);
     const run = (async () => {
       if (previous) {
@@ -365,7 +386,14 @@ function failureReason(error: unknown, timeoutMs: number): string {
 
 type Outcome = Omit<LinkResult, keyof LinkTarget>;
 
-async function checkLink(url: string, timeoutMs: number, onHost: HostQueue, options: RequestOptions): Promise<Outcome> {
+async function checkLink(
+  url: string,
+  timeoutMs: number,
+  hostDelayMs: number,
+  archiveHostDelayMs: number,
+  onHost: HostQueue,
+  options: RequestOptions,
+): Promise<Outcome> {
   let method: 'HEAD' | 'GET' = 'HEAD';
   let httpStatus: number | null = null;
   let redirects = 0;
@@ -381,9 +409,10 @@ async function checkLink(url: string, timeoutMs: number, onHost: HostQueue, opti
 
   for (;;) {
     const target = current;
+    const delayMs = hostDelayFor(target.hostname, hostDelayMs, archiveHostDelayMs);
     let response: HttpAnswer;
     try {
-      response = await onHost(target.host, () => request(target, method, timeoutMs, options));
+      response = await onHost(target.host, delayMs, () => request(target, method, timeoutMs, options));
     } catch (error) {
       return outcome('broken', failureReason(error, timeoutMs));
     }
@@ -414,8 +443,9 @@ async function checkLink(url: string, timeoutMs: number, onHost: HostQueue, opti
 /** Checks every target and returns one result per target, in the same order. */
 export async function checkLinks(targets: readonly LinkTarget[], options: CheckOptions = {}): Promise<LinkResult[]> {
   const { concurrency, timeoutMs, hostDelayMs, allowPrivateTargets } = { ...DEFAULT_OPTIONS, ...options };
+  const archiveHostDelayMs = options.archiveHostDelayMs ?? Math.max(hostDelayMs, DEFAULT_ARCHIVE_HOST_DELAY_MS);
   const requestOptions: RequestOptions = { allowPrivateTargets, lookup: options.lookup ?? defaultLookup };
-  const onHost = createHostQueue(hostDelayMs);
+  const onHost = createHostQueue();
   const results: LinkResult[] = [];
   let next = 0;
   const worker = async () => {
@@ -423,7 +453,10 @@ export async function checkLinks(targets: readonly LinkTarget[], options: CheckO
       const index = next;
       next += 1;
       const target = targets[index] as LinkTarget;
-      results[index] = { ...target, ...(await checkLink(target.url, timeoutMs, onHost, requestOptions)) };
+      results[index] = {
+        ...target,
+        ...(await checkLink(target.url, timeoutMs, hostDelayMs, archiveHostDelayMs, onHost, requestOptions)),
+      };
     }
   };
   await Promise.all(Array.from({ length: Math.min(concurrency, targets.length) }, worker));

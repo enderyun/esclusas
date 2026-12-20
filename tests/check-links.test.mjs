@@ -21,9 +21,13 @@ import {
   buildReport,
   checkLinks,
   collectLinks,
+  DEFAULT_ARCHIVE_HOST_DELAY_MS,
+  DEFAULT_HOST_DELAY_MS,
+  DEFAULT_TIMEOUT_MS,
   formatJson,
   formatMarkdown,
   formatText,
+  hostDelayFor,
   isNonPublicIp,
 } from '../src/lib/link-check.ts';
 
@@ -861,5 +865,54 @@ test('unavailable sources backed by an ok url_archivo on every citing record are
     assert.match(formatMarkdown(cleanOnlyArchived), /No broken links\./);
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('archive hosts use the longer archiveHostDelayMs independently of hostDelayMs, and default timeout is 30s', async () => {
+  assert.equal(DEFAULT_TIMEOUT_MS, 30_000);
+  assert.equal(DEFAULT_HOST_DELAY_MS, 1_000);
+  assert.equal(DEFAULT_ARCHIVE_HOST_DELAY_MS, 3_000);
+  assert.equal(hostDelayFor('web.archive.org'), 3_000);
+  assert.equal(hostDelayFor('WEB.ARCHIVE.ORG'), 3_000);
+  assert.equal(hostDelayFor('archive.ph'), 3_000);
+  assert.equal(hostDelayFor('diario.example.org'), 1_000);
+
+  const startsByPath = new Map();
+  const server = await startServer((req, res) => {
+    startsByPath.set(req.url, performance.now());
+    res.writeHead(200).end();
+  });
+  const port = new URL(server.origin).port;
+  const localLookup = (_host, opts, cb) => {
+    if (opts && typeof opts === 'object' && opts.all) cb(null, [{ address: '127.0.0.1', family: 4 }]);
+    else cb(null, '127.0.0.1', 4);
+  };
+
+  try {
+    const targets = [
+      target(`http://web.archive.org:${port}/archive-1`),
+      target(`http://web.archive.org:${port}/archive-2`),
+      target(`http://diario.example.org:${port}/source-1`),
+      target(`http://diario.example.org:${port}/source-2`),
+    ];
+    const results = await checkLinks(targets, {
+      concurrency: 2,
+      hostDelayMs: 20,
+      archiveHostDelayMs: 120,
+      timeoutMs: 2_000,
+      allowPrivateTargets: true,
+      lookup: localLookup,
+    });
+
+    assert.deepEqual(
+      results.map((result) => result.status),
+      ['ok', 'ok', 'ok', 'ok'],
+    );
+    const archiveGap = startsByPath.get('/archive-2') - startsByPath.get('/archive-1');
+    const sourceGap = startsByPath.get('/source-2') - startsByPath.get('/source-1');
+    assert.ok(archiveGap >= 110, `Expected archive host to wait ~120 ms, got ${archiveGap} ms`);
+    assert.ok(sourceGap >= 15 && sourceGap < 100, `Expected regular host to wait ~20 ms, got ${sourceGap} ms`);
+  } finally {
+    await server.close();
   }
 });
