@@ -18,11 +18,12 @@ const { id, term, text, align = 'center' } = Astro.props;
     type="button"
     class="help-tip-trigger"
     aria-label={`¿Qué significa ${term}?`}
+    popovertarget={id}
     aria-describedby={id}
   >
     <span aria-hidden="true">?</span>
   </button>
-  <span class="help-tip-bubble" id={id} role="tooltip">
+  <span class="help-tip-bubble" id={id} popover="auto" role="tooltip">
     {text}
   </span>
 </span>

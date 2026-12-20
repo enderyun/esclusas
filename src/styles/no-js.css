@@ -1,0 +1,12 @@
+/* Applied only when JavaScript is disabled (loaded via <noscript> in BaseLayout). */
+[data-search-box],
+[data-search-form],
+[data-entity-filters],
+[data-incident-filters],
+[data-copy-wrap] {
+  display: none;
+}
+
+.filters[data-static-filters] {
+  display: flex;
+}

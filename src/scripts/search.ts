@@ -150,19 +150,23 @@ function createLockMeter(filled: number): HTMLSpanElement {
 
 function setRiskBadge(el: HTMLElement, riesgo: Incidente['riesgo'] | undefined): void {
   el.className = 'search-risk';
-  el.replaceChildren();
+  const label = document.createElement('span');
   if (!riesgo) {
-    el.append(createLockMeter(0), document.createTextNode('Sin riesgo activo'));
+    label.textContent = 'Sin riesgo activo';
+    el.replaceChildren(createLockMeter(0), label);
     return;
   }
   el.classList.add(`search-risk-${riesgo}`);
-  el.append(createLockMeter(FILLED_BY_RISK[riesgo]), document.createTextNode(capitalize(RIESGO_LABELS[riesgo])));
+  label.textContent = capitalize(RIESGO_LABELS[riesgo]);
+  el.replaceChildren(createLockMeter(FILLED_BY_RISK[riesgo]), label);
 }
 
 function initSearch(): void {
   const box = document.querySelector<HTMLElement>('[data-search-box]');
   const form = box?.querySelector<HTMLFormElement>('[data-search-form]');
   const input = box?.querySelector<HTMLInputElement>('[data-search-input]');
+  const submitBtn = box?.querySelector<HTMLButtonElement>('[data-search-submit]');
+  const kbdHint = box?.querySelector<HTMLElement>('[data-search-kbd]');
   const panel = box?.querySelector<HTMLElement>('[data-search-panel]');
   const statusEl = box?.querySelector<HTMLElement>('[data-search-status]');
   const entitiesGroup = box?.querySelector<HTMLElement>('[data-search-entities]');
@@ -209,12 +213,32 @@ function initSearch(): void {
   let loadedIndex: SearchIndex | null = null;
   let loadFailed = false;
   let firstHref: string | null = null;
+  let statusTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const announceStatus = (message: string, immediate = false) => {
+    if (statusTimer !== null) {
+      clearTimeout(statusTimer);
+      statusTimer = null;
+    }
+    if (immediate || !message) {
+      statusEl.textContent = message;
+      return;
+    }
+    statusTimer = setTimeout(() => {
+      statusEl.textContent = message;
+      statusTimer = null;
+    }, 350);
+  };
 
   const ensureIndex = async (): Promise<SearchIndex | null> => {
     if (loadedIndex) return loadedIndex;
     if (!indexPromise) {
       indexPromise = (async () => {
-        const res = await fetch('/datos/incidentes.json', { headers: { Accept: 'application/json' } });
+        const init: RequestInit = {
+          headers: { Accept: 'application/json' },
+          ...(typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal ? { signal: AbortSignal.timeout(10_000) } : {}),
+        };
+        const res = await fetch('/datos/incidentes.json', init);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = (await res.json()) as JsonExport;
         loadedIndex = buildIndex(data, customLogos);
@@ -231,8 +255,18 @@ function initSearch(): void {
     }
   };
 
+  const syncSubmitState = () => {
+    const hasMatch = Boolean(firstHref);
+    if (submitBtn) submitBtn.hidden = !hasMatch;
+    if (kbdHint) kbdHint.hidden = hasMatch;
+  };
+
   const closePanel = () => {
     panel.hidden = true;
+    input.setAttribute('aria-expanded', 'false');
+    firstHref = null;
+    syncSubmitState();
+    announceStatus('', true);
   };
 
   const render = (rawQuery: string) => {
@@ -241,13 +275,12 @@ function initSearch(): void {
     const terms = normalized ? normalized.split(' ') : [];
 
     if (terms.length === 0) {
-      firstHref = null;
       closePanel();
-      statusEl.textContent = '';
       return;
     }
 
     panel.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
 
     if (loadFailed) {
       entitiesGroup.hidden = true;
@@ -255,7 +288,8 @@ function initSearch(): void {
       emptyEl.hidden = true;
       errorEl.hidden = false;
       firstHref = null;
-      statusEl.textContent = 'No se pudo cargar el buscador.';
+      syncSubmitState();
+      announceStatus('No se pudo cargar el buscador.', true);
       return;
     }
 
@@ -273,7 +307,7 @@ function initSearch(): void {
       .filter((item) => terms.every((term) => item.haystack.includes(term)))
       .slice(0, MAX_INCIDENT_RESULTS);
 
-    entitiesList.replaceChildren();
+    const entityNodes: DocumentFragment[] = [];
     for (const match of entityMatches) {
       const node = entityTpl.content.cloneNode(true) as DocumentFragment;
       const link = node.querySelector<HTMLAnchorElement>('[data-hit-link]');
@@ -295,11 +329,12 @@ function initSearch(): void {
       }
       if (count) count.textContent = countLabel(match.total, 'incidente', 'incidentes');
       if (risk) setRiskBadge(risk, match.topRisk);
-      entitiesList.appendChild(node);
+      entityNodes.push(node);
     }
+    entitiesList.replaceChildren(...entityNodes);
     entitiesGroup.hidden = entityMatches.length === 0;
 
-    incidentsList.replaceChildren();
+    const incidentNodes: DocumentFragment[] = [];
     for (const match of incidentMatches) {
       const node = incidentTpl.content.cloneNode(true) as DocumentFragment;
       const link = node.querySelector<HTMLAnchorElement>('[data-hit-link]');
@@ -314,8 +349,9 @@ function initSearch(): void {
       if (data) data.textContent = match.dataLabel;
       if (date) date.textContent = match.dateLabel;
       if (risk) setRiskBadge(risk, match.incidente.riesgo);
-      incidentsList.appendChild(node);
+      incidentNodes.push(node);
     }
+    incidentsList.replaceChildren(...incidentNodes);
     incidentsGroup.hidden = incidentMatches.length === 0;
 
     const totalHits = entityMatches.length + incidentMatches.length;
@@ -323,13 +359,15 @@ function initSearch(): void {
     if (totalHits === 0) {
       emptyQueryEl.textContent = trimmed;
       firstHref = null;
-      statusEl.textContent = `Sin resultados para ${trimmed}.`;
+      syncSubmitState();
+      announceStatus(`Sin resultados para ${trimmed}.`);
     } else {
       firstHref = entityMatches[0]?.url ?? incidentMatches[0]?.url ?? null;
+      syncSubmitState();
       const parts: string[] = [];
       if (entityMatches.length > 0) parts.push(countLabel(entityMatches.length, 'entidad', 'entidades'));
       if (incidentMatches.length > 0) parts.push(countLabel(incidentMatches.length, 'incidente', 'incidentes'));
-      statusEl.textContent = `Resultados: ${parts.join(' y ')}.`;
+      announceStatus(`Resultados: ${parts.join(' y ')}.`);
     }
   };
 
@@ -362,6 +400,7 @@ function initSearch(): void {
   });
 
   document.addEventListener('keydown', (event) => {
+    if (event.isComposing || event.key === 'Process' || Reflect.get(event, 'keyCode') === 229) return;
     if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey) {
       const target = event.target as HTMLElement | null;
       const tag = target?.tagName;

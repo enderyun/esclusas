@@ -11,8 +11,8 @@ interface Props {
 const { items } = Astro.props;
 ---
 
-<nav class="breadcrumb" aria-label="Ruta de navegación">
-  <ol role="list">
+<nav class="breadcrumb" aria-label="Ruta">
+  <ol>
     {
       items.map((item, index) => {
         const isCurrent = index === items.length - 1 || !item.href;

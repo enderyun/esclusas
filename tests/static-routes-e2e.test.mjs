@@ -377,10 +377,14 @@ test('the built site serves every static route without JavaScript, under a stric
         assert.ok(!/\son[a-z]+\s*=/i.test(html), `${route}: unexpected inline event handler`);
         assert.ok(!/(?:src|href|srcset)\s*=\s*["']?\s*data:/i.test(html), `${route}: unexpected data: URI`);
 
-        // Only interactive listing routes load an external progressive module; every script tag must be external with empty body.
+        // Only interactive listing routes and /datos/ (citation copy button) load an external progressive module.
         const scriptTags = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
         const isInteractiveRoute =
-          route === '/' || route === '/entidades/' || route === '/incidentes/' || route.startsWith('/incidentes/');
+          route === '/' ||
+          route === '/datos/' ||
+          route === '/entidades/' ||
+          route === '/incidentes/' ||
+          route.startsWith('/incidentes/');
         if (isInteractiveRoute) {
           assert.ok(scriptTags.length > 0, `${route}: expected an external progressive enhancement script`);
           for (const [, attrs, body] of scriptTags) {
@@ -411,6 +415,7 @@ test('the built site serves every static route without JavaScript, under a stric
 
     await t.test('the stylesheets and scripts under /_astro/ are immutable and load nothing from elsewhere', async () => {
       assert.ok(stylesheets.size > 0, 'Expected at least one stylesheet');
+      let combinedCss = '';
       for (const href of stylesheets) {
         const { response, text: css } = await probe(href);
         assert.equal(response.status, 200, href);
@@ -422,7 +427,11 @@ test('the built site serves every static route without JavaScript, under a stric
         assert.ok(css.length > 0, `${href}: expected a non-empty stylesheet`);
         assert.ok(!/@import/i.test(css), `${href}: unexpected @import`);
         assert.ok(!/url\(/i.test(css), `${href}: unexpected url() reference (fonts, images, or data: URIs)`);
+        combinedCss += `\n${css}`;
       }
+      assert.match(combinedCss, /@media\s*\(forced-colors:\s*active\)/, 'Expected forced-colors support in built CSS');
+      assert.match(combinedCss, /@media\s*\(pointer:\s*coarse\)/, 'Expected coarse-pointer touch target sizing in built CSS');
+      assert.match(combinedCss, /content:\s*["']\/["']\s*\/\s*["']["']/, 'Expected empty alt text on breadcrumb slash separator');
       assert.ok(scripts.size > 0, 'Expected at least one external search script');
       for (const src of scripts) {
         const { response, text: js } = await probe(src);
@@ -542,7 +551,7 @@ test('the built site serves every static route without JavaScript, under a stric
       assert.equal(response.status(), 200, path);
     };
     /** Addresses of the entries that a page lists, in order. */
-    const listedIncidents = (page) => hrefsOf(page.locator('main article h3 a'));
+    const listedIncidents = (page) => hrefsOf(page.locator('main article :is(h2, h3) a'));
 
     const noScript = await browser.newContext({ javaScriptEnabled: false });
     const page = await noScript.newPage();
@@ -569,7 +578,17 @@ test('the built site serves every static route without JavaScript, under a stric
         // Layout.
         assert.equal(await page.locator('html').getAttribute('lang'), 'es-PA', route);
         assert.equal(await page.locator('h1').count(), 1, `${route}: expected exactly one h1`);
+        const headingLevels = await page
+          .locator('h1, h2, h3, h4, h5, h6')
+          .evaluateAll((nodes) => nodes.map((node) => Number(node.tagName.slice(1))));
+        for (let i = 1; i < headingLevels.length; i++) {
+          assert.ok(
+            headingLevels[i] <= headingLevels[i - 1] + 1,
+            `${route}: heading hierarchy skipped from h${headingLevels[i - 1]} to h${headingLevels[i]} (${headingLevels.join(',')})`,
+          );
+        }
         assert.equal(await page.locator('main#contenido').count(), 1, `${route}: expected one main landmark`);
+        assert.equal(await page.locator('main#contenido').getAttribute('tabindex'), '-1', `${route}: main skip target should be programmatically focusable`);
         assert.equal(await page.locator('body a').first().getAttribute('href'), '#contenido', `${route}: expected the skip link first`);
         const navigation = await hrefsOf(page.getByRole('navigation', { name: 'Principal' }).locator('a'));
         for (const section of MAIN_SECTIONS) assert.ok(navigation.includes(section), `${route}: expected ${section} in the main navigation`);
@@ -594,6 +613,8 @@ test('the built site serves every static route without JavaScript, under a stric
         assert.equal(await meta('meta[property="og:title"]'), title, route);
         assert.equal(await meta('meta[property="og:locale"]'), 'es_PA', route);
         assert.equal(await meta('meta[property="og:site_name"]'), 'Esclusas', route);
+        assert.equal(await meta('meta[name="color-scheme"]'), 'light dark', route);
+        assert.equal(await meta('meta[name="text-scale"]'), 'scale', route);
         assert.equal(await meta('link[rel="alternate"][type="application/rss+xml"]', 'href'), '/rss.xml', route);
         assert.deepEqual(sorted(await hrefsOf(page.locator('head link[rel="icon"]'))), ['/favicon.ico', '/favicon.svg'], route);
         assert.equal(await page.locator('head meta[name="robots"]').count(), 0, `${route}: a public page must stay indexable`);
@@ -645,7 +666,7 @@ test('the built site serves every static route without JavaScript, under a stric
       // Full incident titles and status remain available to screen readers while detailed prose lives in subsections.
       for (const incidente of oracle.incidentes) {
         const entidad = oracle.entidadOf(incidente);
-        const entry = page.locator(`main article:has(h3 a[href="${incidentPath(incidente)}"])`);
+        const entry = page.locator(`main article:has(:is(h2, h3) a[href="${incidentPath(incidente)}"])`);
         const text = await textOf(entry);
         const spoken = await spokenTextOf(entry);
         assert.ok(text.includes(entidad.nombre), `${incidente.id}: expected "${entidad.nombre}" in its row`);
@@ -659,7 +680,7 @@ test('the built site serves every static route without JavaScript, under a stric
         assert.equal(await entry.locator(`time[datetime="${incidente.fecha_publicacion}"]`).count(), 1, incidente.id);
       }
       // Literal expectations for the values that a timeline row formats (year sits on the axis ruler above).
-      const row = await textOf(page.locator('main article:has(h3 a[href="/incidente/2024-06-autoridad-tramites-expedientes/"])'));
+      const row = await textOf(page.locator('main article:has(:is(h2, h3) a[href="/incidente/2024-06-autoridad-tramites-expedientes/"])'));
       for (const expected of ['12 jun', 'Cédula y datos de contacto', 'Crítico']) {
         assert.ok(row.includes(expected), `Expected "${expected}" in the formatted row "${row}"`);
       }
@@ -708,7 +729,7 @@ test('the built site serves every static route without JavaScript, under a stric
         const lines = linesOf(text);
 
         assert.equal(await textOf(page.locator('h1')), incidente.titulo);
-        const breadcrumbLinks = await hrefsOf(page.getByRole('navigation', { name: 'Ruta de navegación' }).locator('a'));
+        const breadcrumbLinks = await hrefsOf(page.getByRole('navigation', { name: 'Ruta' }).locator('a'));
         assert.deepEqual(breadcrumbLinks, ['/', '/incidentes/', entityPath(entidad)], `${route}: hierarchical breadcrumb`);
         assert.equal(await main.locator('.incident-entity-link .entity-logo img').count(), 1, `${route}: entity logo in incident header`);
         assert.ok((await textOf(main.locator(`a[href="${entityPath(entidad)}"]`).first())).includes(entidad.nombre), route);
@@ -895,14 +916,47 @@ test('the built site serves every static route without JavaScript, under a stric
       // Live progressive search on / under strict CSP: instant entity-first lookup, accents, siglas,
       // previous names, empty state, keyboard shortcut, and safe rendering of literal script markup.
       await open(strict, '/');
+      // Skip link must paint above the sticky header, and scroll-padding-top must clear the header height.
+      const skipLink = strict.locator('.skip-link');
+      await skipLink.focus();
+      const skipCheck = await strict.evaluate(() => {
+        const link = document.querySelector('.skip-link');
+        const header = document.querySelector('.site-header');
+        const rect = link.getBoundingClientRect();
+        const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        return {
+          hitsSkipLink: hit === link || link.contains(hit),
+          scrollPaddingTop: parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop),
+          headerHeight: header.getBoundingClientRect().height,
+        };
+      });
+      assert.equal(skipCheck.hitsSkipLink, true, 'Focused skip link must render above sticky .site-header');
+      assert.ok(
+        skipCheck.scrollPaddingTop >= skipCheck.headerHeight,
+        `Expected html scroll-padding-top (${skipCheck.scrollPaddingTop}px) >= sticky header (${skipCheck.headerHeight}px)`,
+      );
+
       const searchForm = strict.locator('[data-search-form]');
       const searchInput = strict.locator('[data-search-input]');
       const searchPanel = strict.locator('[data-search-panel]');
       assert.equal(await searchForm.isVisible(), true, 'Search form should appear when JavaScript is enabled');
       assert.equal(await searchPanel.isVisible(), false, 'Search dropdown starts hidden');
 
+      await searchInput.focus();
+      const searchFocusOutline = await strict.locator('.search-field').evaluate((el) => {
+        const style = getComputedStyle(el);
+        return { style: style.outlineStyle, color: style.outlineColor };
+      });
+      assert.equal(searchFocusOutline.style, 'solid', 'Focused .search-field must show a solid outline');
+      assert.equal(searchFocusOutline.color, 'rgb(0, 82, 147)', 'Focused .search-field outline must use high-contrast --blue');
+
       await searchInput.fill('tramites');
       await searchPanel.waitFor({ state: 'visible' });
+      assert.equal(await searchInput.getAttribute('aria-expanded'), 'true', 'Search input must set aria-expanded="true" when results open');
+      assert.equal(await strict.locator('[data-search-submit]').isVisible(), true, 'Explicit submit button should appear when a match is ready');
+      // Live region announcements are debounced so rapid typing does not spam screen readers.
+      assert.equal(await strict.locator('[data-search-status]').textContent(), '', 'Search live status should debounce before announcing');
+      await strict.waitForFunction(() => (document.querySelector('[data-search-status]')?.textContent ?? '').includes('Resultados:'));
       const entityLinks = await hrefsOf(strict.locator('[data-search-entities-list] a'));
       assert.deepEqual(entityLinks, ['/entidad/autoridad-tramites-ficticia/']);
       const incidentLinks = await hrefsOf(strict.locator('[data-search-incidents-list] a'));
@@ -930,6 +984,11 @@ test('the built site serves every static route without JavaScript, under a stric
       assert.equal(logoRes.response.headers.get('content-type'), 'image/webp');
       assert.equal(logoRes.response.headers.get('cache-control'), 'public, max-age=86400, stale-while-revalidate=604800');
       assert.equal(logoRes.response.headers.get('speculation-rules'), null, 'Logo asset must omit Speculation-Rules');
+      assert.equal(
+        await strict.locator('table.directory .entity-logo img').first().getAttribute('loading'),
+        'lazy',
+        'Home below-the-fold entity logos should use loading="lazy"',
+      );
 
       // Search by siglas and by former name (nombres_anteriores).
       await searchInput.fill('antf');
@@ -953,11 +1012,17 @@ test('the built site serves every static route without JavaScript, under a stric
       const incForm = strict.locator('[data-incident-filters]');
       assert.equal(await incForm.isVisible(), true, '/incidentes/: combinable select filter bar should be visible with JS');
       assert.equal(await strict.locator('[data-static-filters]').isVisible(), false, '/incidentes/: static chip disclosure hides with JS');
+      assert.equal(
+        await incForm.locator('[data-filter-status]').textContent(),
+        '',
+        '/incidentes/: live region must stay silent on initial page load',
+      );
       await incForm.locator('[data-filter-select="anio"]').selectOption('2024');
       await incForm.locator('[data-filter-select="riesgo"]').selectOption('critico');
       assert.equal(await textOf(strict.locator('[data-filter-count]')), '1');
+      assert.match(await incForm.locator('[data-filter-status]').textContent(), /1 incidente visible/);
       assert.deepEqual(
-        await hrefsOf(strict.locator('[data-incident-row]:not([hidden]) h3 a')),
+        await hrefsOf(strict.locator('[data-incident-row]:not([hidden]) :is(h2, h3) a')),
         ['/incidente/2024-06-autoridad-tramites-expedientes/'],
       );
       await incForm.locator('[data-filter-select="dato"]').selectOption('biometricos');
@@ -978,6 +1043,11 @@ test('the built site serves every static route without JavaScript, under a stric
       await open(strict, '/entidades/');
       const entForm = strict.locator('[data-entity-filters]');
       assert.equal(await entForm.isVisible(), true, '/entidades/: combinable select filter bar should be visible with JS');
+      assert.equal(
+        await entForm.locator('[data-filter-status]').textContent(),
+        '',
+        '/entidades/: live region must stay silent on initial page load',
+      );
       const entRiskSelect = entForm.locator('[data-filter-select="riesgo"]');
       const entRiskPlaceholder = entRiskSelect.locator('option[value=""]');
       assert.equal(await entRiskPlaceholder.getAttribute('hidden'), '', '/entidades/: inactive risk placeholder must stay hidden in the picker');
@@ -992,6 +1062,11 @@ test('the built site serves every static route without JavaScript, under a stric
       const tableBefore = await strict.locator('[data-entity-table]').boundingBox();
       await entForm.locator('[data-filter-select="tipo"]').selectOption('publica');
       await entRiskSelect.selectOption('critico');
+      assert.match(await entForm.locator('[data-filter-status]').textContent(), /1 entidad visible/);
+      await strict.keyboard.press('Tab');
+      await entRiskSelect.focus();
+      const selectFocusColor = await entRiskSelect.evaluate((el) => getComputedStyle(el).outlineColor);
+      assert.equal(selectFocusColor, 'rgb(0, 82, 147)', 'Focused active filter select must use high-contrast --blue outline');
       assert.equal(await entRiskPlaceholder.getAttribute('hidden'), null, '/entidades/: active risk select must reveal its reset option');
       assert.equal(await entRiskPlaceholder.textContent(), 'Todos los riesgos');
       const tableAfter = await strict.locator('[data-entity-table]').boundingBox();
@@ -1007,8 +1082,20 @@ test('the built site serves every static route without JavaScript, under a stric
       assert.equal(await entRiskPlaceholder.textContent(), 'Riesgo');
       await entForm.locator('[data-filter-reset]').click();
       assert.equal(await textOf(strict.locator('[data-filter-count]')), String(oracle.entidades.length));
+      assert.equal(
+        await strict.evaluate(() => document.activeElement?.id),
+        'filtro-ent-tipo',
+        'Resetting entity filters must restore focus to the first filter control',
+      );
+      // Repeat filter is a reversible single-click checkbox toggle.
+      const repeatCheck = entForm.locator('[data-filter-checkbox="reincidente"]');
+      assert.equal(await repeatCheck.getAttribute('type'), 'checkbox');
+      await repeatCheck.check();
+      assert.equal(await textOf(strict.locator('[data-filter-count]')), '0');
+      await repeatCheck.uncheck();
+      assert.equal(await textOf(strict.locator('[data-filter-count]')), String(oracle.entidades.length));
 
-      // Home page (/) also exposes compact inline filters for Entidades.
+      // Home page (/) exposes compact inline filters for Entidades and explicit submit for Incidentes (no auto-navigation on change).
       await open(strict, '/');
       const homeEntForm = strict.locator('[data-entity-filters]');
       assert.equal(await homeEntForm.isVisible(), true, '/: compact entity filter strip should be visible with JS');
@@ -1016,18 +1103,47 @@ test('the built site serves every static route without JavaScript, under a stric
       assert.equal(await textOf(strict.locator('#sec-entidades [data-filter-count]')), '1');
       await homeEntForm.locator('[data-filter-reset]').click();
       assert.equal(await textOf(strict.locator('#sec-entidades [data-filter-count]')), String(oracle.entidades.length));
+      const homeIncForm = strict.locator('[data-incident-filters]');
+      await homeIncForm.locator('[data-filter-select="riesgo"]').selectOption('critico');
+      assert.equal(new URL(strict.url()).pathname, '/', '/: changing incident select must not auto-navigate without submit');
+      await Promise.all([
+        strict.waitForURL('**/incidentes/?riesgo=critico'),
+        homeIncForm.locator('[data-filter-submit]').click(),
+      ]);
 
-      // Pure-CSS "?" help tooltip reveals on focus/hover without JS errors, and entity logo appears in incident header.
+      // Native zero-JS popover "?" help tooltip opens on click/activation and closes on Escape (WCAG 1.4.13).
       await open(strict, '/incidente/2024-06-autoridad-tramites-expedientes/');
       const incLogo = strict.locator('.incident-entity-link .entity-logo-custom img');
       assert.equal(await incLogo.getAttribute('src'), '/logos/autoridad-tramites-ficticia.webp');
       const archiveTipTrigger = strict.locator('button[aria-label="¿Qué significa Copia archivada?"]').first();
       const tipId = await archiveTipTrigger.getAttribute('aria-describedby');
       assert.ok(tipId, 'HelpTip trigger must reference its tooltip via aria-describedby');
+      assert.equal(await archiveTipTrigger.getAttribute('popovertarget'), tipId, 'HelpTip trigger must target its popover');
       const tipBubble = strict.locator(`#${tipId}`);
+      assert.equal(await tipBubble.getAttribute('popover'), 'auto');
       assert.equal(await tipBubble.isVisible(), false, 'Tooltip starts hidden');
-      await archiveTipTrigger.focus();
-      assert.equal(await tipBubble.isVisible(), true, 'Tooltip reveals on keyboard focus');
+      await archiveTipTrigger.click();
+      assert.equal(await tipBubble.isVisible(), true, 'Tooltip opens in top layer on activation');
+      await strict.keyboard.press('Escape');
+      assert.equal(await tipBubble.isVisible(), false, 'Tooltip dismisses on Escape (WCAG 1.4.13)');
+      // Fine-pointer target sizes >= 24px (WCAG 2.5.8).
+      const targetHeights = await strict.evaluate(() => {
+        const breadcrumb = document.querySelector('.breadcrumb a')?.getBoundingClientRect().height ?? 0;
+        const archive = document.querySelector('.archive-link')?.getBoundingClientRect().height ?? 0;
+        const footer = document.querySelector('.site-footer a')?.getBoundingClientRect().height ?? 0;
+        const tipBtn = document.querySelector('.help-tip-trigger');
+        const tipAfter = tipBtn ? getComputedStyle(tipBtn, '::after') : null;
+        const tipRect = tipBtn?.getBoundingClientRect();
+        const tipHitHeight =
+          tipRect && tipAfter
+            ? tipRect.height - parseFloat(tipAfter.top || '0') - parseFloat(tipAfter.bottom || '0')
+            : 0;
+        return { breadcrumb, archive, footer, tipHitHeight };
+      });
+      assert.ok(targetHeights.breadcrumb >= 24, `Expected .breadcrumb a height >= 24px, got ${targetHeights.breadcrumb}`);
+      assert.ok(targetHeights.archive >= 24, `Expected .archive-link height >= 24px, got ${targetHeights.archive}`);
+      assert.ok(targetHeights.footer >= 24, `Expected .site-footer a height >= 24px, got ${targetHeights.footer}`);
+      assert.ok(targetHeights.tipHitHeight >= 24, `Expected .help-tip-trigger hit height >= 24px, got ${targetHeights.tipHitHeight}`);
 
       // Full-row click target (Fitts's Law): clicking the far-right cell of an entity row opens its profile.
       await open(strict, '/entidades/');
@@ -1041,8 +1157,30 @@ test('the built site serves every static route without JavaScript, under a stric
         strict.mouse.click(gravestBox.x + gravestBox.width / 2, gravestBox.y + gravestBox.height / 2),
       ]);
       assert.deepEqual(
-        await hrefsOf(strict.getByRole('navigation', { name: 'Ruta de navegación' }).locator('a')),
+        await hrefsOf(strict.getByRole('navigation', { name: 'Ruta' }).locator('a')),
         ['/', '/entidades/'],
+      );
+
+      // Progressive CC BY 4.0 citation copy button on /datos/.
+      await open(strict, '/datos/');
+      const copyBtn = strict.locator('[data-copy-button]');
+      assert.equal(await copyBtn.isVisible(), true, '/datos/: citation copy button should be visible with JS');
+      await strict.evaluate(() => {
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: {
+            writeText: async (value) => {
+              window.__copiedText = value;
+            },
+          },
+        });
+      });
+      await copyBtn.click();
+      await strict.waitForFunction(() => document.querySelector('[data-copy-tip]')?.textContent?.includes('Copiado'));
+      assert.equal(
+        await strict.evaluate(() => window.__copiedText),
+        'Fuente: Esclusas (esclusas.org), CC BY 4.0',
+        '/datos/: copy button must copy the exact CC BY 4.0 attribution line',
       );
 
       // Re-open / for the inline CSP control test below.
@@ -1132,31 +1270,52 @@ test('the built site serves every static route without JavaScript, under a stric
       recordAxe('/entidades/?picker=riesgo', await new AxeBuilder({ page: axePage }).withTags(WCAG_TAGS).analyze());
       await axePage.keyboard.press('Escape');
 
-      // Mobile viewport (375x812): compact single-row header with zero-JS native menu button and accessible panel.
+      // Mobile viewport (375x812): compact single-row header with zero-JS native popover menu.
       const mobileContext = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 375, height: 812 } });
       const mobileNoJs = await mobileContext.newPage();
       await open(mobileNoJs, '/incidentes/');
       const headerBox = await mobileNoJs.locator('.site-header').boundingBox();
       assert.ok(headerBox && headerBox.height <= 64, `Expected compact single-row mobile header, got ${headerBox?.height}px`);
-      assert.equal(await mobileNoJs.locator('.site-nav').isVisible(), false, 'Desktop nav should stay hidden on mobile');
+      assert.equal(await mobileNoJs.locator('#site-menu').isVisible(), false, 'Mobile popover menu should start closed');
       const menuTrigger = mobileNoJs.locator('.mobile-menu-trigger');
       assert.equal(await menuTrigger.isVisible(), true, 'Mobile menu trigger should be visible');
       await menuTrigger.click();
-      const mobileLinks = await hrefsOf(mobileNoJs.locator('.mobile-nav a'));
+      const mobileLinks = await hrefsOf(mobileNoJs.locator('#site-menu a'));
       for (const section of MAIN_SECTIONS) {
         assert.ok(mobileLinks.includes(section), `Mobile menu should expose ${section} without JavaScript`);
       }
-      assert.equal(await mobileNoJs.locator('.mobile-nav a').first().isVisible(), true, 'Mobile menu links should become visible');
+      assert.equal(await mobileNoJs.locator('#site-menu a').first().isVisible(), true, 'Mobile menu links should become visible');
+      await mobileNoJs.keyboard.press('Escape');
+      assert.equal(await mobileNoJs.locator('#site-menu').isVisible(), false, 'Mobile popover menu must dismiss on Escape without JavaScript');
+      // Zero-JS hides the progressive citation copy button on /datos/.
+      await open(mobileNoJs, '/datos/');
+      assert.equal(await mobileNoJs.locator('[data-copy-wrap]').isVisible(), false, '/datos/: copy button stays hidden without JavaScript');
+      // Mobile entity directory hides thead completely (display: none) to avoid shifted column headers.
+      await open(mobileNoJs, '/entidades/');
+      const mobileTheadDisplay = await mobileNoJs
+        .locator('.directory thead')
+        .evaluate((el) => getComputedStyle(el).display);
+      assert.equal(mobileTheadDisplay, 'none', 'Stacked mobile .directory must hide thead with display: none');
       await mobileContext.close();
 
       await axePage.setViewportSize({ width: 375, height: 812 });
       await open(axePage, '/incidentes/');
       recordAxe('/incidentes/?mobile=closed', await new AxeBuilder({ page: axePage }).withTags(WCAG_TAGS).analyze());
       await axePage.locator('.mobile-menu-trigger').click();
-      await axePage.locator('.mobile-menu-panel').waitFor({ state: 'visible' });
+      await axePage.locator('#site-menu').waitFor({ state: 'visible' });
       const mobileOverflow = await axePage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
       assert.equal(mobileOverflow, false, 'Open mobile menu must not cause horizontal overflow at 375px');
       recordAxe('/incidentes/?mobile=open', await new AxeBuilder({ page: axePage }).withTags(WCAG_TAGS).analyze());
+      await axePage.keyboard.press('Escape');
+
+      // Dark color scheme WCAG AA contrast audit across core views.
+      const darkContext = await browser.newContext({ colorScheme: 'dark' });
+      const darkPage = await darkContext.newPage();
+      for (const route of ['/', '/entidades/', '/incidentes/', '/incidente/2024-06-autoridad-tramites-expedientes/', '/datos/', '/criterios/']) {
+        await open(darkPage, route);
+        recordAxe(`${route}?scheme=dark`, await new AxeBuilder({ page: darkPage }).withTags(WCAG_TAGS).analyze());
+      }
+      await darkContext.close();
       await context.close();
 
       writeArtifact('axe.json', {

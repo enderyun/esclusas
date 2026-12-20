@@ -22,6 +22,8 @@ interface Props {
   headingLevel?: 2 | 3;
   /** Accessible label id of the heading introducing the table. */
   labelledBy?: string;
+  /** Number of leading rows whose logos load eagerly; remaining rows use loading="lazy". */
+  eagerCount?: number;
   emptyMessage?: string;
 }
 
@@ -31,6 +33,7 @@ const {
   sort = 'alpha',
   headingLevel = 2,
   labelledBy,
+  eagerCount = 6,
   emptyMessage = 'Aún no hay entidades registradas.',
 } = Astro.props;
 
@@ -85,7 +88,7 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
         </tr>
       </thead>
       <tbody>
-        {rows.map(({ entidad, total, isRepeat, topRisk, latestDate }) => (
+        {rows.map(({ entidad, total, isRepeat, topRisk, latestDate }, index) => (
           <tr
             data-entity-row
             data-entity-type={entidad.tipo}
@@ -95,7 +98,7 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
           >
             <th class="dir-entity" scope="row">
               <div class="dir-entity-wrap">
-                <EntityLogo entidad={entidad} size={36} />
+                <EntityLogo entidad={entidad} size={36} loading={index >= eagerCount ? 'lazy' : 'eager'} />
                 <div class="dir-entity-text">
                   <Heading class="dir-name">
                     <a href={entityUrl(entidad.id)}>{entidad.nombre}</a>
@@ -140,13 +143,12 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
               {topRisk ? (
                 <span class={`dot-risk dot-risk-${topRisk}`}>
                   <RiskMeter riesgo={topRisk} />
-                  <span class="visually-hidden">Mayor riesgo: </span>
-                  {capitalize(RIESGO_LABELS[topRisk])}
+                  <span><span class="visually-hidden">Mayor riesgo: </span>{capitalize(RIESGO_LABELS[topRisk])}</span>
                 </span>
               ) : (
                 <span class="dot-risk dot-risk-bajo">
                   <RiskMeter />
-                  Sin riesgo activo
+                  <span>Sin riesgo activo</span>
                 </span>
               )}
             </td>

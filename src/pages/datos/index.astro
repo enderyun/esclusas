@@ -63,14 +63,29 @@ const { total, actualizado } = buildJsonExport(entidades, incidentes, { site: As
     <h2>Licencia</h2>
     <p>
       Los datos de Esclusas se publican bajo la licencia{' '}
-      <a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="license"
+      <a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="license noopener noreferrer"
         >Creative Commons Atribución 4.0 Internacional (CC BY 4.0)</a
       >. El titular es Esclusas y colaboradores. Puede copiar, redistribuir y adaptar los datos para cualquier fin,
       incluso comercial, siempre que cite la fuente e indique si hizo cambios. El código del sitio se publica aparte,
       bajo la licencia MIT.
     </p>
     <p>Para citar la fuente, copie esta línea:</p>
-    <p><code>Fuente: Esclusas (esclusas.org), CC BY 4.0</code></p>
+    <p class="citation-line">
+      <code id="cita-esclusas">Fuente: Esclusas (esclusas.org), CC BY 4.0</code>
+      <span class="copy-wrap" data-copy-wrap>
+        <button
+          type="button"
+          class="copy-button"
+          command="--copy"
+          commandfor="cita-esclusas"
+          aria-label="Copiar cita de atribución CC BY 4.0"
+          data-copy-button
+        >
+          Copiar
+        </button>
+        <span class="copy-tip" role="status" data-copy-tip></span>
+      </span>
+    </p>
 
     <div class="subsection">
       <h3>Marcas y logotipos de terceros</h3>
@@ -85,15 +100,15 @@ const { total, actualizado } = buildJsonExport(entidades, incidentes, { site: As
       </p>
       <ul>
         <li>
-          <a href="https://commons.wikimedia.org/wiki/File:Metro_de_Panama_Logo.svg">Metro de Panamá</a>, de AntoFran,
+          <a href="https://commons.wikimedia.org/wiki/File:Metro_de_Panama_Logo.svg" rel="noopener noreferrer">Metro de Panamá</a>, de AntoFran,
           bajo{' '}
-          <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" rel="license">CC BY-SA 4.0</a>.
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" rel="license noopener noreferrer">CC BY-SA 4.0</a>.
         </li>
         <li>
-          <a href="https://commons.wikimedia.org/wiki/File:Escudo_de_la_Policia_Nacional_de_Panam%C3%A1.svg"
+          <a href="https://commons.wikimedia.org/wiki/File:Escudo_de_la_Policia_Nacional_de_Panam%C3%A1.svg" rel="noopener noreferrer"
             >Policía Nacional de Panamá</a
           >, de AnelGTR, bajo{' '}
-          <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.es" rel="license">CC BY-SA 3.0</a>.
+          <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.es" rel="license noopener noreferrer">CC BY-SA 3.0</a>.
         </li>
       </ul>
     </div>
@@ -103,9 +118,9 @@ const { total, actualizado } = buildJsonExport(entidades, incidentes, { site: As
     <h2>Diccionario de campos</h2>
     <p>Las fechas usan el formato AAAA-MM-DD. Los campos opcionales no aparecen cuando no tienen valor.</p>
 
-    <div class="table-scroll" role="region" aria-label="Campos generales del archivo JSON" tabindex="0">
+    <div class="table-scroll" role="region" aria-labelledby="tabla-campos-json" tabindex="0">
       <table>
-        <caption>Campos generales del archivo JSON</caption>
+        <caption id="tabla-campos-json">Campos generales del archivo JSON</caption>
         <thead>
           <tr>
             <th scope="col">Campo</th>
@@ -141,9 +156,9 @@ const { total, actualizado } = buildJsonExport(entidades, incidentes, { site: As
       </table>
     </div>
 
-    <div class="table-scroll" role="region" aria-label="Campos de cada incidente" tabindex="0">
+    <div class="table-scroll" role="region" aria-labelledby="tabla-campos-incidente" tabindex="0">
       <table>
-        <caption>Campos de cada incidente en el JSON y sus columnas en el CSV</caption>
+        <caption id="tabla-campos-incidente">Campos de cada incidente en el JSON y sus columnas en el CSV</caption>
         <thead>
           <tr>
             <th scope="col">Campo en el JSON</th>
@@ -300,4 +315,7 @@ const { total, actualizado } = buildJsonExport(entidades, incidentes, { site: As
       </li>
     </ul>
   </section>
+  <script>
+    import '../../scripts/copy';
+  </script>
 </BaseLayout>

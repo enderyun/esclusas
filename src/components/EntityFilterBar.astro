@@ -10,12 +10,7 @@ interface Props {
 
 const { entidades, incidentes } = Astro.props;
 
-const byEntity = new Map<string, ExportedIncident[]>();
-for (const incidente of incidentes) {
-  const list = byEntity.get(incidente.entidad.id);
-  if (list) list.push(incidente);
-  else byEntity.set(incidente.entidad.id, [incidente]);
-}
+const byEntity = Map.groupBy(incidentes, ({ entidad }) => entidad.id);
 
 const rows = entidades.map((entidad) => {
   const list = byEntity.get(entidad.id) ?? [];
@@ -35,11 +30,12 @@ const countRisk = (risk: string) => rows.filter((r) => r.topRisk === risk).lengt
 const repeatCount = rows.filter((r) => r.isRepeat).length;
 ---
 
-<form class="filter-bar" aria-label="Filtrar entidades" data-entity-filters hidden>
+<form class="filter-bar" aria-label="Filtrar entidades" data-entity-filters>
   <div class="filter-field">
-    <label class="visually-hidden" for="filtro-ent-tipo">Tipo de entidad</label>
+    <label class="filter-label" for="filtro-ent-tipo">Tipo</label>
     <div class="filter-select-wrap">
       <select id="filtro-ent-tipo" name="tipo" data-filter-select="tipo">
+        <button><selectedcontent></selectedcontent></button>
         <option value="" data-placeholder="Tipo" data-reset-label="Todos los tipos" hidden>Tipo</option>
         {ENTITY_TYPES.map((tipo) => (
           <option value={tipo}>
@@ -53,9 +49,10 @@ const repeatCount = rows.filter((r) => r.isRepeat).length;
   {
     sectors.length > 0 && (
       <div class="filter-field">
-        <label class="visually-hidden" for="filtro-ent-sector">Sector</label>
+        <label class="filter-label" for="filtro-ent-sector">Sector</label>
         <div class="filter-select-wrap">
           <select id="filtro-ent-sector" name="sector" data-filter-select="sector">
+            <button><selectedcontent></selectedcontent></button>
             <option value="" data-placeholder="Sector" data-reset-label="Todos los sectores" hidden>Sector</option>
             {sectors.map((sector) => (
               <option value={sector}>
@@ -69,9 +66,10 @@ const repeatCount = rows.filter((r) => r.isRepeat).length;
   }
 
   <div class="filter-field">
-    <label class="visually-hidden" for="filtro-ent-riesgo">Mayor riesgo</label>
+    <label class="filter-label" for="filtro-ent-riesgo">Mayor riesgo</label>
     <div class="filter-select-wrap">
       <select id="filtro-ent-riesgo" name="riesgo" data-filter-select="riesgo">
+        <button><selectedcontent></selectedcontent></button>
         <option value="" data-placeholder="Riesgo" data-reset-label="Todos los riesgos" hidden>Riesgo</option>
         {RISK_LEVELS.map((riesgo) => (
           <option value={riesgo}>
@@ -82,14 +80,17 @@ const repeatCount = rows.filter((r) => r.isRepeat).length;
     </div>
   </div>
 
-  <div class="filter-field">
-    <label class="visually-hidden" for="filtro-ent-reincidente">Reincidencia</label>
-    <div class="filter-select-wrap">
-      <select id="filtro-ent-reincidente" name="reincidente" data-filter-select="reincidente">
-        <option value="" data-placeholder="Reincidencia" data-reset-label="Todas las entidades" hidden>Reincidencia</option>
-        <option value="1">Solo reincidentes ({repeatCount})</option>
-      </select>
-    </div>
+  <div class="filter-field filter-check-field">
+    <label class="filter-toggle" for="filtro-ent-reincidente">
+      <input
+        id="filtro-ent-reincidente"
+        type="checkbox"
+        name="reincidente"
+        value="1"
+        data-filter-checkbox="reincidente"
+      />
+      <span>Solo reincidentes ({repeatCount})</span>
+    </label>
   </div>
 
   <button type="button" class="filter-reset" data-filter-reset hidden>Limpiar</button>
