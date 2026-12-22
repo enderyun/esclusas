@@ -274,7 +274,6 @@
   }
 
   .frame-read .lead,
-  .frame-read .prose,
   .frame-read > p:not([class]),
   .frame-read .section > :where(p, ul, ol):not([class]),
   .frame-read .subsection > p {
@@ -305,11 +304,6 @@
 
   .section > ul:not([class]) li::marker {
     color: var(--ink-faint);
-  }
-
-  /* Long texts of a record keep the line breaks of their source. */
-  .prose {
-    white-space: pre-line;
   }
 
   .subsection {

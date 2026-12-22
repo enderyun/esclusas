@@ -716,7 +716,6 @@ test('the built site serves every static route without JavaScript, under a stric
         await open(page, route);
         const main = page.locator('main');
         const text = await textOf(main);
-        const lines = linesOf(text);
 
         assert.equal(await textOf(page.locator('h1')), incidente.titulo);
         const breadcrumbLinks = await hrefsOf(page.getByRole('navigation', { name: 'Ruta' }).locator('a'));
@@ -740,10 +739,29 @@ test('the built site serves every static route without JavaScript, under a stric
           assert.equal(await main.locator(`a[href="/incidentes/dato/${dato}/"]`).count(), 1, `${route}: link to ${dato}`);
         }
 
-        // Each line of the long texts stays on a line of its own.
-        for (const field of ['hechos', 'respuesta_entidad', 'recomendaciones']) {
+        // In the long texts, each line is a paragraph and each run of "- " lines is one real list.
+        for (const [field, heading] of [
+          ['hechos', 'Hechos'],
+          ['respuesta_entidad', 'Respuesta de la entidad'],
+          ['recomendaciones', 'Recomendaciones'],
+        ]) {
+          const section = main.locator('section', { has: page.getByRole('heading', { name: heading, exact: true }) });
+          const blocks = await section.locator(':scope > :is(p, ul)').evaluateAll((elements) =>
+            elements.map((element) => {
+              const { top, bottom } = element.getBoundingClientRect();
+              const texts = element.matches('ul') ? [...element.children].map((item) => item.innerText.trim()) : element.innerText.trim();
+              return { texts, top, bottom };
+            }),
+          );
+          const expected = [];
           for (const line of linesOf(incidente[field])) {
-            assert.ok(lines.includes(line), `${route}: expected the ${field} line "${line}"`);
+            if (!line.startsWith('- ')) expected.push(line);
+            else if (Array.isArray(expected.at(-1))) expected.at(-1).push(line.slice(2));
+            else expected.push([line.slice(2)]);
+          }
+          assert.deepEqual(blocks.map(({ texts }) => texts), expected, `${route}: ${field}`);
+          for (const [index, block] of blocks.slice(1).entries()) {
+            assert.ok(block.top - blocks[index].bottom >= 8, `${route}: expected space between the blocks of ${field}`);
           }
         }
 

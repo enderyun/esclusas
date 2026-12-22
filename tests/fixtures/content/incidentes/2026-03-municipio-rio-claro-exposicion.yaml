@@ -18,7 +18,10 @@ datos_expuestos:
 respuesta_entidad: |
   El municipio corrigió la configuración y publicó una resolución con las medidas adoptadas.
 recomendaciones: |
+  Si presentó una solicitud de permiso comercial:
   - Verifique con el municipio si su solicitud estaba en la carpeta expuesta.
+  - Desconfíe de cobros que citen el número de su solicitud.
+  Ante cualquier duda, use solo los canales oficiales del municipio.
 fuentes:
   - titulo: Resolución sobre la exposición de la carpeta de permisos
     url: https://rioclaro.example.org/resoluciones/2026-014

@@ -1,0 +1,31 @@
+---
+/**
+ * Long text of a record. In the YAML, each line is one paragraph and each run of lines that start with "- " is a list.
+ * That is the whole format, so a Markdown dependency would add syntax that the records do not use.
+ */
+interface Props {
+  text: string;
+}
+
+const blocks: (string | string[])[] = [];
+for (const line of Astro.props.text.split('\n').map((part) => part.trim()).filter(Boolean)) {
+  const last = blocks.at(-1);
+  if (!line.startsWith('- ')) blocks.push(line);
+  else if (Array.isArray(last)) last.push(line.slice(2));
+  else blocks.push([line.slice(2)]);
+}
+---
+
+{
+  blocks.map((block) =>
+    Array.isArray(block) ? (
+      <ul>
+        {block.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    ) : (
+      <p>{block}</p>
+    ),
+  )
+}
