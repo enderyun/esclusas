@@ -1706,6 +1706,35 @@ test('the built site serves every static route without JavaScript, under a stric
       await uiContext.close();
     });
 
+    await t.test('incident lists show the logo of each entity, except on the profile of that entity', async () => {
+      const uiContext = await browser.newContext();
+      const ui = await uiContext.newPage();
+      const fallbackLogo = { publica: 'entidad-publica', privada_panama: 'entidad-privada', multinacional: 'entidad-multinacional' };
+      const logoOf = ({ id, tipo }) => (id === 'autoridad-tramites-ficticia' ? `/logos/${id}.webp` : `/logos/${fallbackLogo[tipo]}.svg`);
+      const logosOf = () =>
+        ui.locator('[data-incident-row]').evaluateAll((rows) => rows.map((row) => [...row.querySelectorAll('img')].map((img) => img.getAttribute('src')).join()));
+
+      for (const width of [1280, 320]) {
+        await ui.setViewportSize({ width, height: 900 });
+        for (const path of ['/', '/incidentes/']) {
+          await open(ui, path);
+          assert.deepEqual(await logosOf(), oracle.incidentes.map((incidente) => logoOf(oracle.entidadOf(incidente))), path);
+          const gaps = await ui.locator('[data-incident-row]').evaluateAll((rows) =>
+            rows.map((row) => row.querySelector('.tl-entity').getBoundingClientRect().left - row.querySelector('.entity-logo').getBoundingClientRect().right),
+          );
+          assert.ok(gaps.every((gap) => gap >= 8 && gap <= 16), `${path} at ${width}px: the logo sits right before the name (${gaps})`);
+        }
+      }
+      // The rows move to another list when the order is not chronological; the logo goes with them.
+      await open(ui, '/incidentes/?orden=nombre-asc');
+      assert.deepEqual((await logosOf()).toSorted(), oracle.incidentes.map((incidente) => logoOf(oracle.entidadOf(incidente))).toSorted());
+      assert.equal((await logosOf())[0], '/logos/autoridad-tramites-ficticia.webp');
+
+      await open(ui, '/entidad/autoridad-tramites-ficticia/');
+      assert.deepEqual(new Set(await logosOf()), new Set(['']), 'The heading of the profile already shows the logo');
+      await uiContext.close();
+    });
+
     await t.test('each filter counts what it would show with the others applied, and offers no dead end', async () => {
       const uiContext = await browser.newContext();
       const ui = await uiContext.newPage();

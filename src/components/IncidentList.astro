@@ -9,6 +9,7 @@ import {
   RIESGO_LABELS,
 } from '../lib/labels';
 import { incidentUrl, publicationYear } from '../lib/routes';
+import EntityLogo from './EntityLogo.astro';
 import RiskMeter from './RiskMeter.astro';
 
 interface Props {
@@ -16,7 +17,7 @@ interface Props {
   incidentes: readonly ExportedIncident[];
   /** Shown instead of the timeline when there is no incident. */
   emptyMessage: string;
-  /** False on the profile of the entity itself, where each row shows the specific incident title. */
+  /** False on the profile of the entity itself, where each row shows only the incident title, without name or logo. */
   showEntity?: boolean;
   /** Heading tag inside each incident row so document outline stays sequential (h2 on /incidentes/, h3 under h2 sections). */
   headingLevel?: 2 | 3;
@@ -88,7 +89,7 @@ const statusClassOf = (estado: ExportedIncident['estado']) => {
                     data-entity-type={entidad.tipo}
                     data-exposed={incidente.datos_expuestos.join(',')}
                   >
-                    <article class:list={['tl-item', `level-${incidente.riesgo}`, statusClassOf(incidente.estado)]}>
+                    <article class:list={['tl-item', showEntity && 'tl-with-logo', `level-${incidente.riesgo}`, statusClassOf(incidente.estado)]}>
                       <time class="tl-date" datetime={incidente.fecha_publicacion}>
                         {formatDayMonth(incidente.fecha_publicacion)}
                         <span class="tl-date-year">{' '}{publicationYear(incidente)}</span>
@@ -96,6 +97,7 @@ const statusClassOf = (estado: ExportedIncident['estado']) => {
                       <span class="tl-rail" aria-hidden="true">
                         <span class="tl-level" />
                       </span>
+                      {showEntity && <EntityLogo entidad={entidad} loading="lazy" />}
                       <div class="tl-main">
                         <div class="tl-text">
                           <Heading>
@@ -267,6 +269,15 @@ const statusClassOf = (estado: ExportedIncident['estado']) => {
       }
     }
 
+    .tl-with-logo {
+      grid-template-columns: var(--date-w) var(--rail-w) auto minmax(0, 1fr);
+    }
+
+    .tl-with-logo > :global(.entity-logo) {
+      margin-block-start: 0.9375rem;
+      margin-inline-start: 0.875rem;
+    }
+
     .tl-date {
       grid-column: 1;
       justify-self: end;
@@ -408,6 +419,11 @@ const statusClassOf = (estado: ExportedIncident['estado']) => {
         padding: 0.6875rem 0.625rem;
       }
 
+      .tl-with-logo > :global(.entity-logo) {
+        width: 1.75rem;
+        height: 1.75rem;
+        margin-inline-start: 0.625rem;
+      }
     }
 
     @media (forced-colors: active) {
