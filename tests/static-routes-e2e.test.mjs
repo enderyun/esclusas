@@ -251,12 +251,12 @@ test('the built site serves every static route without JavaScript, under a stric
       const built = (route) => readFileSync(join(assets, builtFileOf(route)), 'utf-8');
 
       const home = built('/');
-      assert.match(home, /Entidades\s*<span class="section-count"[^>]*>0<\/span>/);
-      assert.match(home, /Cronología\s*<span class="section-count"[^>]*>0<\/span>/);
       assert.ok(home.includes('Aún no hay incidentes publicados'), 'Expected the home page to explain the empty registry');
+      assert.ok(home.includes('Aún no hay entidades registradas'), 'Expected the home page to explain the empty directory');
       assert.ok(!home.includes('<article'), 'Expected no incident entry on the empty home page');
-      assert.ok(!home.includes('/incidentes/anio/'), 'Expected no year filter without incidents');
-      for (const route of ENUM_FILTER_ROUTES) assert.ok(home.includes(`href="${route}"`), `Expected a link to ${route}`);
+      const list = built('/incidentes/');
+      assert.ok(!list.includes('/incidentes/anio/'), 'Expected no year filter without incidents');
+      for (const route of ENUM_FILTER_ROUTES) assert.ok(list.includes(`href="${route}"`), `Expected a link to ${route}`);
 
       for (const route of ['/incidentes/', '/entidades/', ...ENUM_FILTER_ROUTES]) {
         const html = built(route);
@@ -642,15 +642,20 @@ test('the built site serves every static route without JavaScript, under a stric
       assert.ok(externalLinks > 0, 'Expected the crawl to meet the external source links and leave them alone');
     });
 
-    await t.test('without JavaScript, the home page hides the search form and shows the latest incidents and filters', async () => {
+    await t.test('without JavaScript, the home page hides the search form and shows the latest incidents before the riskiest entities', async () => {
       await open(page, '/');
       assert.equal(await page.locator('[data-search-form]').isVisible(), false, 'Search form stays hidden without JavaScript');
       assert.deepEqual(await listedIncidents(page), oracle.incidentes.slice(0, HOME_LATEST_LIMIT).map(incidentPath));
       const links = await hrefsOf(page.locator('main a'));
       assert.ok(links.includes('/incidentes/'), 'Expected a link to the complete list');
       assert.ok(links.includes('/entidades/'), 'Expected a link to the entity directory');
-      const filterLinks = await hrefsOf(page.getByRole('navigation', { name: 'Filtros del registro' }).locator('a'));
-      assert.deepEqual(sorted(filterLinks), sorted(oracle.filters.map((filter) => filter.path)));
+      assert.deepEqual(await page.locator('main h2').allInnerTexts(), ['Incidentes recientes', 'Entidades con mayor riesgo']);
+      assert.deepEqual(await hrefsOf(page.locator('main tbody th a')), [
+        '/entidad/autoridad-tramites-ficticia/',
+        '/entidad/clinica-bahia-azul/',
+        '/entidad/globex-datos/',
+        '/entidad/municipio-rio-claro/',
+      ]);
     });
 
     await t.test('without JavaScript, /incidentes/ lists every incident newest first and each filter lists its matches', async () => {
@@ -798,16 +803,16 @@ test('the built site serves every static route without JavaScript, under a stric
         for (const heading of ['Cronología', 'Hechos', 'Respuesta de la entidad', 'Recomendaciones', 'Fuentes', 'Historial de la ficha']) {
           assert.ok(headings.includes(heading), `${route}: expected the section "${heading}"`);
         }
-        const chronoSection = await textOf(main.locator('section:has(> h2:text-is("Cronología"))'));
-        assert.ok(!chronoSection.includes('Última revisión editorial'), `${route}: revision date must live in Historial de la ficha, not Cronología`);
-        const historySection = await textOf(main.locator('section:has(> h2:text-is("Historial de la ficha"))'));
-        assert.ok(historySection.includes('Última revisión editorial'), `${route}: expected revision date in Historial de la ficha`);
-        for (const correccion of incidente.correcciones ?? []) {
         assert.deepEqual(
           headings.slice(0, 2),
           ['Ficha del incidente', 'Recomendaciones'],
           `${route}: what an affected person can do must follow the key facts`,
         );
+        const chronoSection = await textOf(main.locator('section:has(> h2:text-is("Cronología"))'));
+        assert.ok(!chronoSection.includes('Última revisión editorial'), `${route}: revision date must live in Historial de la ficha, not Cronología`);
+        const historySection = await textOf(main.locator('section:has(> h2:text-is("Historial de la ficha"))'));
+        assert.ok(historySection.includes('Última revisión editorial'), `${route}: expected revision date in Historial de la ficha`);
+        for (const correccion of incidente.correcciones ?? []) {
           assert.ok(historySection.includes(correccion.descripcion), `${route}: expected the correction "${correccion.descripcion}" in Historial de la ficha`);
           assert.ok((await main.locator(`time[datetime="${correccion.fecha}"]`).count()) >= 1, `${route}: correction date`);
         }
@@ -1294,36 +1299,9 @@ test('the built site serves every static route without JavaScript, under a stric
       await repeatCheck.uncheck();
       assert.equal(await textOf(strict.locator('[data-filter-count]')), String(oracle.entidades.length));
 
-      // Home page (/) exposes compact inline filters and sort for Entidades (without duplicating the hero search)
-      // and explicit submit for Incidentes (no auto-navigation on change).
+      // The home page shows two short extracts, so filtering and sorting live only on the complete lists.
       await open(strict, '/');
-      const homeEntForm = strict.locator('[data-entity-filters]');
-      assert.equal(await homeEntForm.isVisible(), true, '/: compact entity filter strip should be visible with JS');
-      assert.equal(await homeEntForm.locator('[data-filter-search]').count(), 0, '/: home directory must not duplicate the hero search bar');
-      assert.equal(await homeEntForm.locator('[data-filter-sort]').inputValue(), 'reciente', '/: home entity default sort must be reciente');
-      await homeEntForm.locator('[data-filter-sort]').selectOption('nombre-asc');
-      assert.deepEqual(
-        await hrefsOf(strict.locator('[data-entity-row]:not([hidden]) th a')),
-        oracle.entidades.map(entityPath),
-      );
-      await homeEntForm.locator('[data-filter-select="riesgo"]').selectOption('critico');
-      assert.equal(await textOf(strict.locator('#sec-entidades [data-filter-count]')), '1');
-      await homeEntForm.locator('[data-filter-reset]').click();
-      assert.equal(await textOf(strict.locator('#sec-entidades [data-filter-count]')), String(oracle.entidades.length));
-      assert.equal(await homeEntForm.locator('[data-filter-sort]').inputValue(), 'reciente', '/: reset must restore home reciente sort');
-      assert.equal(
-        await strict.evaluate(() => document.activeElement?.id),
-        'filtro-ent-tipo',
-        'Resetting entity filters on / must restore focus to the first filter control',
-      );
-      const homeIncForm = strict.locator('[data-incident-filters]');
-      await homeIncForm.locator('[data-filter-select="riesgo"]').selectOption('critico');
-      await homeIncForm.locator('[data-filter-sort]').selectOption('antiguo');
-      assert.equal(new URL(strict.url()).pathname, '/', '/: changing incident select must not auto-navigate without submit');
-      await Promise.all([
-        strict.waitForURL('**/incidentes/?riesgo=critico&orden=antiguo'),
-        homeIncForm.locator('[data-filter-submit]').click(),
-      ]);
+      assert.equal(await strict.locator('main select, main [data-static-filters]').count(), 0, '/: extracts must not offer filters');
 
       // Native zero-JS popover "?" help tooltip opens on click/activation and closes on Escape (WCAG 1.4.13).
       await open(strict, '/incidente/2024-06-autoridad-tramites-expedientes/');
@@ -1535,6 +1513,23 @@ test('the built site serves every static route without JavaScript, under a stric
         routes: oracle.routes,
         ...visited,
         notFound: { url: '/ruta-inexistente/', ...notFoundEvents },
+        control: { injected: 'inline <style> and inline <script> elements', reported: control },
+      }, baseUrl);
+
+      assert.deepEqual(visited, { violations: [], console: [], pageErrors: [], failedRequests: [], badResponses: [] });
+      assert.deepEqual(notFoundEvents.violations, []);
+      assert.deepEqual(notFoundEvents.pageErrors, []);
+      assert.deepEqual(notFoundEvents.failedRequests, []);
+      assert.deepEqual(notFoundEvents.badResponses, [{ url: missing, status: 404 }]);
+      assert.deepEqual(notFoundEvents.console.map((message) => message.type), ['error']);
+      assert.match(notFoundEvents.console[0].text, /status of 404/);
+      assert.deepEqual(
+        sorted(control.map((violation) => `${violation.directive}|${violation.blockedURI}|${violation.disposition}`)),
+        ['require-trusted-types-for|trusted-types-sink|enforce', 'style-src-elem|inline|enforce'],
+        'Expected the collector to report both Trusted Types script-sink and inline style violations',
+      );
+    });
+
     await t.test('risk colors run from red through orange and yellow to blue, everywhere and in both themes', async () => {
       const HUES = { critico: [340, 359], alto: [18, 38], medio: [40, 58], bajo: [195, 225] };
       const SELECTORS = [
@@ -1583,23 +1578,6 @@ test('the built site serves every static route without JavaScript, under a stric
         }
         await riskContext.close();
       }
-    });
-
-        control: { injected: 'inline <style> and inline <script> elements', reported: control },
-      }, baseUrl);
-
-      assert.deepEqual(visited, { violations: [], console: [], pageErrors: [], failedRequests: [], badResponses: [] });
-      assert.deepEqual(notFoundEvents.violations, []);
-      assert.deepEqual(notFoundEvents.pageErrors, []);
-      assert.deepEqual(notFoundEvents.failedRequests, []);
-      assert.deepEqual(notFoundEvents.badResponses, [{ url: missing, status: 404 }]);
-      assert.deepEqual(notFoundEvents.console.map((message) => message.type), ['error']);
-      assert.match(notFoundEvents.console[0].text, /status of 404/);
-      assert.deepEqual(
-        sorted(control.map((violation) => `${violation.directive}|${violation.blockedURI}|${violation.disposition}`)),
-        ['require-trusted-types-for|trusted-types-sink|enforce', 'style-src-elem|inline|enforce'],
-        'Expected the collector to report both Trusted Types script-sink and inline style violations',
-      );
     });
 
     await t.test('high contrast scrollbar colors invert with the color scheme', async () => {

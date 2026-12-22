@@ -11,11 +11,9 @@ interface Props {
   incidentes: readonly ExportedIncident[];
   /** Current static filter route when rendered on a pre-filtered page (e.g. /incidentes/anio/2026/). */
   current?: string;
-  /** On the home overview (capped to 5 rows), changing a filter opens /incidentes/ with the selection. */
-  redirectToIncidents?: boolean;
 }
 
-const { incidentes, current, redirectToIncidents = false } = Astro.props;
+const { incidentes, current } = Astro.props;
 
 const years = [...new Set(incidentes.map(publicationYear))].sort((a, b) => (a < b ? 1 : a > b ? -1 : 0));
 
@@ -56,7 +54,6 @@ if (current) {
   data-incident-filters
   data-locked-dim={lockedDim}
   data-locked-value={lockedValue}
-  data-redirect-incidents={redirectToIncidents ? '1' : undefined}
 >
   {
     years.length > 0 && (
@@ -122,46 +119,22 @@ if (current) {
     </div>
   </div>
 
-  {
-    redirectToIncidents && (
-      <div class="filter-field">
-        <label class="filter-label" for="filtro-inc-orden">Ordenar por</label>
-        <div class="filter-select-wrap">
-          <select id="filtro-inc-orden" name="orden" data-filter-sort data-default-sort="reciente">
-            <button><selectedcontent></selectedcontent></button>
-            {INCIDENT_SORT_OPTIONS.map(({ value, label }) => (
-              <option value={value} selected={value === 'reciente'}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-    )
-  }
-
-  <button type="submit" class="filter-submit" data-filter-submit hidden={!redirectToIncidents}>
-    {redirectToIncidents ? 'Filtrar' : 'Ver en incidentes'}
-  </button>
+  <button type="submit" class="filter-submit" data-filter-submit hidden>Ver en incidentes</button>
   <button type="button" class="filter-reset" data-filter-reset hidden>Limpiar</button>
 
-  {
-    !redirectToIncidents && (
-      <div class="filter-field filter-sort-field">
-        <label class="filter-label" for="filtro-inc-orden">Ordenar por</label>
-        <div class="filter-select-wrap">
-          <select id="filtro-inc-orden" name="orden" data-filter-sort data-default-sort="reciente">
-            <button><selectedcontent></selectedcontent></button>
-            {INCIDENT_SORT_OPTIONS.map(({ value, label }) => (
-              <option value={value} selected={value === 'reciente'}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-    )
-  }
+  <div class="filter-field filter-sort-field">
+    <label class="filter-label" for="filtro-inc-orden">Ordenar por</label>
+    <div class="filter-select-wrap">
+      <select id="filtro-inc-orden" name="orden" data-filter-sort data-default-sort="reciente">
+        <button><selectedcontent></selectedcontent></button>
+        {INCIDENT_SORT_OPTIONS.map(({ value, label }) => (
+          <option value={value} selected={value === 'reciente'}>
+            {label}
+          </option>
+        ))}
+      </select>
+    </div>
+  </div>
 
   <p class="visually-hidden" aria-live="polite" data-filter-status></p>
 </form>

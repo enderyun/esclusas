@@ -1,6 +1,6 @@
 /**
  * Progressive combinable filters, sort controls, and inline entity search for
- * /incidentes/, static filter pages, /entidades/, and the home directory.
+ * /incidentes/, static filter pages, and /entidades/.
  *
  * Works strictly by toggling `hidden` and reordering existing server-rendered
  * DOM nodes: zero innerHTML, zero inline styles, zero network requests, and
@@ -116,22 +116,19 @@ function initIncidentFilters(): void {
   }));
   const lockedDim = form.dataset.lockedDim ?? '';
   const lockedValue = form.dataset.lockedValue ?? '';
-  const redirectMode = form.dataset.redirectIncidents === '1';
 
   // Reveal interactive selects and retire the zero-JS chip disclosure on this page.
   form.hidden = false;
   if (staticNav) staticNav.hidden = true;
 
   // Hydrate initial values from query parameters on /incidentes/ (never override a locked static page).
-  if (!redirectMode) {
-    const initialParams = new URLSearchParams(window.location.search);
-    if (lockedDim !== 'anio') setValidSelectValue(yearSelect, initialParams.get('anio'));
-    if (lockedDim !== 'riesgo') setValidSelectValue(riskSelect, initialParams.get('riesgo'));
-    if (lockedDim !== 'tipo') setValidSelectValue(typeSelect, initialParams.get('tipo'));
-    if (lockedDim !== 'dato') setValidSelectValue(dataSelect, initialParams.get('dato'));
-    const initialSort = initialParams.get('orden');
-    if (isIncidentSort(initialSort)) setValidSelectValue(sortSelect, initialSort);
-  }
+  const initialParams = new URLSearchParams(window.location.search);
+  if (lockedDim !== 'anio') setValidSelectValue(yearSelect, initialParams.get('anio'));
+  if (lockedDim !== 'riesgo') setValidSelectValue(riskSelect, initialParams.get('riesgo'));
+  if (lockedDim !== 'tipo') setValidSelectValue(typeSelect, initialParams.get('tipo'));
+  if (lockedDim !== 'dato') setValidSelectValue(dataSelect, initialParams.get('dato'));
+  const initialSort = initialParams.get('orden');
+  if (isIncidentSort(initialSort)) setValidSelectValue(sortSelect, initialSort);
 
   const selects = [yearSelect, riskSelect, typeSelect, dataSelect];
   const selectedSort = (): IncidentSort => (isIncidentSort(sortSelect?.value) ? sortSelect.value : defaultSort);
@@ -206,13 +203,6 @@ function initIncidentFilters(): void {
     const values = currentValues();
     const sort = selectedSort();
     syncActiveStyles();
-
-    // On the home overview (capped at 5 rows), wait for explicit form submit before navigating.
-    if (redirectMode) {
-      const hasAny = Boolean(values.anio || values.riesgo || values.tipo || values.dato || values.orden);
-      if (resetBtn) resetBtn.hidden = !hasAny;
-      return;
-    }
 
     // If the user changed the locked dimension of a static filter page, reveal an explicit submit button
     // instead of auto-navigating on select change (WCAG 3.2.2).
@@ -458,7 +448,6 @@ function initEntityFilters(): void {
     document.addEventListener('keydown', (event) => {
       if (isComposingEvent(event)) return;
       if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey) {
-        if (document.querySelector('[data-search-input]')) return;
         const target = event.target as HTMLElement | null;
         const tag = target?.tagName;
         if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && !target?.isContentEditable) {

@@ -21,11 +21,10 @@ const catalog = buildJsonExport(entidades, incidentes, { site: Astro.site });
         Entidades <span class="section-count" data-filter-count>{formatNumber(entidades.length)}</span>
       </h1>
     </div>
-    <EntityFilterBar entidades={entidades} incidentes={catalog.incidentes} defaultSort="alpha" searchable />
+    <EntityFilterBar entidades={entidades} incidentes={catalog.incidentes} />
     <EntityDirectory
       entidades={entidades}
       incidentes={catalog.incidentes}
-      sort="alpha"
       headingLevel={2}
       labelledBy="titulo-entidades"
     />

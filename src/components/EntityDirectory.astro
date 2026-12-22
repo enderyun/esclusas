@@ -7,7 +7,7 @@ import {
   RIESGO_LABELS,
   TIPO_ENTIDAD_LABELS,
 } from '../lib/labels';
-import { buildEntitySearchHaystack } from '../lib/listing';
+import { buildEntitySearchHaystack, compareEntityItems, type EntitySort } from '../lib/listing';
 import { entityUrl } from '../lib/routes';
 import { RISK_LEVELS, type Entidad } from '../lib/schemas';
 import EntityLogo from './EntityLogo.astro';
@@ -17,8 +17,9 @@ import RiskMeter from './RiskMeter.astro';
 interface Props {
   entidades: readonly Entidad[];
   incidentes: readonly ExportedIncident[];
-  /** Alphabetical on /entidades/; most recent incident first on the home overview. */
-  sort?: 'alpha' | 'recent';
+  sort?: EntitySort;
+  /** Show only the first rows after sorting. */
+  limit?: number;
   /** Heading tag inside each entity row so document outline stays valid (h3 on /, h2 on /entidades/). */
   headingLevel?: 2 | 3;
   /** Accessible label id of the heading introducing the table. */
@@ -31,7 +32,8 @@ interface Props {
 const {
   entidades,
   incidentes,
-  sort = 'alpha',
+  sort = 'nombre-asc',
+  limit,
   headingLevel = 2,
   labelledBy,
   eagerCount = 6,
@@ -56,13 +58,15 @@ const rows = entidades
     };
   })
   .toSorted((a, b) => {
-    if (sort === 'recent') {
-      const dateA = a.latestDate ?? '';
-      const dateB = b.latestDate ?? '';
-      if (dateA !== dateB) return dateA < dateB ? 1 : -1;
-    }
-    return a.entidad.nombre.localeCompare(b.entidad.nombre, 'es');
-  });
+    const sortable = ({ entidad, total, topRisk, latestDate }: typeof a) => ({
+      name: entidad.nombre,
+      lastDate: latestDate ?? '',
+      incidents: total,
+      risk: topRisk ?? '',
+    });
+    return compareEntityItems(sortable(a), sortable(b), sort);
+  })
+  .slice(0, limit);
 
 const Heading = headingLevel === 2 ? 'h2' : 'h3';
 ---
@@ -349,11 +353,11 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
+      color: var(--risk-ink, var(--ink-soft));
       font-size: 0.875rem;
       font-weight: 600;
       white-space: nowrap;
     }
-      color: var(--risk-ink, var(--ink-soft));
 
     .dot-risk > span:not(:global(.lock-meter)) {
       line-height: 1;

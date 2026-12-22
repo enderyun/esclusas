@@ -1,9 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import EntityDirectory from '../components/EntityDirectory.astro';
-import EntityFilterBar from '../components/EntityFilterBar.astro';
-import FilterNav from '../components/FilterNav.astro';
-import IncidentFilterBar from '../components/IncidentFilterBar.astro';
 import IncidentList from '../components/IncidentList.astro';
 import { loadValidatedCatalog } from '../lib/catalog';
 import { buildJsonExport, plainRecords } from '../lib/export';
@@ -12,6 +9,8 @@ import { getCustomLogoMap } from '../lib/logos';
 import { ROUTES } from '../lib/routes';
 
 const LATEST_LIMIT = 5;
+// Highest risk first: the most recent entities would repeat the incidents listed above them.
+const ENTITY_LIMIT = 6;
 
 const { entidades, incidentes } = plainRecords(await loadValidatedCatalog());
 const catalog = buildJsonExport(entidades, incidentes, { site: Astro.site });
@@ -133,51 +132,40 @@ const customLogos = getCustomLogoMap(entidades);
 
   <section class="home-section register-block">
     <div class="section-bar">
-      <h2 id="sec-entidades" class="section-title">
-        Entidades <span class="section-count" data-filter-count>{formatNumber(entidades.length)}</span>
-      </h2>
+      <h2 class="section-title">Incidentes recientes</h2>
       {
-        entidades.length > 0 && (
-          <a class="section-link" href={ROUTES.entities}>
-            Ver todas
+        catalog.total > 0 && (
+          <a class="section-link" href={ROUTES.incidents}>
+            Ver todos los incidentes ({formatNumber(catalog.total)})
           </a>
         )
       }
     </div>
-    {entidades.length > 0 && (
-      <EntityFilterBar entidades={entidades} incidentes={catalog.incidentes} defaultSort="recent" />
-    )}
-    <EntityDirectory
-      entidades={entidades}
-      incidentes={catalog.incidentes}
-      sort="recent"
-      headingLevel={3}
-      labelledBy="sec-entidades"
-      eagerCount={0}
+    <IncidentList
+      incidentes={catalog.incidentes.slice(0, LATEST_LIMIT)}
+      emptyMessage="Aún no hay incidentes publicados."
     />
-    <p class="empty" data-filter-empty hidden>Ninguna entidad coincide con los filtros seleccionados.</p>
   </section>
 
   <section class="home-section register-block">
     <div class="section-bar">
-      <h2 id="sec-incidentes" class="section-title">
-        Cronología <span class="section-count">{formatNumber(catalog.total)}</span>
-      </h2>
-      <div class="section-tools">
-        {
-          catalog.total > 0 && (
-            <a class="section-link" href={ROUTES.incidents}>
-              Ver todos los incidentes
-            </a>
-          )
-        }
-        <FilterNav incidentes={catalog.incidentes} />
-      </div>
+      <h2 id="sec-entidades" class="section-title">Entidades con mayor riesgo</h2>
+      {
+        entidades.length > 0 && (
+          <a class="section-link" href={ROUTES.entities}>
+            Ver todas las entidades ({formatNumber(entidades.length)})
+          </a>
+        )
+      }
     </div>
-    {catalog.total > 0 && <IncidentFilterBar incidentes={catalog.incidentes} redirectToIncidents />}
-    <IncidentList
-      incidentes={catalog.incidentes.slice(0, LATEST_LIMIT)}
-      emptyMessage="Aún no hay incidentes publicados."
+    <EntityDirectory
+      entidades={entidades}
+      incidentes={catalog.incidentes}
+      sort="riesgo"
+      limit={ENTITY_LIMIT}
+      headingLevel={3}
+      labelledBy="sec-entidades"
+      eagerCount={0}
     />
   </section>
 
@@ -454,7 +442,7 @@ const customLogos = getCustomLogoMap(entidades);
 
     .search-panel :global(.search-hit-count),
     .search-panel :global(.search-hit-date) {
-      color: var(--risk-ink, var(--ink-soft));
+      color: var(--ink-soft);
       font-size: 0.8125rem;
       white-space: nowrap;
     }
@@ -463,7 +451,7 @@ const customLogos = getCustomLogoMap(entidades);
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
-      color: var(--ink-soft);
+      color: var(--risk-ink, var(--ink-soft));
       font-size: 0.75rem;
       font-weight: 600;
       white-space: nowrap;
