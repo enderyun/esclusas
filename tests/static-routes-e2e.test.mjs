@@ -536,6 +536,13 @@ test('the built site serves every static route without JavaScript, under a stric
     const textOf = async (locator) => (await locator.innerText()).trim();
     /** The text of a node in document order, as a screen reader announces it: no layout, no CSS casing. */
     const spokenTextOf = async (locator) => (await locator.textContent()).replace(/\s+/g, ' ').trim();
+    /** True when a sighted reader can see the text: innerText also returns clipped, screen-reader-only text. */
+    const showsText = async (scope, text) => {
+      const match = scope.getByText(text, { exact: true });
+      if ((await match.count()) !== 1) return false;
+      const box = await match.boundingBox();
+      return Boolean(box && box.width > 20 && box.height > 10);
+    };
     const open = async (page, path) => {
       const response = await page.goto(`${baseUrl}${path}`, { waitUntil: 'load' });
       assert.equal(response.status(), 200, path);
@@ -652,15 +659,18 @@ test('the built site serves every static route without JavaScript, under a stric
       const filterNavigation = page.getByRole('navigation', { name: 'Filtros del registro' });
       assert.deepEqual(sorted(await hrefsOf(filterNavigation.locator('a'))), sorted(oracle.filters.map((filter) => filter.path)));
 
-      // Each table row stays single-line: date, entity (+ status when not confirmed), exposed data, and risk.
-      // Full incident titles and status remain available to screen readers while detailed prose lives in subsections.
+      // Each row shows the date, the entity, what happened, the exposed data, the risk, and the status when not confirmed.
       for (const incidente of oracle.incidentes) {
         const entidad = oracle.entidadOf(incidente);
         const entry = page.locator(`main article:has(:is(h2, h3) a[href="${incidentPath(incidente)}"])`);
         const text = await textOf(entry);
         const spoken = await spokenTextOf(entry);
         assert.ok(text.includes(entidad.nombre), `${incidente.id}: expected "${entidad.nombre}" in its row`);
-        assert.ok(spoken.includes(incidente.titulo), `${incidente.id}: expected "${incidente.titulo}" in spoken row text`);
+        assert.ok(
+          spoken.includes(`${entidad.nombre}: ${incidente.titulo}`),
+          `${incidente.id}: expected the entity and the title, separated, in spoken row text ("${spoken}")`,
+        );
+        assert.equal(await showsText(entry, incidente.titulo), true, `${incidente.id}: expected "${incidente.titulo}" visible in its row`);
         assert.ok(spoken.includes(ESTADO_TEXT[incidente.estado]), `${incidente.id}: expected "${ESTADO_TEXT[incidente.estado]}" in spoken row text`);
         for (const dato of incidente.datos_expuestos) {
           const expected = DATO_TEXT[dato].toLowerCase();
@@ -1010,6 +1020,10 @@ test('the built site serves every static route without JavaScript, under a stric
       assert.deepEqual(entityLinks, ['/entidad/autoridad-tramites-ficticia/']);
       const incidentLinks = await hrefsOf(strict.locator('[data-search-incidents-list] a'));
       assert.ok(incidentLinks.includes('/incidente/2024-06-autoridad-tramites-expedientes/'));
+      for (const incidente of oracle.incidentes.filter((item) => incidentLinks.includes(incidentPath(item)))) {
+        const hit = strict.locator(`[data-search-incidents-list] a[href="${incidentPath(incidente)}"]`);
+        assert.equal(await showsText(hit, incidente.titulo), true, `${incidente.id}: expected its title visible in the search results`);
+      }
 
       // Custom WebP entity logo renders in the live search dropdown, directory table, and entity profile.
       const searchLogo = strict.locator('[data-search-entities-list] img[data-hit-logo]').first();

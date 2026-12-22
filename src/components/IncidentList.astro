@@ -103,7 +103,8 @@ const statusClassOf = (estado: ExportedIncident['estado']) => {
                               {showEntity ? (
                                 <>
                                   {entidad.nombre}
-                                  <span class="visually-hidden">: {incidente.titulo}</span>
+                                  <span class="visually-hidden">: </span>
+                                  <span class="tl-title">{incidente.titulo}</span>
                                 </>
                               ) : (
                                 incidente.titulo
@@ -298,9 +299,8 @@ const statusClassOf = (estado: ExportedIncident['estado']) => {
 
     .tl-text {
       display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 0.125rem 0.875rem;
+      flex-direction: column;
+      gap: 0.125rem;
       min-inline-size: 0;
     }
 
@@ -316,6 +316,12 @@ const statusClassOf = (estado: ExportedIncident['estado']) => {
       text-decoration: none;
     }
 
+    .tl-title {
+      display: block;
+      font-weight: 400;
+      text-wrap: pretty;
+    }
+
     .tl-entity::after {
       position: absolute;
       inset: 0;
@@ -325,7 +331,7 @@ const statusClassOf = (estado: ExportedIncident['estado']) => {
     .tl-data {
       margin: 0;
       color: var(--ink-soft);
-      font-size: 0.9375rem;
+      font-size: 0.875rem;
     }
 
     .tl-flags {
@@ -437,14 +443,6 @@ const statusClassOf = (estado: ExportedIncident['estado']) => {
         padding: 0.6875rem 0.625rem;
       }
 
-      .tl-text {
-        flex-direction: column;
-        gap: 0.125rem;
-      }
-
-      .tl-data {
-        font-size: 0.875rem;
-      }
     }
 
     @media (forced-colors: active) {

@@ -118,8 +118,8 @@ const customLogos = getCustomLogoMap(entidades);
           <a class="search-hit search-hit-incident" href="#" data-hit-link>
             <span class="search-hit-body">
               <strong class="search-hit-name" data-hit-entity></strong>
+              <span class="search-hit-title" data-hit-title></span>
               <span class="search-hit-meta" data-hit-data></span>
-              <span class="visually-hidden" data-hit-title></span>
             </span>
             <span class="search-hit-end">
               <span class="search-hit-date" data-hit-date></span>
@@ -425,6 +425,12 @@ const customLogos = getCustomLogoMap(entidades);
       line-height: 1.3;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+
+    .search-panel :global(.search-hit-title) {
+      font-size: 0.875rem;
+      line-height: 1.35;
+      text-wrap: pretty;
     }
 
     .search-panel :global(.search-hit-meta) {
