@@ -238,7 +238,8 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
       white-space: normal;
     }
 
-    .directory tbody tr:nth-child(odd) > * {
+    /* Stripe visible rows only; :where() keeps the specificity below the hover rules. */
+    .directory tbody tr:nth-child(odd of :where(:not([hidden]))) > * {
       background: var(--band);
     }
 
@@ -401,7 +402,7 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
         border-radius: 0.625rem;
       }
 
-      .directory tbody tr:nth-child(odd) {
+      .directory tbody tr:nth-child(odd of :where(:not([hidden]))) {
         background: var(--band);
       }
 
@@ -412,7 +413,7 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
       }
 
       .directory tbody tr > *,
-      .directory tbody tr:nth-child(odd) > *,
+      .directory tbody tr:nth-child(odd of :where(:not([hidden]))) > *,
       .directory tbody tr:hover > * {
         padding: 0;
         border-radius: 0;

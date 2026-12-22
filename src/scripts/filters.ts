@@ -44,6 +44,12 @@ function syncSortSelectState(select: HTMLSelectElement | null, defaultSort: stri
   select.classList.toggle('is-active', Boolean(select.value && select.value !== defaultSort));
 }
 
+/** Sentence that names the selected sort, so reordering the same number of rows still changes the live region. */
+function sortStatus(select: HTMLSelectElement | null): string {
+  const label = select?.selectedOptions[0]?.label;
+  return label ? ` Orden: ${label}.` : '';
+}
+
 function syncChildrenOrder(parent: Element, ordered: readonly Element[]): void {
   const sameOrder =
     parent.children.length === ordered.length && ordered.every((node, index) => parent.children[index] === node);
@@ -101,7 +107,6 @@ function initIncidentFilters(): void {
       entityType: el.dataset.entityType ?? '',
       exposed: new Set((el.dataset.exposed ?? '').split(',').filter(Boolean)),
       group,
-      groupList: group?.querySelector<HTMLOListElement>('ol.tl-list') ?? null,
     };
   });
   const yearGroups = [...section.querySelectorAll<HTMLElement>('[data-year-group]')].map((el) => ({
@@ -130,6 +135,7 @@ function initIncidentFilters(): void {
 
   const selects = [yearSelect, riskSelect, typeSelect, dataSelect];
   const selectedSort = (): IncidentSort => (isIncidentSort(sortSelect?.value) ? sortSelect.value : defaultSort);
+  let appliedSort = selectedSort();
 
   const syncActiveStyles = () => {
     for (const select of selects) {
@@ -236,6 +242,8 @@ function initIncidentFilters(): void {
     }
 
     applyOrder(sort, visibleGroups, visibleCount);
+    const announceSort = sort !== appliedSort || sort !== defaultSort;
+    appliedSort = sort;
 
     const hasAnyFilter = Boolean(values.anio || values.riesgo || values.tipo || values.dato || values.orden);
     if (countEl) countEl.textContent = formatNumber(visibleCount);
@@ -245,7 +253,7 @@ function initIncidentFilters(): void {
       statusEl.textContent =
         visibleCount === 0
           ? 'Ningún incidente coincide con los filtros seleccionados.'
-          : `${countLabel(visibleCount, 'incidente visible', 'incidentes visibles')}.`;
+          : `${countLabel(visibleCount, 'incidente visible', 'incidentes visibles')}.${announceSort ? sortStatus(sortSelect) : ''}`;
     }
 
     if (syncUrl && !lockedDim) {
@@ -331,6 +339,7 @@ function initEntityFilters(): void {
 
   const selects = [typeSelect, sectorSelect, riskSelect];
   const selectedSort = (): EntitySort => (isEntitySort(sortSelect?.value) ? sortSelect.value : defaultSort);
+  let appliedSort = selectedSort();
 
   let statusTimer: ReturnType<typeof setTimeout> | undefined;
   const announceStatus = (message: string, immediate: boolean) => {
@@ -392,6 +401,8 @@ function initEntityFilters(): void {
         sortedRows.map((row) => row.el),
       );
     }
+    const announceSort = sort !== appliedSort || sort !== defaultSort;
+    appliedSort = sort;
 
     const hasAnyFilter = Boolean(
       values.q || values.tipo || values.sector || values.riesgo || values.reincidente || values.orden,
@@ -406,7 +417,7 @@ function initEntityFilters(): void {
           ? values.q
             ? 'Ninguna entidad coincide con la búsqueda o los filtros seleccionados.'
             : 'Ninguna entidad coincide con los filtros seleccionados.'
-          : `${countLabel(visibleCount, 'entidad visible', 'entidades visibles')}.`;
+          : `${countLabel(visibleCount, 'entidad visible', 'entidades visibles')}.${announceSort ? sortStatus(sortSelect) : ''}`;
       announceStatus(message, immediateStatus);
     }
 

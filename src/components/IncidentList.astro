@@ -212,6 +212,11 @@ const statusClassOf = (estado: ExportedIncident['estado']) => {
       height: 1.5rem;
     }
 
+    /* A single visible row has nothing to connect (year groups still join the year tick to the dot). */
+    .tl-flat-list > li:nth-child(1 of :not([hidden])):nth-last-child(1 of :not([hidden])) .tl-rail::before {
+      display: none;
+    }
+
     .tl-year-label {
       grid-column: 1;
       justify-self: end;
@@ -224,7 +229,7 @@ const statusClassOf = (estado: ExportedIncident['estado']) => {
       line-height: 1.4;
     }
 
-    .tl-year + .tl-year .tl-year-label {
+    .tl-year:not([hidden]) ~ .tl-year:not([hidden]) .tl-year-label {
       padding-block-start: 1.5rem;
     }
 
@@ -236,7 +241,7 @@ const statusClassOf = (estado: ExportedIncident['estado']) => {
       border-block-start: 1.5px solid var(--rule-tick);
     }
 
-    .tl-year + .tl-year .tl-tick {
+    .tl-year:not([hidden]) ~ .tl-year:not([hidden]) .tl-tick {
       margin-block-start: 2.125rem;
     }
 

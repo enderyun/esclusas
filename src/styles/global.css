@@ -103,7 +103,7 @@
     --rule: light-dark(#94a3b8, #64748b);
     --ink-soft: light-dark(#1e293b, #e2e8f0);
     --ink-faint: light-dark(#334155, #cbd5e1);
-    scrollbar-color: light-dark(#000000 #ffffff, #ffffff #000000);
+    scrollbar-color: light-dark(#000000, #ffffff) light-dark(#ffffff, #000000);
   }
 }
 

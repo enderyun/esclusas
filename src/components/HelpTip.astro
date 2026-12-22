@@ -4,7 +4,10 @@ interface Props {
   id: string;
   /** Short term being explained, used for the accessible button label. */
   term: string;
-  /** Concise Spanish definition displayed on hover or keyboard focus. */
+  /**
+   * Concise Spanish definition. Activating the button toggles it as a native popover;
+   * browsers without the Popover API show it on hover or keyboard focus instead.
+   */
   text: string;
   /** Align bubble to the right edge when placed near the right side of a container. */
   align?: 'center' | 'start' | 'end';
@@ -122,6 +125,18 @@ const { id, term, text, align = 'center' } = Astro.props;
       }
     }
 
+    /*
+     * Popover API without anchor positioning: a top-layer element cannot be placed next to its trigger
+     * in CSS alone, so dock it to the viewport bottom instead of the centered browser default.
+     */
+    @supports selector(:popover-open) and (not (position-area: block-start)) {
+      .help-tip-bubble[popover] {
+        position: fixed;
+        inset: auto 0 1rem;
+        margin: 0 auto;
+      }
+    }
+
     /* Fallback for pre-Popover browsers: positioned tooltip with hover bridge (WCAG 1.4.13). */
     @supports not selector(:popover-open) {
       .help-tip-bubble {
@@ -160,11 +175,11 @@ const { id, term, text, align = 'center' } = Astro.props;
 
     @media (pointer: coarse) {
       .help-tip {
-        margin-inline-start: 0.75rem;
+        margin-inline-start: 0.875rem;
       }
 
       .help-tip-trigger::after {
-        inset: -0.6875rem;
+        inset: -0.8125rem;
       }
     }
   }

@@ -876,9 +876,48 @@ test('the built site serves every static route without JavaScript, under a stric
         });
       });
       const strict = await context.newPage();
+      const pendingRequests = new Set();
+      let notifySettled = null;
+      const onRequestSettled = (request) => {
+        pendingRequests.delete(request);
+        if (pendingRequests.size === 0 && notifySettled) {
+          const done = notifySettled;
+          notifySettled = null;
+          done();
+        }
+      };
+      const waitForInFlightRequests = async (timeoutMs = 5_000) => {
+        // Let Chromium run post-load lazy-image and Speculation-Rules ticks, then drain started
+        // requests so moving to the next route never cancels valid in-flight subresources.
+        const deadline = Date.now() + timeoutMs;
+        await strict.evaluate(
+          () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))),
+        );
+        while (pendingRequests.size > 0 && Date.now() < deadline) {
+          await new Promise((done) => {
+            const finish = () => {
+              clearTimeout(timer);
+              done();
+            };
+            const timer = setTimeout(() => {
+              if (notifySettled === finish) notifySettled = null;
+              done();
+            }, Math.max(1, deadline - Date.now()));
+            notifySettled = finish;
+          });
+          if (pendingRequests.size === 0 && Date.now() < deadline) {
+            await strict.evaluate(() => new Promise((done) => requestAnimationFrame(() => done())));
+          }
+        }
+      };
+      strict.on('request', (request) => pendingRequests.add(request));
+      strict.on('requestfinished', onRequestSettled);
       strict.on('console', (message) => events.console.push({ url: strict.url(), type: message.type(), text: message.text() }));
       strict.on('pageerror', (error) => events.pageErrors.push({ url: strict.url(), error: String(error) }));
-      strict.on('requestfailed', (request) => events.failedRequests.push({ url: request.url(), error: request.failure()?.errorText }));
+      strict.on('requestfailed', (request) => {
+        events.failedRequests.push({ url: request.url(), error: request.failure()?.errorText });
+        onRequestSettled(request);
+      });
       strict.on('response', (response) => {
         if (response.status() >= 400) events.badResponses.push({ url: response.url(), status: response.status() });
       });
@@ -887,6 +926,7 @@ test('the built site serves every static route without JavaScript, under a stric
         await open(strict, route);
         const rules = await strict.evaluate(() => [...document.styleSheets].reduce((total, sheet) => total + sheet.cssRules.length, 0));
         assert.ok(rules > 0, `${route}: expected the external stylesheet to apply under the CSP`);
+        await waitForInFlightRequests();
       }
       const visited = structuredClone(events);
 
@@ -895,6 +935,7 @@ test('the built site serves every static route without JavaScript, under a stric
       const notFound = await strict.goto(missing, { waitUntil: 'load' });
       assert.equal(notFound.status(), 404);
       assert.equal(await strict.locator('h1').count(), 1);
+      await waitForInFlightRequests();
       const notFoundEvents = {
         violations: events.violations.slice(visited.violations.length),
         console: events.console.slice(visited.console.length),
@@ -1472,6 +1513,234 @@ test('the built site serves every static route without JavaScript, under a stric
         ['require-trusted-types-for|trusted-types-sink|enforce', 'style-src-elem|inline|enforce'],
         'Expected the collector to report both Trusted Types script-sink and inline style violations',
       );
+    });
+
+    await t.test('high contrast scrollbar colors invert with the color scheme', async () => {
+      for (const [colorScheme, expected] of [
+        ['light', 'rgb(0, 0, 0) rgb(255, 255, 255)'],
+        ['dark', 'rgb(255, 255, 255) rgb(0, 0, 0)'],
+      ]) {
+        const contrastContext = await browser.newContext({ contrast: 'more', colorScheme });
+        const contrastPage = await contrastContext.newPage();
+        await open(contrastPage, '/');
+        assert.equal(
+          await contrastPage.evaluate(() => getComputedStyle(document.documentElement).scrollbarColor),
+          expected,
+          `High contrast ${colorScheme} scheme must apply its own scrollbar colors`,
+        );
+        await contrastContext.close();
+      }
+    });
+
+    await t.test('the help tooltip has a 44px touch target and stays placed with and without anchor positioning', async () => {
+      const tipRoute = '/incidente/2024-06-autoridad-tramites-expedientes/';
+      for (const anchored of [true, false]) {
+        const label = anchored ? 'with anchor positioning' : 'without anchor positioning';
+        const touchContext = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+        if (!anchored) {
+          // Renaming the property makes Chromium treat it as unknown, in both @supports conditions and declarations.
+          await touchContext.route('**/*.css', async (route) => {
+            const response = await route.fetch();
+            await route.fulfill({ response, body: (await response.text()).replaceAll('position-area', 'x-position-area') });
+          });
+        }
+        const touchPage = await touchContext.newPage();
+        await open(touchPage, tipRoute);
+        assert.equal(await touchPage.evaluate(() => matchMedia('(pointer: coarse)').matches), true, 'Expected a coarse pointer');
+        const trigger = touchPage.locator('button[aria-label="¿Qué significa Copia archivada?"]').first();
+        const hitArea = await trigger.evaluate((button) => {
+          const area = getComputedStyle(button, '::after');
+          return { width: parseFloat(area.width), height: parseFloat(area.height) };
+        });
+        assert.ok(hitArea.width >= 44 && hitArea.height >= 44, `Expected a 44x44px touch target, got ${hitArea.width}x${hitArea.height}`);
+
+        const bubble = touchPage.locator(`#${await trigger.getAttribute('popovertarget')}`);
+        assert.equal(await bubble.isVisible(), false, `Tooltip starts hidden ${label}`);
+        await trigger.click();
+        const bubbleBox = await bubble.boundingBox();
+        const triggerBox = await trigger.boundingBox();
+        assert.ok(bubbleBox && triggerBox, `Tooltip opens on activation ${label}`);
+        assert.ok(
+          bubbleBox.x >= 0 && bubbleBox.x + bubbleBox.width <= 375 && bubbleBox.y >= 0 && bubbleBox.y + bubbleBox.height <= 812,
+          `Tooltip must fit in the viewport ${label}: ${JSON.stringify(bubbleBox)}`,
+        );
+        if (anchored) {
+          const gap = Math.max(triggerBox.y - (bubbleBox.y + bubbleBox.height), bubbleBox.y - (triggerBox.y + triggerBox.height));
+          assert.ok(gap >= 0 && gap <= 16, `Tooltip must sit next to its trigger, got a ${gap}px gap`);
+        } else {
+          const bottomGap = 812 - (bubbleBox.y + bubbleBox.height);
+          assert.ok(bottomGap >= 8 && bottomGap <= 24, `Tooltip must dock to the viewport bottom ${label}, got a ${bottomGap}px gap`);
+        }
+        await touchPage.keyboard.press('Escape');
+        assert.equal(await bubble.isVisible(), false, `Tooltip dismisses on Escape ${label}`);
+        await trigger.click();
+        assert.equal(await bubble.isVisible(), true, `Tooltip reopens ${label}`);
+        await touchPage.mouse.click(180, 120);
+        assert.equal(await bubble.isVisible(), false, `Tooltip light-dismisses ${label}`);
+        await touchContext.close();
+      }
+    });
+
+    await t.test('filtered timelines keep clean spacing and rails, and every sort change is announced', async () => {
+      const uiContext = await browser.newContext();
+      const ui = await uiContext.newPage();
+      const boxOfRail = (locator) =>
+        locator.evaluate((rail) => {
+          const line = getComputedStyle(rail, '::before');
+          return { display: line.display, bottom: rail.getBoundingClientRect().top + parseFloat(line.top) + parseFloat(line.height) };
+        });
+
+      // Hidden year groups must not change the spacing of the first visible year.
+      await open(ui, '/incidentes/');
+      const yearHead = (year) =>
+        ui.locator(`[data-year-group][data-year="${year}"]`).evaluate((group) => ({
+          label: getComputedStyle(group.querySelector('.tl-year-label')).paddingTop,
+          tick: getComputedStyle(group.querySelector('.tl-tick')).marginTop,
+        }));
+      const firstYearHead = await yearHead('2026');
+      const laterYearHead = await yearHead('2024');
+      assert.notDeepEqual(laterYearHead, firstYearHead, 'A later visible year keeps its extra spacing');
+      const incidentForm = ui.locator('[data-incident-filters]');
+      const incidentStatus = incidentForm.locator('[data-filter-status]');
+      const incidentSort = incidentForm.locator('[data-filter-sort]');
+      await incidentForm.locator('[data-filter-select="anio"]').selectOption('2024');
+      assert.deepEqual(await yearHead('2024'), firstYearHead, 'The first visible year must align like the first year of the full list');
+
+      // A single visible incident: its rail ends at the dot in year groups and disappears in the flat list.
+      const visibleRow = ui.locator('[data-incident-row]:not([hidden])');
+      assert.equal(await visibleRow.count(), 1);
+      const chronoRail = await boxOfRail(visibleRow.locator('.tl-rail'));
+      const chronoDot = await visibleRow.locator('.tl-level').boundingBox();
+      assert.ok(
+        chronoRail.bottom <= chronoDot.y + chronoDot.height + 1,
+        `The rail must end at the last dot (rail ${chronoRail.bottom}px, dot ${chronoDot.y + chronoDot.height}px)`,
+      );
+      await incidentSort.selectOption('riesgo');
+      assert.equal(await visibleRow.count(), 1);
+      assert.equal((await boxOfRail(visibleRow.locator('.tl-rail'))).display, 'none', 'A single flat row must not draw a rail');
+      await incidentForm.locator('[data-filter-select="anio"]').selectOption('2025');
+      assert.equal(await visibleRow.count(), 2);
+      assert.equal((await boxOfRail(visibleRow.first().locator('.tl-rail'))).display, 'block', 'Two flat rows stay connected by the rail');
+
+      // Every sort change must produce a distinct announcement, even when the visible count stays the same.
+      const announced = [];
+      for (const sort of ['nombre-asc', 'nombre-desc', 'antiguo', 'reciente']) {
+        await incidentSort.selectOption(sort);
+        announced.push(await textOf(incidentStatus));
+      }
+      assert.deepEqual(announced, [
+        '2 incidentes visibles. Orden: Entidad (A-Z).',
+        '2 incidentes visibles. Orden: Entidad (Z-A).',
+        '2 incidentes visibles. Orden: Más antiguos.',
+        '2 incidentes visibles. Orden: Más recientes.',
+      ]);
+      await incidentForm.locator('[data-filter-select="anio"]').selectOption('2024');
+      assert.equal(await textOf(incidentStatus), '1 incidente visible.', 'The default sort is not repeated on filter changes');
+
+      await uiContext.close();
+    });
+
+    await t.test('the entity directory stripes only visible rows and announces every sort change', async () => {
+      const uiContext = await browser.newContext();
+      const ui = await uiContext.newPage();
+      for (const [width, target] of [[1280, 'cell'], [375, 'row']]) {
+        await ui.setViewportSize({ width, height: 900 });
+        await open(ui, '/entidades/');
+        const entityForm = ui.locator('[data-entity-filters]');
+        const entitySort = entityForm.locator('[data-filter-sort]');
+        const visibleBackgrounds = () =>
+          ui
+            .locator('[data-entity-row]:not([hidden])')
+            .evaluateAll((rows, kind) => rows.map((row) => getComputedStyle(kind === 'cell' ? row.cells[0] : row).backgroundColor), target);
+        const [band, plain] = await visibleBackgrounds();
+        assert.notEqual(band, plain, `${width}px: expected alternating rows`);
+        await entityForm.locator('[data-filter-select="riesgo"]').selectOption('alto');
+        assert.deepEqual(await visibleBackgrounds(), [band], `${width}px: a lone visible row takes the first stripe`);
+        await entityForm.locator('[data-filter-select="riesgo"]').selectOption('');
+        await entityForm.locator('[data-filter-select="tipo"]').selectOption('publica');
+        assert.deepEqual(await visibleBackgrounds(), [band, plain], `${width}px: filtered rows must keep alternating`);
+        await ui.locator('[data-entity-row]:not([hidden])').first().hover();
+        assert.notEqual((await visibleBackgrounds())[0], band, `${width}px: hover must still highlight a striped row`);
+
+        await entitySort.selectOption('reciente');
+        const recent = await textOf(entityForm.locator('[data-filter-status]'));
+        await entitySort.selectOption('antiguo');
+        const oldest = await textOf(entityForm.locator('[data-filter-status]'));
+        assert.deepEqual([recent, oldest], [
+          '2 entidades visibles. Orden: Más recientes.',
+          '2 entidades visibles. Orden: Menos recientes.',
+        ]);
+      }
+      await uiContext.close();
+    });
+
+    await t.test('the home search returns focus on Escape and renders a pre-filled query once the index loads', async () => {
+      const uiContext = await browser.newContext();
+      const ui = await uiContext.newPage();
+
+      // Escape inside the results returns focus to the input without reopening the panel.
+      await open(ui, '/');
+      const searchInput = ui.locator('[data-search-input]');
+      const searchPanel = ui.locator('[data-search-panel]');
+      await searchInput.fill('tramites');
+      await searchPanel.waitFor({ state: 'visible' });
+      await ui.locator('[data-search-entities-list] a').first().focus();
+      await ui.keyboard.press('Escape');
+      assert.equal(await searchPanel.isVisible(), false, 'Escape must close the results');
+      assert.equal(await ui.evaluate(() => document.activeElement?.id), 'buscador-esclusas', 'Escape must return focus to the search input');
+      assert.equal(await searchInput.inputValue(), 'tramites', 'Escape from the results keeps the query');
+      await uiContext.close();
+
+      // Home search with a pre-filled query (as after a form restore) and a slow index.
+      const slowContext = await browser.newContext();
+      let releaseIndex;
+      const indexGate = new Promise((done) => {
+        releaseIndex = done;
+      });
+      await slowContext.route('**/datos/incidentes.json', async (route) => {
+        await indexGate;
+        await route.continue();
+      });
+      const slow = await slowContext.newPage();
+      await open(slow, '/');
+      const slowInput = slow.locator('[data-search-input]');
+      const slowPanel = slow.locator('[data-search-panel]');
+      const indexLoaded = slow.waitForResponse('**/datos/incidentes.json');
+      await slowInput.evaluate((input) => {
+        input.value = 'clinica';
+      });
+      await slowInput.focus();
+      assert.equal(await slowPanel.isVisible(), false, 'The panel must not open empty while the index loads');
+      // Leaving the field before the index arrives must not open the panel behind the reader.
+      await slowInput.blur();
+      releaseIndex();
+      await (await indexLoaded).finished();
+      await slow.waitForTimeout(200);
+      assert.equal(await slowPanel.isVisible(), false, 'The panel must stay closed when the input lost focus during the load');
+      await slowInput.focus();
+      await slowPanel.waitFor({ state: 'visible' });
+      assert.deepEqual(await hrefsOf(slow.locator('[data-search-entities-list] a')), ['/entidad/clinica-bahia-azul/']);
+
+      // The same slow load, keeping focus: results appear without typing again.
+      let releaseSecond;
+      const secondGate = new Promise((done) => {
+        releaseSecond = done;
+      });
+      await slowContext.unroute('**/datos/incidentes.json');
+      await slowContext.route('**/datos/incidentes.json', async (route) => {
+        await secondGate;
+        await route.continue();
+      });
+      await open(slow, '/');
+      await slowInput.evaluate((input) => {
+        input.value = 'clinica';
+      });
+      await slowInput.focus();
+      assert.equal(await slowPanel.isVisible(), false, 'The panel must not open empty while the index loads');
+      releaseSecond();
+      await slowPanel.waitFor({ state: 'visible' });
+      assert.deepEqual(await hrefsOf(slow.locator('[data-search-entities-list] a')), ['/entidad/clinica-bahia-azul/']);
+      await slowContext.close();
     });
 
     await t.test('axe finds no WCAG 2.1 A or AA violation on any route or open search dropdown', async () => {
