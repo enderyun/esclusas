@@ -111,6 +111,11 @@ const correcciones = incidente.correcciones ?? [];
     </dl>
   </section>
 
+  <section class="section callout">
+    <h2>Recomendaciones</h2>
+    <RecordText text={incidente.recomendaciones} />
+  </section>
+
   <section class="section">
     <h2>Cronología</h2>
     <ol class="timeline" role="list">
@@ -132,11 +137,6 @@ const correcciones = incidente.correcciones ?? [];
   <section class="section">
     <h2>Respuesta de la entidad</h2>
     <RecordText text={incidente.respuesta_entidad} />
-  </section>
-
-  <section class="section callout">
-    <h2>Recomendaciones</h2>
-    <RecordText text={incidente.recomendaciones} />
   </section>
 
   <section class="section">

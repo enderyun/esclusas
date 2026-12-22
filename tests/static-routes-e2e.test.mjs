@@ -803,6 +803,11 @@ test('the built site serves every static route without JavaScript, under a stric
         const historySection = await textOf(main.locator('section:has(> h2:text-is("Historial de la ficha"))'));
         assert.ok(historySection.includes('Última revisión editorial'), `${route}: expected revision date in Historial de la ficha`);
         for (const correccion of incidente.correcciones ?? []) {
+        assert.deepEqual(
+          headings.slice(0, 2),
+          ['Ficha del incidente', 'Recomendaciones'],
+          `${route}: what an affected person can do must follow the key facts`,
+        );
           assert.ok(historySection.includes(correccion.descripcion), `${route}: expected the correction "${correccion.descripcion}" in Historial de la ficha`);
           assert.ok((await main.locator(`time[datetime="${correccion.fecha}"]`).count()) >= 1, `${route}: correction date`);
         }
