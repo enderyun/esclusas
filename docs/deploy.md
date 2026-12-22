@@ -12,14 +12,14 @@ This guide covers the first production launch and ongoing operations of **Esclus
 
 ## 1. Overview and Cloudflare to AWS service mapping
 
-Esclusas v1 is 100% prerendered and served as static assets (`runWorkerFirst: false`, `notFoundHandling: "404-page"` in `cloudflare.config.ts`). Every Cloudflare component used at launch maps directly to an AWS concept:
+Esclusas v1 is 100% prerendered and served as static assets (`workersDev: false`, `previewUrls: false`, `runWorkerFirst: false`, `notFoundHandling: "404-page"` in `cloudflare.config.ts`). Setting `workersDev: false` and `previewUrls: false` disables public `*.workers.dev` and preview URLs so the site is reachable only through `esclusas.org`. Every Cloudflare component used at launch maps directly to an AWS concept:
 
 | Cloudflare piece | AWS equivalent | Role in Esclusas |
 | :--- | :--- | :--- |
 | Cloudflare Dashboard | AWS Management Console | Account administration, Registrar, DNS, Workers, and WAF controls |
 | Cloudflare Registrar and DNS | Route 53 Domains and Hosted Zone | Registration and authoritative DNS for `esclusas.org` with free `.org` WHOIS redaction |
 | Workers Static Assets | S3 + CloudFront | Serves all prerendered HTML, CSS, JS, images, and open data exports with free unlimited requests and bandwidth |
-| `public/_headers` | CloudFront Response Headers Policy | Applies security headers across `/*` and scopes `Access-Control-Allow-Origin: *` plus `Content-Type` to `/datos/incidentes.json`, `/datos/incidentes.csv`, and `/rss.xml` |
+| `public/_headers` | CloudFront Response Headers Policy | Applies security headers across `/*` (including Trusted Types CSP, COOP `same-origin`, CORP `same-origin`), `Speculation-Rules` on HTML routes only, static asset `Cache-Control` (`public, max-age=86400, stale-while-revalidate=604800`), and scopes `Access-Control-Allow-Origin: *`, `Cross-Origin-Resource-Policy: cross-origin`, and `Content-Type` to `/datos/incidentes.json`, `/datos/incidentes.csv`, and `/rss.xml` |
 | Custom Domain TLS | ACM + Route 53 Alias | Automatically provisions the DNS record and TLS certificate when attaching `esclusas.org` to the `esclusas` Worker |
 | Cloudflare WAF | AWS WAF | Baseline managed security rules and perimeter protection |
 | `cf` CLI (`cloudflare.config.ts`) | AWS SAM CLI | Local `workerd` preview (`pnpm preview`), dry-run packaging (`pnpm exec cf deploy --prebuilt --dry-run`), and prebuilt deployment (`pnpm exec cf deploy --prebuilt`) |
@@ -90,18 +90,23 @@ The first successful run of `deploy.yml` creates the `esclusas` Worker in Cloudf
 ### HSTS policy at launch
 `public/_headers` serves `Strict-Transport-Security: max-age=31536000; includeSubDomains` without `preload`. Keep `preload` off until `esclusas.org` and any future subdomains have been verified stable over time, because removal from browser preload lists takes months.
 
-## 5. Cloudflare WAF baseline (equivalent to AWS WAF)
+## 5. Cloudflare WAF and edge hardening baseline (equivalent to AWS WAF and CloudFront/Route 53 controls)
 
-Esclusas serves both human-facing HTML pages and public machine-readable data. Configure WAF protections so perimeter defense does not break open data access:
+Esclusas serves both human-facing HTML pages and public machine-readable data. Configure perimeter and TLS/DNS controls so hardening does not break open data access or our strict CSP:
 
 - **Keep baseline managed security rules active** for standard protocol and exploit protection.
-- **Do not block automated readers or crawlers** on open data and discovery endpoints:
+- **Do not block automated readers, browsers, or crawlers** on public data, discovery, and prefetch endpoints:
   - `/datos/incidentes.json`
   - `/datos/incidentes.csv`
   - `/rss.xml`
+  - `/speculation-rules.json`
   - `/robots.txt`
   - `/sitemap-index.xml`
 - **Test Bot Fight Mode (or Super Bot Fight Mode) before leaving it enabled.** Aggressive bot challenges can intercept non-browser clients and break `curl`, `pnpm check:live`, open data scripts, and RSS feed readers. After toggling any bot rule, verify with `pnpm check:live https://esclusas.org` and an RSS client.
+- **Enable Always Use HTTPS** (`SSL/TLS > Edge Certificates`; CloudFront equivalent: Viewer Protocol Policy `Redirect HTTP to HTTPS`) so plain HTTP requests redirect to HTTPS at the edge.
+- **Set Minimum TLS Version to TLS 1.2** (`SSL/TLS > Edge Certificates`; CloudFront equivalent: security policy `TLSv1.2_2021`) to disable legacy TLS 1.0 and 1.1 handshakes.
+- **Enable Cloudflare DNSSEC** (`DNS > Settings`; Route 53 equivalent: DNSSEC signing). Because `esclusas.org` is registered on Cloudflare Registrar, Cloudflare publishes the DS record automatically.
+- **Keep Cloudflare Web Analytics automatic RUM injection disabled** (`Analytics & Logs > Web Analytics`; CloudWatch RUM equivalent). Automatic injection inserts `static.cloudflareinsights.com/beacon.min.js` into HTML responses, which violates our strict `script-src 'self'` CSP and our zero-tracker privacy declaration.
 
 ## 6. Post-deploy verification and ongoing operations
 
@@ -112,10 +117,11 @@ Run the live verifier after launch or after changing `public/_headers`, DNS, or 
 pnpm check:live https://esclusas.org
 ```
 
-`scripts/check-live.ts` verifies:
-- **HTML routes** (`/`, `/entidades/`, `/incidentes/`, `/datos/`, `/criterios/`, `/declaracion/`): HTTP 200, `text/html`, all baseline security headers matching `public/_headers` (including exact `Content-Security-Policy` directives), and no CORS wildcard leakage.
-- **Open data routes** (`/datos/incidentes.json`, `/datos/incidentes.csv`, `/rss.xml`): HTTP 200, expected `Content-Type`, `Access-Control-Allow-Origin: *`, baseline security headers, valid JSON schema (`esclusas/incidentes@1`), UTF-8 BOM + `id,url,` CSV header, and `<rss` XML payload.
-- **Discovery, redirects, and 404**: `/robots.txt` (`Sitemap:`), `/sitemap-index.xml`, trailing-slash redirect from `/declaracion` to `/declaracion/`, and HTTP 404 with `noindex` and baseline security headers on an unknown path.
+`scripts/check-live.ts` runs 14 route checks verifying:
+- **HTML routes (6 checks)** (`/`, `/entidades/`, `/incidentes/`, `/datos/`, `/criterios/`, `/declaracion/`): HTTP 200, `text/html`, all baseline security headers matching `public/_headers` (including exact `Content-Security-Policy` directives with `require-trusted-types-for 'script'; trusted-types 'none'`, `Cross-Origin-Opener-Policy: same-origin`, and `Cross-Origin-Resource-Policy: same-origin`), `Speculation-Rules: "/speculation-rules.json"`, and no CORS wildcard leakage.
+- **Open data routes (3 checks)** (`/datos/incidentes.json`, `/datos/incidentes.csv`, `/rss.xml`): HTTP 200, expected `Content-Type`, `Access-Control-Allow-Origin: *`, `Cross-Origin-Resource-Policy: cross-origin`, absence of `Speculation-Rules`, baseline security headers (including Trusted Types CSP and COOP), valid JSON schema (`esclusas/incidentes@1`), UTF-8 BOM + `id,url,` CSV header, and `<rss` XML payload.
+- **Speculation rules and static asset caching (1 check + `_headers` policy)**: `/speculation-rules.json` returns HTTP 200, `application/speculationrules+json`, a valid non-empty `prefetch` array, baseline security headers (`Cross-Origin-Resource-Policy: same-origin`, no CORS wildcard, and no `Speculation-Rules` header); `public/_headers` sets `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` on `/speculation-rules.json`, `/logos/*`, `/esclusas-mark.svg`, `/favicon.svg`, and `/favicon.ico`.
+- **Discovery, redirects, and 404 (4 checks)**: `/robots.txt` (`Sitemap:`, no `Speculation-Rules`), `/sitemap-index.xml` (no `Speculation-Rules`), trailing-slash redirect from `/declaracion` to `/declaracion/` with baseline security headers, and HTTP 404 with `noindex`, no CORS wildcard, and baseline security headers on an unknown path.
 - **CORS isolation**: against public hosts (such as `https://esclusas.org`), `check:live` automatically sends `Origin: https://example.org` to confirm CORS is enabled only on the three open data endpoints. Against local loopback targets (`localhost`, `127.0.0.1`, `[::1]`), it omits `Origin` by default because `astro preview` applies Vite's own loopback CORS policy; pass `--strict-cors-origin` to force the `Origin` header on loopback.
 
 ### Weekly source and archive link check (`.github/workflows/links.yml`)
@@ -143,5 +149,6 @@ pnpm check:live https://esclusas.org
 - [ ] GitHub `production` environment restricts deploys to `main` and contains `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 - [ ] First `deploy.yml` run succeeded and created the `esclusas` Worker.
 - [ ] Custom Domain `esclusas.org` is attached and serving valid TLS.
-- [ ] `SITE_URL` is set to `https://esclusas.org` and `pnpm check:live https://esclusas.org` passes all checks.
-- [ ] Cloudflare WAF baseline is verified not to block `/datos/*`, `/rss.xml`, `/robots.txt`, or `/sitemap-index.xml`.
+- [ ] `SITE_URL` is set to `https://esclusas.org` and `pnpm check:live https://esclusas.org` passes all 14 checks.
+- [ ] Cloudflare WAF baseline is verified not to block `/datos/*`, `/rss.xml`, `/speculation-rules.json`, `/robots.txt`, or `/sitemap-index.xml`.
+- [ ] Always Use HTTPS is enabled, Minimum TLS Version is set to TLS 1.2, DNSSEC is enabled, and Cloudflare Web Analytics automatic RUM injection is disabled.
