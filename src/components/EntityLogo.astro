@@ -4,7 +4,7 @@ import type { Entidad } from '../lib/schemas';
 
 interface Props {
   entidad: Pick<Entidad, 'id' | 'nombre' | 'tipo'>;
-  /** Visual size in CSS pixels: 24 in incident headers, 36 in directory tables, 48 on entity profiles. */
+  /** Visual size in CSS pixels: 24 in incident headers, 36 in directory tables and incident lists, 48 on entity profiles. */
   size?: 24 | 36 | 48;
   /** Defer offscreen logos in long tables while keeping above-the-fold logos eager. */
   loading?: 'eager' | 'lazy';

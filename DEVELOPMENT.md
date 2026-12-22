@@ -102,17 +102,16 @@ riesgo: alto
 titulo: Exposición de expedientes en portal de trámites
 resumen: Una configuración incorrecta dejó accesibles documentos de trámites ciudadanos en línea.
 hechos: |
-  El portal público de trámites permitió la descarga sin autenticación de formularios
-  almacenados en un directorio abierto hasta que el acceso fue restringido.
+  El portal público de trámites permitió la descarga sin autenticación de formularios almacenados en un directorio abierto.
+  El acceso fue restringido después del aviso.
 datos_expuestos:
   - cedula
   - contacto
 respuesta_entidad: |
-  La institución confirmó el cierre del directorio expuesto e informó la apertura de
-  una revisión interna.
+  La institución confirmó el cierre del directorio expuesto e informó la apertura de una revisión interna.
 recomendaciones: |
-  Desconfíe de llamadas o mensajes no solicitados que mencionen trámites previos y
-  verifique cualquier comunicación por los canales oficiales de la entidad.
+  - Desconfíe de llamadas o mensajes no solicitados que mencionen trámites previos.
+  - Verifique cualquier comunicación por los canales oficiales de la entidad.
 fuentes:
   - titulo: Comunicado oficial sobre revisión del portal de trámites
     url: https://ejemplo.gob.pa/comunicados/revision-portal
@@ -135,6 +134,7 @@ Campos adicionales opcionales en `src/lib/schemas.ts`:
 ### Reglas editoriales y técnicas clave
 
 - **Sin claves desconocidas ni fórmulas:** los esquemas usan objetos estrictos (`z.strictObject`). Los campos cortos exportados a CSV (`titulo`, `nombre`, `siglas`, `sector`, `medio`) no pueden comenzar por `=`, `+`, `-` ni `@`.
+- **Formato de los textos largos:** en `hechos`, `respuesta_entidad` y `recomendaciones`, cada línea del YAML se publica como un párrafo y las líneas seguidas que empiezan por `- ` forman una lista. No parta una oración en varias líneas ni use otra sintaxis Markdown.
 - **Unicidad de nombres de entidad:** `nombre`, `siglas` y `nombres_anteriores` deben ser únicos en todo el catálogo sin distinguir mayúsculas ni tildes.
 - **Coherencia de fechas:** todas las fechas usan formato ISO `YYYY-MM-DD` y deben cumplir `fecha_incidente <= fecha_publicacion <= fecha_revision <= hoy`. Las fechas de `fuentes` no pueden ser futuras, y las entradas de `correcciones` deben estar en orden cronológico dentro del rango `[fecha_publicacion, fecha_revision]`.
 - **Requisito para multinacionales:** si la entidad tiene `tipo: multinacional`, el campo `alcance_panama` es obligatorio y debe documentar el impacto concreto sobre personas en Panamá.

@@ -55,23 +55,24 @@
   --tooltip-bg: light-dark(#072357, #e2e8f0);
   --tooltip-ink: light-dark(#ffffff, #0b1120);
 
-  /* Risk levels grow stronger with severity; crimson is reserved for critical risk. */
-  --risk-bajo: light-dark(#6e8db5, #93b4dc);
-  --risk-medio: var(--blue);
-  --risk-alto: var(--navy);
-  --risk-critico: var(--crimson);
-  --gauge-empty: light-dark(#dce4f0, #2a3954);
-
-  --risk-critico-ink: light-dark(#a80c26, #ff99a8);
+  /* Risk scale: red, orange, yellow, blue. "ink" is readable text; "mark" fills the blocks, which always sit next to text. */
+  --risk-critico-ink: var(--crimson);
+  --risk-critico-mark: var(--crimson);
   --risk-critico-bg: light-dark(#fdf1f3, #3a1420);
   --risk-critico-border: light-dark(#f3c2cb, #7f293b);
-  --risk-alto-ink: light-dark(#072357, #dbeafe);
-  --risk-alto-bg: light-dark(#eef3fb, #172a4a);
-  --risk-alto-border: light-dark(#c5d6ee, #335383);
-  --risk-medio-ink: light-dark(#005293, #bae6fd);
-  --risk-medio-bg: light-dark(#eff6fc, #102a43);
-  --risk-medio-border: light-dark(#c4ddf2, #25527a);
-  --risk-bajo-bg: light-dark(#f4f6f9, #18233a);
+  --risk-alto-ink: light-dark(#ad4500, #ffa552);
+  --risk-alto-mark: light-dark(#ea6a0a, #ffa552);
+  --risk-alto-bg: light-dark(#fff4ea, #38200c);
+  --risk-alto-border: light-dark(#f5cfa8, #7a4a1c);
+  --risk-medio-ink: light-dark(#755800, #f7d154);
+  --risk-medio-mark: light-dark(#e0ac00, #f7d154);
+  --risk-medio-bg: light-dark(#fef9e3, #332a0a);
+  --risk-medio-border: light-dark(#ecd98a, #6f5c1a);
+  --risk-bajo-ink: var(--blue);
+  --risk-bajo-mark: light-dark(#2f7fc1, #7cc4fa);
+  --risk-bajo-bg: light-dark(#eff6fc, #102a43);
+  --risk-bajo-border: light-dark(#c4ddf2, #25527a);
+  --gauge-empty: light-dark(#dce4f0, #2a3954);
 
   --shadow-sm: light-dark(rgba(7, 35, 87, 0.04), rgba(0, 0, 0, 0.25));
   --shadow-md: light-dark(rgba(7, 35, 87, 0.1), rgba(0, 0, 0, 0.42));
@@ -274,7 +275,6 @@
   }
 
   .frame-read .lead,
-  .frame-read .prose,
   .frame-read > p:not([class]),
   .frame-read .section > :where(p, ul, ol):not([class]),
   .frame-read .subsection > p {
@@ -305,11 +305,6 @@
 
   .section > ul:not([class]) li::marker {
     color: var(--ink-faint);
-  }
-
-  /* Long texts of a record keep the line breaks of their source. */
-  .prose {
-    white-space: pre-line;
   }
 
   .subsection {
@@ -404,6 +399,35 @@
     text-box: trim-both cap alphabetic;
   }
 
+  /* One class per risk level, shared by every list, badge, and search result. */
+  .level-critico {
+    --risk-ink: var(--risk-critico-ink);
+    --risk-mark: var(--risk-critico-mark);
+    --risk-bg: var(--risk-critico-bg);
+    --risk-border: var(--risk-critico-border);
+  }
+
+  .level-alto {
+    --risk-ink: var(--risk-alto-ink);
+    --risk-mark: var(--risk-alto-mark);
+    --risk-bg: var(--risk-alto-bg);
+    --risk-border: var(--risk-alto-border);
+  }
+
+  .level-medio {
+    --risk-ink: var(--risk-medio-ink);
+    --risk-mark: var(--risk-medio-mark);
+    --risk-bg: var(--risk-medio-bg);
+    --risk-border: var(--risk-medio-border);
+  }
+
+  .level-bajo {
+    --risk-ink: var(--risk-bajo-ink);
+    --risk-mark: var(--risk-bajo-mark);
+    --risk-bg: var(--risk-bajo-bg);
+    --risk-border: var(--risk-bajo-border);
+  }
+
   /* 4-block flat lock-level meter: shared by RiskMeter.astro and runtime search.ts results. */
   .lock-meter {
     display: inline-flex;
@@ -421,7 +445,7 @@
   }
 
   .lock-meter i.on {
-    background: currentColor;
+    background: var(--risk-mark);
   }
 
   @media (forced-colors: active) {

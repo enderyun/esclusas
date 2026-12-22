@@ -7,7 +7,7 @@ import {
   RIESGO_LABELS,
   TIPO_ENTIDAD_LABELS,
 } from '../lib/labels';
-import { buildEntitySearchHaystack } from '../lib/listing';
+import { buildEntitySearchHaystack, compareEntityItems, DEFAULT_ENTITY_SORT, type EntitySort } from '../lib/listing';
 import { entityUrl } from '../lib/routes';
 import { RISK_LEVELS, type Entidad } from '../lib/schemas';
 import EntityLogo from './EntityLogo.astro';
@@ -17,8 +17,9 @@ import RiskMeter from './RiskMeter.astro';
 interface Props {
   entidades: readonly Entidad[];
   incidentes: readonly ExportedIncident[];
-  /** Alphabetical on /entidades/; most recent incident first on the home overview. */
-  sort?: 'alpha' | 'recent';
+  sort?: EntitySort;
+  /** Show only the first rows after sorting. */
+  limit?: number;
   /** Heading tag inside each entity row so document outline stays valid (h3 on /, h2 on /entidades/). */
   headingLevel?: 2 | 3;
   /** Accessible label id of the heading introducing the table. */
@@ -31,7 +32,8 @@ interface Props {
 const {
   entidades,
   incidentes,
-  sort = 'alpha',
+  sort = DEFAULT_ENTITY_SORT,
+  limit,
   headingLevel = 2,
   labelledBy,
   eagerCount = 6,
@@ -56,13 +58,15 @@ const rows = entidades
     };
   })
   .toSorted((a, b) => {
-    if (sort === 'recent') {
-      const dateA = a.latestDate ?? '';
-      const dateB = b.latestDate ?? '';
-      if (dateA !== dateB) return dateA < dateB ? 1 : -1;
-    }
-    return a.entidad.nombre.localeCompare(b.entidad.nombre, 'es');
-  });
+    const sortable = ({ entidad, total, topRisk, latestDate }: typeof a) => ({
+      name: entidad.nombre,
+      lastDate: latestDate ?? '',
+      incidents: total,
+      risk: topRisk ?? '',
+    });
+    return compareEntityItems(sortable(a), sortable(b), sort);
+  })
+  .slice(0, limit);
 
 const Heading = headingLevel === 2 ? 'h2' : 'h3';
 ---
@@ -152,12 +156,12 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
             </td>
             <td class="dir-gravest">
               {topRisk ? (
-                <span class={`dot-risk dot-risk-${topRisk}`}>
+                <span class={`dot-risk level-${topRisk}`}>
                   <RiskMeter riesgo={topRisk} />
                   <span><span class="visually-hidden">Mayor riesgo: </span>{capitalize(RIESGO_LABELS[topRisk])}</span>
                 </span>
               ) : (
-                <span class="dot-risk dot-risk-bajo">
+                <span class="dot-risk">
                   <RiskMeter />
                   <span>Sin riesgo activo</span>
                 </span>
@@ -349,6 +353,7 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
+      color: var(--risk-ink, var(--ink-soft));
       font-size: 0.875rem;
       font-weight: 600;
       white-space: nowrap;
@@ -357,26 +362,6 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
     .dot-risk > span:not(:global(.lock-meter)) {
       line-height: 1;
       text-box: trim-both cap alphabetic;
-    }
-
-    .dot-risk-critico {
-      color: var(--crimson);
-    }
-
-    .dot-risk-alto {
-      color: var(--navy);
-    }
-
-    .dot-risk-medio {
-      color: var(--blue);
-    }
-
-    .dot-risk-bajo {
-      color: var(--ink-soft);
-    }
-
-    .dot-risk-bajo :global(.lock-meter i.on) {
-      background: var(--risk-bajo);
     }
 
     @container main (inline-size < 52rem) {

@@ -4,6 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import EntityLogo from '../../components/EntityLogo.astro';
 import HelpTip from '../../components/HelpTip.astro';
+import RecordText from '../../components/RecordText.astro';
 import RiskBadge from '../../components/RiskBadge.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
 import { loadValidatedCatalog } from '../../lib/catalog';
@@ -110,6 +111,11 @@ const correcciones = incidente.correcciones ?? [];
     </dl>
   </section>
 
+  <section class="section callout">
+    <h2>Recomendaciones</h2>
+    <RecordText text={incidente.recomendaciones} />
+  </section>
+
   <section class="section">
     <h2>Cronología</h2>
     <ol class="timeline" role="list">
@@ -125,17 +131,12 @@ const correcciones = incidente.correcciones ?? [];
 
   <section class="section">
     <h2>Hechos</h2>
-    <p class="prose">{incidente.hechos}</p>
+    <RecordText text={incidente.hechos} />
   </section>
 
   <section class="section">
     <h2>Respuesta de la entidad</h2>
-    <p class="prose">{incidente.respuesta_entidad}</p>
-  </section>
-
-  <section class="section callout">
-    <h2>Recomendaciones</h2>
-    <p class="prose">{incidente.recomendaciones}</p>
+    <RecordText text={incidente.respuesta_entidad} />
   </section>
 
   <section class="section">

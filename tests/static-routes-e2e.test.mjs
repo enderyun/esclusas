@@ -194,8 +194,16 @@ function loadOracle() {
     })),
   ];
 
+  // The order of /entidades/: last published incident first; the name breaks ties.
+  const lastDateOf = (entidad) => incidentesDe(entidad)[0]?.fecha_publicacion ?? '';
+  const entidadesRecientes = entidades.toSorted((a, b) => {
+    if (lastDateOf(a) === lastDateOf(b)) return 0;
+    return lastDateOf(a) < lastDateOf(b) ? 1 : -1;
+  });
+
   return {
     entidades,
+    entidadesRecientes,
     incidentes,
     entidadOf,
     incidentesDe,
@@ -251,12 +259,12 @@ test('the built site serves every static route without JavaScript, under a stric
       const built = (route) => readFileSync(join(assets, builtFileOf(route)), 'utf-8');
 
       const home = built('/');
-      assert.match(home, /Entidades\s*<span class="section-count"[^>]*>0<\/span>/);
-      assert.match(home, /Cronología\s*<span class="section-count"[^>]*>0<\/span>/);
       assert.ok(home.includes('Aún no hay incidentes publicados'), 'Expected the home page to explain the empty registry');
+      assert.ok(home.includes('Aún no hay entidades registradas'), 'Expected the home page to explain the empty directory');
       assert.ok(!home.includes('<article'), 'Expected no incident entry on the empty home page');
-      assert.ok(!home.includes('/incidentes/anio/'), 'Expected no year filter without incidents');
-      for (const route of ENUM_FILTER_ROUTES) assert.ok(home.includes(`href="${route}"`), `Expected a link to ${route}`);
+      const list = built('/incidentes/');
+      assert.ok(!list.includes('/incidentes/anio/'), 'Expected no year filter without incidents');
+      for (const route of ENUM_FILTER_ROUTES) assert.ok(list.includes(`href="${route}"`), `Expected a link to ${route}`);
 
       for (const route of ['/incidentes/', '/entidades/', ...ENUM_FILTER_ROUTES]) {
         const html = built(route);
@@ -536,6 +544,13 @@ test('the built site serves every static route without JavaScript, under a stric
     const textOf = async (locator) => (await locator.innerText()).trim();
     /** The text of a node in document order, as a screen reader announces it: no layout, no CSS casing. */
     const spokenTextOf = async (locator) => (await locator.textContent()).replace(/\s+/g, ' ').trim();
+    /** True when a sighted reader can see the text: innerText also returns clipped, screen-reader-only text. */
+    const showsText = async (scope, text) => {
+      const match = scope.getByText(text, { exact: true });
+      if ((await match.count()) !== 1) return false;
+      const box = await match.boundingBox();
+      return Boolean(box && box.width > 20 && box.height > 10);
+    };
     const open = async (page, path) => {
       const response = await page.goto(`${baseUrl}${path}`, { waitUntil: 'load' });
       assert.equal(response.status(), 200, path);
@@ -635,15 +650,20 @@ test('the built site serves every static route without JavaScript, under a stric
       assert.ok(externalLinks > 0, 'Expected the crawl to meet the external source links and leave them alone');
     });
 
-    await t.test('without JavaScript, the home page hides the search form and shows the latest incidents and filters', async () => {
+    await t.test('without JavaScript, the home page hides the search form and shows the latest incidents before the riskiest entities', async () => {
       await open(page, '/');
       assert.equal(await page.locator('[data-search-form]').isVisible(), false, 'Search form stays hidden without JavaScript');
       assert.deepEqual(await listedIncidents(page), oracle.incidentes.slice(0, HOME_LATEST_LIMIT).map(incidentPath));
       const links = await hrefsOf(page.locator('main a'));
       assert.ok(links.includes('/incidentes/'), 'Expected a link to the complete list');
       assert.ok(links.includes('/entidades/'), 'Expected a link to the entity directory');
-      const filterLinks = await hrefsOf(page.getByRole('navigation', { name: 'Filtros del registro' }).locator('a'));
-      assert.deepEqual(sorted(filterLinks), sorted(oracle.filters.map((filter) => filter.path)));
+      assert.deepEqual(await page.locator('main h2').allInnerTexts(), ['Incidentes recientes', 'Entidades con mayor riesgo']);
+      assert.deepEqual(await hrefsOf(page.locator('main tbody th a')), [
+        '/entidad/autoridad-tramites-ficticia/',
+        '/entidad/clinica-bahia-azul/',
+        '/entidad/globex-datos/',
+        '/entidad/municipio-rio-claro/',
+      ]);
     });
 
     await t.test('without JavaScript, /incidentes/ lists every incident newest first and each filter lists its matches', async () => {
@@ -652,15 +672,18 @@ test('the built site serves every static route without JavaScript, under a stric
       const filterNavigation = page.getByRole('navigation', { name: 'Filtros del registro' });
       assert.deepEqual(sorted(await hrefsOf(filterNavigation.locator('a'))), sorted(oracle.filters.map((filter) => filter.path)));
 
-      // Each table row stays single-line: date, entity (+ status when not confirmed), exposed data, and risk.
-      // Full incident titles and status remain available to screen readers while detailed prose lives in subsections.
+      // Each row shows the date, the entity, what happened, the exposed data, the risk, and the status when not confirmed.
       for (const incidente of oracle.incidentes) {
         const entidad = oracle.entidadOf(incidente);
         const entry = page.locator(`main article:has(:is(h2, h3) a[href="${incidentPath(incidente)}"])`);
         const text = await textOf(entry);
         const spoken = await spokenTextOf(entry);
         assert.ok(text.includes(entidad.nombre), `${incidente.id}: expected "${entidad.nombre}" in its row`);
-        assert.ok(spoken.includes(incidente.titulo), `${incidente.id}: expected "${incidente.titulo}" in spoken row text`);
+        assert.ok(
+          spoken.includes(`${entidad.nombre}: ${incidente.titulo}`),
+          `${incidente.id}: expected the entity and the title, separated, in spoken row text ("${spoken}")`,
+        );
+        assert.equal(await showsText(entry, incidente.titulo), true, `${incidente.id}: expected "${incidente.titulo}" visible in its row`);
         assert.ok(spoken.includes(ESTADO_TEXT[incidente.estado]), `${incidente.id}: expected "${ESTADO_TEXT[incidente.estado]}" in spoken row text`);
         for (const dato of incidente.datos_expuestos) {
           const expected = DATO_TEXT[dato].toLowerCase();
@@ -716,7 +739,6 @@ test('the built site serves every static route without JavaScript, under a stric
         await open(page, route);
         const main = page.locator('main');
         const text = await textOf(main);
-        const lines = linesOf(text);
 
         assert.equal(await textOf(page.locator('h1')), incidente.titulo);
         const breadcrumbLinks = await hrefsOf(page.getByRole('navigation', { name: 'Ruta' }).locator('a'));
@@ -740,10 +762,29 @@ test('the built site serves every static route without JavaScript, under a stric
           assert.equal(await main.locator(`a[href="/incidentes/dato/${dato}/"]`).count(), 1, `${route}: link to ${dato}`);
         }
 
-        // Each line of the long texts stays on a line of its own.
-        for (const field of ['hechos', 'respuesta_entidad', 'recomendaciones']) {
+        // In the long texts, each line is a paragraph and each run of "- " lines is one real list.
+        for (const [field, heading] of [
+          ['hechos', 'Hechos'],
+          ['respuesta_entidad', 'Respuesta de la entidad'],
+          ['recomendaciones', 'Recomendaciones'],
+        ]) {
+          const section = main.locator('section', { has: page.getByRole('heading', { name: heading, exact: true }) });
+          const blocks = await section.locator(':scope > :is(p, ul)').evaluateAll((elements) =>
+            elements.map((element) => {
+              const { top, bottom } = element.getBoundingClientRect();
+              const texts = element.matches('ul') ? [...element.children].map((item) => item.innerText.trim()) : element.innerText.trim();
+              return { texts, top, bottom };
+            }),
+          );
+          const expected = [];
           for (const line of linesOf(incidente[field])) {
-            assert.ok(lines.includes(line), `${route}: expected the ${field} line "${line}"`);
+            if (!line.startsWith('- ')) expected.push(line);
+            else if (Array.isArray(expected.at(-1))) expected.at(-1).push(line.slice(2));
+            else expected.push([line.slice(2)]);
+          }
+          assert.deepEqual(blocks.map(({ texts }) => texts), expected, `${route}: ${field}`);
+          for (const [index, block] of blocks.slice(1).entries()) {
+            assert.ok(block.top - blocks[index].bottom >= 8, `${route}: expected space between the blocks of ${field}`);
           }
         }
 
@@ -770,6 +811,11 @@ test('the built site serves every static route without JavaScript, under a stric
         for (const heading of ['Cronología', 'Hechos', 'Respuesta de la entidad', 'Recomendaciones', 'Fuentes', 'Historial de la ficha']) {
           assert.ok(headings.includes(heading), `${route}: expected the section "${heading}"`);
         }
+        assert.deepEqual(
+          headings.slice(0, 2),
+          ['Ficha del incidente', 'Recomendaciones'],
+          `${route}: what an affected person can do must follow the key facts`,
+        );
         const chronoSection = await textOf(main.locator('section:has(> h2:text-is("Cronología"))'));
         assert.ok(!chronoSection.includes('Última revisión editorial'), `${route}: revision date must live in Historial de la ficha, not Cronología`);
         const historySection = await textOf(main.locator('section:has(> h2:text-is("Historial de la ficha"))'));
@@ -802,7 +848,7 @@ test('the built site serves every static route without JavaScript, under a stric
 
     await t.test('without JavaScript, the directory and the entity profiles show each entity and its history', async () => {
       await open(page, '/entidades/');
-      assert.deepEqual(await hrefsOf(page.locator('main table tbody th a')), oracle.entidades.map(entityPath));
+      assert.deepEqual(await hrefsOf(page.locator('main table tbody th a')), oracle.entidadesRecientes.map(entityPath));
 
       for (const entidad of oracle.entidades) {
         const count = oracle.incidentesDe(entidad).length;
@@ -992,6 +1038,10 @@ test('the built site serves every static route without JavaScript, under a stric
       assert.deepEqual(entityLinks, ['/entidad/autoridad-tramites-ficticia/']);
       const incidentLinks = await hrefsOf(strict.locator('[data-search-incidents-list] a'));
       assert.ok(incidentLinks.includes('/incidente/2024-06-autoridad-tramites-expedientes/'));
+      for (const incidente of oracle.incidentes.filter((item) => incidentLinks.includes(incidentPath(item)))) {
+        const hit = strict.locator(`[data-search-incidents-list] a[href="${incidentPath(incidente)}"]`);
+        assert.equal(await showsText(hit, incidente.titulo), true, `${incidente.id}: expected its title visible in the search results`);
+      }
 
       // Custom WebP entity logo renders in the live search dropdown, directory table, and entity profile.
       const searchLogo = strict.locator('[data-search-entities-list] img[data-hit-logo]').first();
@@ -1056,7 +1106,8 @@ test('the built site serves every static route without JavaScript, under a stric
         await hrefsOf(strict.locator('[data-incident-row]:not([hidden]) :is(h2, h3) a')),
         ['/incidente/2024-06-autoridad-tramites-expedientes/'],
       );
-      await incForm.locator('[data-filter-select="dato"]').selectOption('biometricos');
+      // The controls offer no combination without results, but a shared link can still carry one.
+      await open(strict, '/incidentes/?anio=2024&dato=biometricos');
       assert.equal(await textOf(strict.locator('[data-filter-count]')), '0');
       assert.equal(await strict.locator('[data-filter-empty]').isVisible(), true);
       await incForm.locator('[data-filter-reset]').click();
@@ -1121,7 +1172,6 @@ test('the built site serves every static route without JavaScript, under a stric
       assert.equal(await textOf(strict.locator('[data-filter-count]')), '1');
 
       // Combinable <select> filters on /entidades/ must not shift the table position.
-      // Category placeholder options stay hidden while unselected and turn into clear reset labels when active.
       await open(strict, '/entidades/');
       const entForm = strict.locator('[data-entity-filters]');
       assert.equal(await entForm.isVisible(), true, '/entidades/: combinable select filter bar should be visible with JS');
@@ -1131,9 +1181,6 @@ test('the built site serves every static route without JavaScript, under a stric
         '/entidades/: live region must stay silent on initial page load',
       );
       const entRiskSelect = entForm.locator('[data-filter-select="riesgo"]');
-      const entRiskPlaceholder = entRiskSelect.locator('option[value=""]');
-      assert.equal(await entRiskPlaceholder.getAttribute('hidden'), '', '/entidades/: inactive risk placeholder must stay hidden in the picker');
-      assert.equal(await entRiskPlaceholder.textContent(), 'Riesgo');
       const baseSelectCheck = await entRiskSelect.evaluate((el) => ({
         supported: CSS.supports('appearance', 'base-select'),
         appearance: getComputedStyle(el).appearance,
@@ -1149,8 +1196,6 @@ test('the built site serves every static route without JavaScript, under a stric
       await entRiskSelect.focus();
       const selectFocusColor = await entRiskSelect.evaluate((el) => getComputedStyle(el).outlineColor);
       assert.equal(selectFocusColor, 'rgb(0, 82, 147)', 'Focused active filter select must use high-contrast --blue outline');
-      assert.equal(await entRiskPlaceholder.getAttribute('hidden'), null, '/entidades/: active risk select must reveal its reset option');
-      assert.equal(await entRiskPlaceholder.textContent(), 'Todos los riesgos');
       const tableAfter = await strict.locator('[data-entity-table]').boundingBox();
       assert.equal(tableAfter?.x, tableBefore?.x, '/entidades/: table must not shift horizontally when filtering');
       assert.equal(tableAfter?.y, tableBefore?.y, '/entidades/: table must not shift vertically when filtering');
@@ -1160,8 +1205,6 @@ test('the built site serves every static route without JavaScript, under a stric
         ['/entidad/autoridad-tramites-ficticia/'],
       );
       await entRiskSelect.selectOption('');
-      assert.equal(await entRiskPlaceholder.getAttribute('hidden'), '', '/entidades/: clearing risk filter must re-hide placeholder');
-      assert.equal(await entRiskPlaceholder.textContent(), 'Riesgo');
       await entForm.locator('[data-filter-reset]').click();
       assert.equal(await textOf(strict.locator('[data-filter-count]')), String(oracle.entidades.length));
       assert.equal(
@@ -1200,16 +1243,16 @@ test('the built site serves every static route without JavaScript, under a stric
       await strict.keyboard.press('/');
       assert.equal(await strict.evaluate(() => document.activeElement?.id), 'filtro-ent-buscar');
 
-      // Sorting on /entidades/: default is nombre-asc; supports recent, oldest, Z-A, incident count, and risk.
+      // Sorting on /entidades/: default is reciente; supports A-Z, oldest, Z-A, incident count, and risk.
       const entSort = entForm.locator('[data-filter-sort]');
-      assert.equal(await entSort.inputValue(), 'nombre-asc', '/entidades/: default sort must be nombre-asc');
-      await entSort.selectOption('reciente');
-      assert.equal(new URL(strict.url()).searchParams.get('orden'), 'reciente');
+      assert.equal(await entSort.inputValue(), 'reciente', '/entidades/: default sort must be reciente');
+      await entSort.selectOption('nombre-asc');
+      assert.equal(new URL(strict.url()).searchParams.get('orden'), 'nombre-asc');
       assert.deepEqual(await hrefsOf(strict.locator('[data-entity-row]:not([hidden]) th a')), [
         '/entidad/autoridad-tramites-ficticia/',
-        '/entidad/municipio-rio-claro/',
-        '/entidad/globex-datos/',
         '/entidad/clinica-bahia-azul/',
+        '/entidad/globex-datos/',
+        '/entidad/municipio-rio-claro/',
       ]);
       await entSort.selectOption('antiguo');
       assert.deepEqual(await hrefsOf(strict.locator('[data-entity-row]:not([hidden]) th a')), [
@@ -1233,10 +1276,10 @@ test('the built site serves every static route without JavaScript, under a stric
         '/entidad/municipio-rio-claro/',
       ]);
       await entForm.locator('[data-filter-reset]').click();
-      assert.equal(await entSort.inputValue(), 'nombre-asc', '/entidades/: reset must restore nombre-asc sort');
+      assert.equal(await entSort.inputValue(), 'reciente', '/entidades/: reset must restore reciente sort');
       assert.deepEqual(
         await hrefsOf(strict.locator('[data-entity-row]:not([hidden]) th a')),
-        oracle.entidades.map(entityPath),
+        oracle.entidadesRecientes.map(entityPath),
       );
 
       // URL hydration of both search query and sort order on /entidades/.
@@ -1257,36 +1300,9 @@ test('the built site serves every static route without JavaScript, under a stric
       await repeatCheck.uncheck();
       assert.equal(await textOf(strict.locator('[data-filter-count]')), String(oracle.entidades.length));
 
-      // Home page (/) exposes compact inline filters and sort for Entidades (without duplicating the hero search)
-      // and explicit submit for Incidentes (no auto-navigation on change).
+      // The home page shows two short extracts, so filtering and sorting live only on the complete lists.
       await open(strict, '/');
-      const homeEntForm = strict.locator('[data-entity-filters]');
-      assert.equal(await homeEntForm.isVisible(), true, '/: compact entity filter strip should be visible with JS');
-      assert.equal(await homeEntForm.locator('[data-filter-search]').count(), 0, '/: home directory must not duplicate the hero search bar');
-      assert.equal(await homeEntForm.locator('[data-filter-sort]').inputValue(), 'reciente', '/: home entity default sort must be reciente');
-      await homeEntForm.locator('[data-filter-sort]').selectOption('nombre-asc');
-      assert.deepEqual(
-        await hrefsOf(strict.locator('[data-entity-row]:not([hidden]) th a')),
-        oracle.entidades.map(entityPath),
-      );
-      await homeEntForm.locator('[data-filter-select="riesgo"]').selectOption('critico');
-      assert.equal(await textOf(strict.locator('#sec-entidades [data-filter-count]')), '1');
-      await homeEntForm.locator('[data-filter-reset]').click();
-      assert.equal(await textOf(strict.locator('#sec-entidades [data-filter-count]')), String(oracle.entidades.length));
-      assert.equal(await homeEntForm.locator('[data-filter-sort]').inputValue(), 'reciente', '/: reset must restore home reciente sort');
-      assert.equal(
-        await strict.evaluate(() => document.activeElement?.id),
-        'filtro-ent-tipo',
-        'Resetting entity filters on / must restore focus to the first filter control',
-      );
-      const homeIncForm = strict.locator('[data-incident-filters]');
-      await homeIncForm.locator('[data-filter-select="riesgo"]').selectOption('critico');
-      await homeIncForm.locator('[data-filter-sort]').selectOption('antiguo');
-      assert.equal(new URL(strict.url()).pathname, '/', '/: changing incident select must not auto-navigate without submit');
-      await Promise.all([
-        strict.waitForURL('**/incidentes/?riesgo=critico&orden=antiguo'),
-        homeIncForm.locator('[data-filter-submit]').click(),
-      ]);
+      assert.equal(await strict.locator('main select, main [data-static-filters]').count(), 0, '/: extracts must not offer filters');
 
       // Native zero-JS popover "?" help tooltip opens on click/activation and closes on Escape (WCAG 1.4.13).
       await open(strict, '/incidente/2024-06-autoridad-tramites-expedientes/');
@@ -1515,6 +1531,56 @@ test('the built site serves every static route without JavaScript, under a stric
       );
     });
 
+    await t.test('risk colors run from red through orange and yellow to blue, everywhere and in both themes', async () => {
+      const HUES = { critico: [340, 359], alto: [18, 38], medio: [40, 58], bajo: [195, 225] };
+      const SELECTORS = [
+        ['/incidentes/', '[data-incident-row][data-risk="$"]'],
+        ['/entidades/', '[data-entity-row][data-risk="$"]'],
+      ];
+      for (const colorScheme of ['light', 'dark']) {
+        const riskContext = await browser.newContext({ colorScheme });
+        const riskPage = await riskContext.newPage();
+        /** Hue of the filled blocks and of the label that names the level. */
+        const huesOf = (meter) =>
+          meter.evaluate((element) => {
+            const hue = (color) => {
+              const [red, green, blue] = color.match(/[\d.]+/g).map(Number);
+              const max = Math.max(red, green, blue);
+              const range = max - Math.min(red, green, blue);
+              if (range < 40) return -1;
+              const sector = max === red ? (green - blue) / range : max === green ? 2 + (blue - red) / range : 4 + (red - green) / range;
+              return Math.round((sector * 60 + 360) % 360);
+            };
+            return [getComputedStyle(element.querySelector('i.on')).backgroundColor, getComputedStyle(element.parentElement).color].map(hue);
+          });
+        const check = async (where, meter, riesgo) => {
+          const [from, to] = HUES[riesgo];
+          for (const hue of await huesOf(meter)) {
+            assert.ok(hue >= from && hue <= to, `${colorScheme} ${where}: hue ${hue} for ${riesgo}, expected ${from}-${to}`);
+          }
+        };
+        for (const [route, selector] of SELECTORS) {
+          await open(riskPage, route);
+          for (const riesgo of Object.keys(HUES)) {
+            await check(route, riskPage.locator(`${selector.replace('$', riesgo)} .lock-meter`).first(), riesgo);
+          }
+        }
+        await open(riskPage, '/criterios/');
+        for (const riesgo of Object.keys(HUES)) {
+          const badge = riskPage.locator('.risk', { hasText: RIESGO_TEXT[riesgo] });
+          await check('/criterios/', badge.locator('.lock-meter'), riesgo);
+        }
+        await open(riskPage, '/');
+        for (const [query, riesgo] of [['expedientes', 'critico'], ['ransomware', 'alto'], ['globex', 'medio'], ['permisos', 'bajo']]) {
+          await riskPage.locator('[data-search-input]').fill(query);
+          const hit = riskPage.locator('[data-search-incidents-list] .lock-meter').first();
+          await hit.waitFor();
+          await check(`search "${query}"`, hit, riesgo);
+        }
+        await riskContext.close();
+      }
+    });
+
     await t.test('high contrast scrollbar colors invert with the color scheme', async () => {
       for (const [colorScheme, expected] of [
         ['light', 'rgb(0, 0, 0) rgb(255, 255, 255)'],
@@ -1640,6 +1706,133 @@ test('the built site serves every static route without JavaScript, under a stric
       await uiContext.close();
     });
 
+    await t.test('incident lists show the logo of each entity, except on the profile of that entity', async () => {
+      const uiContext = await browser.newContext();
+      const ui = await uiContext.newPage();
+      const fallbackLogo = { publica: 'entidad-publica', privada_panama: 'entidad-privada', multinacional: 'entidad-multinacional' };
+      const logoOf = ({ id, tipo }) => (id === 'autoridad-tramites-ficticia' ? `/logos/${id}.webp` : `/logos/${fallbackLogo[tipo]}.svg`);
+      const logosOf = () =>
+        ui.locator('[data-incident-row]').evaluateAll((rows) => rows.map((row) => [...row.querySelectorAll('img')].map((img) => img.getAttribute('src')).join()));
+
+      for (const width of [1280, 320]) {
+        await ui.setViewportSize({ width, height: 900 });
+        for (const path of ['/', '/incidentes/']) {
+          await open(ui, path);
+          assert.deepEqual(await logosOf(), oracle.incidentes.map((incidente) => logoOf(oracle.entidadOf(incidente))), path);
+          const gaps = await ui.locator('[data-incident-row]').evaluateAll((rows) =>
+            rows.map((row) => row.querySelector('.tl-entity').getBoundingClientRect().left - row.querySelector('.entity-logo').getBoundingClientRect().right),
+          );
+          assert.ok(gaps.every((gap) => gap >= 8 && gap <= 16), `${path} at ${width}px: the logo sits right before the name (${gaps})`);
+        }
+      }
+      // The rows move to another list when the order is not chronological; the logo goes with them.
+      await open(ui, '/incidentes/?orden=nombre-asc');
+      assert.deepEqual((await logosOf()).toSorted(), oracle.incidentes.map((incidente) => logoOf(oracle.entidadOf(incidente))).toSorted());
+      assert.equal((await logosOf())[0], '/logos/autoridad-tramites-ficticia.webp');
+
+      await open(ui, '/entidad/autoridad-tramites-ficticia/');
+      assert.deepEqual(new Set(await logosOf()), new Set(['']), 'The heading of the profile already shows the logo');
+      await uiContext.close();
+    });
+
+    await t.test('each filter counts what it would show with the others applied, and offers no dead end', async () => {
+      const uiContext = await browser.newContext();
+      const ui = await uiContext.newPage();
+      const pick = (name, value) => ui.locator(`[data-filter-select="${name}"]`).selectOption(value);
+      /** Options of a filter as a reader sees them; "x" marks the ones that cannot be chosen. */
+      const optionsOf = (name) =>
+        ui.locator(`[data-filter-select="${name}"]`).evaluate((select) =>
+          [...select.options].filter((option) => !option.hidden).map((option) => `${option.disabled ? 'x ' : ''}${option.text}`),
+        );
+      const closedTextOf = (name) => ui.locator(`[data-filter-select="${name}"]`).evaluate((select) => select.querySelector('selectedcontent').textContent.trim());
+
+      await open(ui, '/incidentes/');
+      assert.deepEqual(await optionsOf('anio'), ['Todos', '2026 (2)', '2025 (2)', '2024 (1)']);
+      assert.equal(await closedTextOf('anio'), 'Todos', 'The label above already names the filter');
+      const gaps = await ui.locator('.filter-select-wrap').evaluateAll((wraps) => wraps.map((wrap) => wrap.offsetWidth - wrap.querySelector('select').offsetWidth));
+      assert.deepEqual(new Set(gaps), new Set([0]), 'The chevron sits on the edge of the wrapper, so the wrapper must fit its control');
+      await pick('riesgo', 'alto');
+      assert.deepEqual(await optionsOf('anio'), ['Todos', 'x 2026 (0)', '2025 (1)', 'x 2024 (0)']);
+      assert.deepEqual(await optionsOf('riesgo'), ['Todos', 'Crítico (1)', 'Alto (1)', 'Medio (1)', 'Bajo (2)'], 'A filter ignores its own value');
+      await pick('riesgo', 'bajo');
+      assert.equal(await closedTextOf('riesgo'), 'Bajo (2)');
+      await pick('dato', 'contacto');
+      assert.equal(await textOf(ui.locator('[data-filter-count]')), '1');
+      assert.equal(await closedTextOf('riesgo'), 'Bajo (1)', 'The closed control must agree with the list');
+      await ui.locator('[data-filter-reset]').click();
+      assert.deepEqual(await optionsOf('anio'), ['Todos', '2026 (2)', '2025 (2)', '2024 (1)']);
+      assert.equal(await closedTextOf('riesgo'), 'Todos');
+
+      // A static filter page holds only its own rows: it cannot count the other values of its dimension under more filters.
+      await open(ui, '/incidentes/anio/2025/');
+      assert.deepEqual(await optionsOf('riesgo'), ['Todos', 'x Crítico (0)', 'Alto (1)', 'Medio (1)', 'x Bajo (0)']);
+      assert.deepEqual(await optionsOf('anio'), ['Todos', '2026 (2)', '2025 (2)', '2024 (1)']);
+      await pick('riesgo', 'alto');
+      assert.deepEqual(await optionsOf('anio'), ['Todos', '2026', '2025', '2024']);
+
+      await open(ui, '/entidades/');
+      await pick('tipo', 'publica');
+      assert.deepEqual(await optionsOf('riesgo'), ['Todos', 'Crítico (1)', 'x Alto (0)', 'x Medio (0)', 'Bajo (1)']);
+      assert.deepEqual(await optionsOf('sector'), ['Todos', 'Gobierno central (1)', 'Gobierno local (1)', 'x Salud (0)', 'x Telecomunicaciones (0)']);
+      await ui.locator('[data-filter-reset]').click();
+      await ui.locator('[data-filter-search]').fill('clinica');
+      assert.deepEqual(await optionsOf('tipo'), ['Todos', 'x Pública (0)', 'Privada en Panamá (1)', 'x Multinacional (0)']);
+      await uiContext.close();
+    });
+
+    await t.test('the search understands plurals and everyday words, and the arrow keys walk through the results', async () => {
+      const uiContext = await browser.newContext();
+      uiContext.setDefaultTimeout(5_000);
+      const ui = await uiContext.newPage();
+      await open(ui, '/');
+      const searchInput = ui.locator('[data-search-input]');
+      const entityHits = ui.locator('[data-search-entities-list] a');
+      const incidentHits = ui.locator('[data-search-incidents-list] a');
+      const focusedHref = () => ui.evaluate(() => document.activeElement?.getAttribute('href') ?? document.activeElement?.id);
+
+      await searchInput.fill('clínicas');
+      await entityHits.first().waitFor();
+      assert.deepEqual(await hrefsOf(entityHits), ['/entidad/clinica-bahia-azul/']);
+      for (const query of ['hackeo', 'hackearon', 'ciberataques']) {
+        await searchInput.fill(query);
+        assert.deepEqual(
+          await hrefsOf(incidentHits),
+          ['/incidente/2025-11-globex-datos-acceso/', '/incidente/2025-02-clinica-bahia-azul-ransomware/'],
+          query,
+        );
+      }
+
+      await searchInput.fill('tramites');
+      const hits = [...(await hrefsOf(entityHits)), ...(await hrefsOf(incidentHits))];
+      assert.equal(hits.length, 3);
+      const backgroundOf = (hit) => hit.evaluate((element) => getComputedStyle(element).backgroundColor);
+      assert.notEqual(await backgroundOf(entityHits.first()), await backgroundOf(incidentHits.first()), 'Enter opens the first result, so it must stand out');
+      for (const href of [...hits, hits.at(-1)]) {
+        await ui.keyboard.press('ArrowDown');
+        assert.equal(await focusedHref(), href);
+      }
+      for (const href of [hits[1], hits[0], 'buscador-esclusas']) {
+        await ui.keyboard.press('ArrowUp');
+        assert.equal(await focusedHref(), href);
+      }
+      assert.equal(await ui.locator('[data-search-panel]').isVisible(), true, 'Going back to the field keeps the results');
+      await ui.keyboard.press('ArrowDown');
+      await ui.keyboard.press('ArrowDown');
+      await Promise.all([ui.waitForURL(`**${hits[1]}`), ui.keyboard.press('Enter')]);
+
+      await open(ui, '/entidades/');
+      await ui.locator('[data-filter-search]').fill('municipios');
+      assert.deepEqual(await hrefsOf(ui.locator('[data-entity-row]:not([hidden]) th a')), ['/entidad/municipio-rio-claro/']);
+      await uiContext.close();
+
+      // The "/" shortcut needs a keyboard, so touch screens do not advertise it.
+      const touchContext = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+      const touch = await touchContext.newPage();
+      await open(touch, '/');
+      assert.equal(await touch.locator('[data-search-kbd]').isVisible(), false);
+      await touchContext.close();
+    });
+
     await t.test('the entity directory stripes only visible rows and announces every sort change', async () => {
       const uiContext = await browser.newContext();
       const ui = await uiContext.newPage();
@@ -1662,12 +1855,12 @@ test('the built site serves every static route without JavaScript, under a stric
         await ui.locator('[data-entity-row]:not([hidden])').first().hover();
         assert.notEqual((await visibleBackgrounds())[0], band, `${width}px: hover must still highlight a striped row`);
 
-        await entitySort.selectOption('reciente');
-        const recent = await textOf(entityForm.locator('[data-filter-status]'));
+        await entitySort.selectOption('nombre-asc');
+        const byName = await textOf(entityForm.locator('[data-filter-status]'));
         await entitySort.selectOption('antiguo');
         const oldest = await textOf(entityForm.locator('[data-filter-status]'));
-        assert.deepEqual([recent, oldest], [
-          '2 entidades visibles. Orden: Más recientes.',
+        assert.deepEqual([byName, oldest], [
+          '2 entidades visibles. Orden: Nombre (A-Z).',
           '2 entidades visibles. Orden: Menos recientes.',
         ]);
       }

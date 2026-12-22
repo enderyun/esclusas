@@ -103,12 +103,12 @@ Records live in Astro Content Collections as one YAML file per record, using YAM
 | `personas_afectadas` | `string \| number` (optional) | Reported affected count or documented estimate |
 | `titulo` | `string` (required) | Concise incident headline |
 | `resumen` | `string` (required) | Short list summary |
-| `hechos` | `string` (required, YAML block `\|`) | Verified factual account |
+| `hechos` | `string` (required, YAML block `\|`) | Verified factual account; each line is a paragraph and each run of `- ` lines is a list |
 | `datos_expuestos` | `enum[]` (`cedula`, `salud`, `financieros`, `credenciales`, `biometricos`, `contacto`, `otros`) | Controlled vocabulary for citizen-focused filtering |
 | `datos_expuestos_detalle` | `string` (optional) | Free-text clarification of exposed data |
 | `alcance_panama` | `string` (optional; **required in CI when entity `tipo = 'multinacional'`**) | Documents explicit impact on people in Panama |
-| `respuesta_entidad` | `string` (required, YAML block `\|`) | Official response or documented silence |
-| `recomendaciones` | `string` (required, YAML block `\|`) | Practical protective steps for affected citizens |
+| `respuesta_entidad` | `string` (required, YAML block `\|`) | Official response or documented silence; same line format as `hechos` |
+| `recomendaciones` | `string` (required, YAML block `\|`) | Practical protective steps for affected citizens; same line format as `hechos` |
 | `fuentes` | `object[]` (required, minimum 1 item) | Ordered list of `{ titulo, url, url_archivo, medio, fecha, tipo }` where `tipo` is `oficial \| prensa \| resolucion \| investigacion`, `url` is a canonical public `http(s)` URL, and the optional `url_archivo` is an `https` snapshot on an approved archive host |
 | `fecha_revision` | `YYYY-MM-DD` (required) | Last editorial review date |
 | `correcciones` | `object[]` (optional) | Visible list of `{ fecha, descripcion }` documenting post-publication edits |

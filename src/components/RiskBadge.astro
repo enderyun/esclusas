@@ -18,7 +18,7 @@ const { riesgo, compact = false, prefix = 'Riesgo' } = Astro.props;
 ---
 
 {/* Color is never the sole indicator: each risk level pairs its text with a 4-level lock meter. */}
-<span class={`risk risk-${riesgo}`}>
+<span class={`risk level-${riesgo}`}>
   <RiskMeter riesgo={riesgo} />
   {
     compact ? (
@@ -38,8 +38,10 @@ const { riesgo, compact = false, prefix = 'Riesgo' } = Astro.props;
       align-items: center;
       gap: 0.4375rem;
       padding: 0.34375rem 0.625rem;
-      border: 1px solid transparent;
+      border: 1px solid var(--risk-border);
       border-radius: 999px;
+      background: var(--risk-bg);
+      color: var(--risk-ink);
       font-size: 0.78125rem;
       font-weight: 600;
       line-height: 1;
@@ -53,34 +55,6 @@ const { riesgo, compact = false, prefix = 'Riesgo' } = Astro.props;
 
     .risk-level {
       text-transform: capitalize;
-    }
-
-    .risk-critico {
-      color: var(--risk-critico-ink);
-      background: var(--risk-critico-bg);
-      border-color: var(--risk-critico-border);
-    }
-
-    .risk-alto {
-      color: var(--risk-alto-ink);
-      background: var(--risk-alto-bg);
-      border-color: var(--risk-alto-border);
-    }
-
-    .risk-medio {
-      color: var(--risk-medio-ink);
-      background: var(--risk-medio-bg);
-      border-color: var(--risk-medio-border);
-    }
-
-    .risk-bajo {
-      color: var(--ink-soft);
-      background: var(--risk-bajo-bg);
-      border-color: var(--rule-strong);
-    }
-
-    .risk-bajo :global(.lock-meter i.on) {
-      background: var(--risk-bajo);
     }
   }
 </style>

@@ -2,20 +2,15 @@
 import '../styles/filter-bar.css';
 import type { ExportedIncident } from '../lib/export';
 import { capitalize, RIESGO_LABELS, TIPO_ENTIDAD_LABELS } from '../lib/labels';
-import { ENTITY_SORT_OPTIONS } from '../lib/listing';
+import { DEFAULT_ENTITY_SORT, ENTITY_SORT_OPTIONS } from '../lib/listing';
 import { ENTITY_TYPES, RISK_LEVELS, type Entidad } from '../lib/schemas';
 
 interface Props {
   entidades: readonly Entidad[];
   incidentes: readonly ExportedIncident[];
-  /** Matches EntityDirectory's initial server-rendered sort so the sort picker stays honest on load. */
-  defaultSort?: 'alpha' | 'recent';
-  /** Show an inline search input above the filter pills (enabled on /entidades/; home already has the hero search). */
-  searchable?: boolean;
 }
 
-const { entidades, incidentes, defaultSort = 'alpha', searchable = false } = Astro.props;
-const initialSort = defaultSort === 'recent' ? 'reciente' : 'nombre-asc';
+const { entidades, incidentes } = Astro.props;
 
 const byEntity = Map.groupBy(incidentes, ({ entidad }) => entidad.id);
 
@@ -39,57 +34,53 @@ const repeatCount = rows.filter((r) => r.isRepeat).length;
 
 <form
   class="filter-bar"
-  aria-label={searchable ? 'Buscar y filtrar entidades' : 'Filtrar entidades'}
+  aria-label="Buscar y filtrar entidades"
   data-entity-filters
 >
-  {
-    searchable && (
-      <div class="filter-search-row">
-        <label class="visually-hidden" for="filtro-ent-buscar">
-          Buscar entidad por nombre, siglas o sector
-        </label>
-        <div class="filter-search-field">
-          <svg class="filter-search-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
-            <circle cx="8.75" cy="8.75" r="5.75" fill="none" stroke="currentColor" stroke-width="1.75" />
-            <path d="M13.25 13.25L17 17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
-          </svg>
-          <input
-            id="filtro-ent-buscar"
-            type="search"
-            name="q"
-            autocomplete="off"
-            autocorrect="off"
-            autocapitalize="none"
-            spellcheck="false"
-            enterkeyhint="search"
-            placeholder="Buscar entidad por nombre, siglas o sector..."
-            data-filter-search
-          />
-          <button
-            type="button"
-            class="filter-search-clear"
-            aria-label="Limpiar búsqueda"
-            data-filter-search-clear
-            hidden
-          >
-            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-              <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
-            </svg>
-          </button>
-          <kbd class="filter-search-kbd" aria-hidden="true" data-filter-search-kbd>/</kbd>
-        </div>
-      </div>
-    )
-  }
+  <div class="filter-search-row">
+    <label class="visually-hidden" for="filtro-ent-buscar">
+      Buscar entidad por nombre, siglas o sector
+    </label>
+    <div class="filter-search-field">
+      <svg class="filter-search-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
+        <circle cx="8.75" cy="8.75" r="5.75" fill="none" stroke="currentColor" stroke-width="1.75" />
+        <path d="M13.25 13.25L17 17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+      </svg>
+      <input
+        id="filtro-ent-buscar"
+        type="search"
+        name="q"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="none"
+        spellcheck="false"
+        enterkeyhint="search"
+        placeholder="Buscar entidad por nombre, siglas o sector..."
+        data-filter-search
+      />
+      <button
+        type="button"
+        class="filter-search-clear"
+        aria-label="Limpiar búsqueda"
+        data-filter-search-clear
+        hidden
+      >
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+          <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+        </svg>
+      </button>
+      <kbd class="filter-search-kbd" aria-hidden="true" data-filter-search-kbd>/</kbd>
+    </div>
+  </div>
 
   <div class="filter-field">
     <label class="filter-label" for="filtro-ent-tipo">Tipo</label>
     <div class="filter-select-wrap">
       <select id="filtro-ent-tipo" name="tipo" data-filter-select="tipo">
         <button><selectedcontent></selectedcontent></button>
-        <option value="" data-placeholder="Tipo" data-reset-label="Todos los tipos" hidden>Tipo</option>
+        <option value="">Todos</option>
         {ENTITY_TYPES.map((tipo) => (
-          <option value={tipo}>
+          <option value={tipo} data-label={capitalize(TIPO_ENTIDAD_LABELS[tipo])}>
             {capitalize(TIPO_ENTIDAD_LABELS[tipo])} ({countType(tipo)})
           </option>
         ))}
@@ -104,9 +95,9 @@ const repeatCount = rows.filter((r) => r.isRepeat).length;
         <div class="filter-select-wrap">
           <select id="filtro-ent-sector" name="sector" data-filter-select="sector">
             <button><selectedcontent></selectedcontent></button>
-            <option value="" data-placeholder="Sector" data-reset-label="Todos los sectores" hidden>Sector</option>
+            <option value="">Todos</option>
             {sectors.map((sector) => (
-              <option value={sector}>
+              <option value={sector} data-label={capitalize(sector)}>
                 {capitalize(sector)} ({countSector(sector)})
               </option>
             ))}
@@ -121,9 +112,9 @@ const repeatCount = rows.filter((r) => r.isRepeat).length;
     <div class="filter-select-wrap">
       <select id="filtro-ent-riesgo" name="riesgo" data-filter-select="riesgo">
         <button><selectedcontent></selectedcontent></button>
-        <option value="" data-placeholder="Riesgo" data-reset-label="Todos los riesgos" hidden>Riesgo</option>
+        <option value="">Todos</option>
         {RISK_LEVELS.map((riesgo) => (
-          <option value={riesgo}>
+          <option value={riesgo} data-label={capitalize(RIESGO_LABELS[riesgo])}>
             {capitalize(RIESGO_LABELS[riesgo])} ({countRisk(riesgo)})
           </option>
         ))}
@@ -140,7 +131,7 @@ const repeatCount = rows.filter((r) => r.isRepeat).length;
         value="1"
         data-filter-checkbox="reincidente"
       />
-      <span>Solo reincidentes ({repeatCount})</span>
+      <span>Solo reincidentes (<span data-filter-repeat-count>{repeatCount}</span>)</span>
     </label>
   </div>
 
@@ -153,11 +144,11 @@ const repeatCount = rows.filter((r) => r.isRepeat).length;
         id="filtro-ent-orden"
         name="orden"
         data-filter-sort
-        data-default-sort={initialSort}
+        data-default-sort={DEFAULT_ENTITY_SORT}
       >
         <button><selectedcontent></selectedcontent></button>
         {ENTITY_SORT_OPTIONS.map(({ value, label }) => (
-          <option value={value} selected={value === initialSort}>
+          <option value={value} selected={value === DEFAULT_ENTITY_SORT}>
             {label}
           </option>
         ))}

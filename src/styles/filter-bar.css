@@ -28,6 +28,8 @@
 
   .filter-select-wrap {
     position: relative;
+    /* As wide as its control, even under a longer label: the chevron is placed from this edge. */
+    align-self: flex-start;
     max-inline-size: 100%;
   }
 
@@ -208,6 +210,12 @@
       outline-offset: -2px;
     }
 
+    .filter-select-wrap select option:disabled {
+      background: none;
+      color: var(--ink-faint);
+      cursor: not-allowed;
+    }
+
     .filter-select-wrap select option:checked {
       background: var(--tint);
       color: var(--navy);
@@ -221,14 +229,14 @@
       font-size: 0.75rem;
     }
 
-    .filter-select-wrap select option[value='']:not([hidden]) {
+    .filter-select-wrap select option[value=''] {
       position: relative;
       margin-block-end: 0.5625rem;
       color: var(--blue);
       font-weight: 500;
     }
 
-    .filter-select-wrap select option[value='']:not([hidden])::after {
+    .filter-select-wrap select option[value='']::after {
       content: '';
       position: absolute;
       inset-inline: 0.5rem;
@@ -236,10 +244,6 @@
       height: 0;
       border-block-start: 1px solid var(--rule);
       pointer-events: none;
-    }
-
-    .filter-select-wrap select option[value='']::checkmark {
-      display: none;
     }
   }
 
