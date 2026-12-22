@@ -216,7 +216,7 @@ export function buildRssData(
     latest === null ? '' : `<lastBuildDate>${panamaNoon(latest).toUTCString().slice(0, 16)} 12:00:00 -0500</lastBuildDate>`;
 
   return {
-    title: 'Esclusas: brechas de datos en Panamá',
+    title: 'Esclusas: filtraciones de datos en Panamá',
     description:
       'Incidentes de seguridad y filtraciones de datos documentados por Esclusas, registro cívico independiente de Panamá.',
     site: siteOrigin(options.site),
