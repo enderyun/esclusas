@@ -9,7 +9,7 @@ import { normalizeText } from './normalize.ts';
 
 export const ENTITY_SORT_OPTIONS = [
   { value: 'reciente', label: 'Más recientes' },
-  { value: 'antiguo', label: 'Más antiguos' },
+  { value: 'antiguo', label: 'Menos recientes' },
   { value: 'nombre-asc', label: 'Nombre (A-Z)' },
   { value: 'nombre-desc', label: 'Nombre (Z-A)' },
   { value: 'incidentes', label: 'Más incidentes' },

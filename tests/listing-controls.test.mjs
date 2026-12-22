@@ -37,6 +37,12 @@ describe('listing sort options', () => {
       ['reciente', 'antiguo', 'riesgo', 'nombre-asc', 'nombre-desc'],
     );
   });
+
+  it('labels the oldest-first sort in agreement with its noun: feminine entities, masculine incidents', () => {
+    const labelOf = (options) => options.find((option) => option.value === 'antiguo')?.label;
+    assert.equal(labelOf(ENTITY_SORT_OPTIONS), 'Menos recientes');
+    assert.equal(labelOf(INCIDENT_SORT_OPTIONS), 'Más antiguos');
+  });
 });
 
 describe('compareEntityItems', () => {

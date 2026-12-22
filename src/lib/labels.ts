@@ -1,6 +1,6 @@
 /**
  * Spanish display text for the closed vocabularies of the data contract, and
- * for its dates, counts, lists, and entity monograms.
+ * for its dates, counts, and lists.
  *
  * Labels are written in lower case, as they read inside a sentence
  * ("riesgo crítico"); `capitalize` adapts them for a heading or a table cell.

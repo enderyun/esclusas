@@ -214,6 +214,7 @@ function initSearch(): void {
   let loadFailed = false;
   let firstHref: string | null = null;
   let statusTimer: ReturnType<typeof setTimeout> | null = null;
+  let returningFocus = false;
 
   const announceStatus = (message: string, immediate = false) => {
     if (statusTimer !== null) {
@@ -379,13 +380,19 @@ function initSearch(): void {
     }
     if (!loadedIndex) {
       await ensureIndex();
+      // The reader may have left the field while the index was loading.
+      if (document.activeElement !== input) return;
     }
     render(input.value);
   };
 
   input.addEventListener('focus', () => {
-    void ensureIndex();
-    if (input.value.trim()) render(input.value);
+    if (returningFocus) return;
+    if (input.value.trim()) {
+      void handleInput();
+    } else {
+      void ensureIndex();
+    }
   });
 
   input.addEventListener('input', () => {
@@ -415,6 +422,10 @@ function initSearch(): void {
         render('');
       } else {
         closePanel();
+        // Focus returns to the field without its focus handler reopening the panel just closed.
+        returningFocus = true;
+        input.focus();
+        returningFocus = false;
       }
     }
   });
