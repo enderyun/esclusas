@@ -57,11 +57,11 @@
 
   /* Risk scale: red, orange, yellow, blue. "ink" is readable text; "mark" fills the blocks, which always sit next to text. */
   --risk-critico-ink: var(--crimson);
-  --risk-critico-mark: var(--crimson);
+  --risk-critico-mark: light-dark(#c8102e, #e0334f);
   --risk-critico-bg: light-dark(#fdf1f3, #3a1420);
   --risk-critico-border: light-dark(#f3c2cb, #7f293b);
   --risk-alto-ink: light-dark(#ad4500, #ffa552);
-  --risk-alto-mark: light-dark(#ea6a0a, #ffa552);
+  --risk-alto-mark: light-dark(#ea6a0a, #fa8c32);
   --risk-alto-bg: light-dark(#fff4ea, #38200c);
   --risk-alto-border: light-dark(#f5cfa8, #7a4a1c);
   --risk-medio-ink: light-dark(#755800, #f7d154);
