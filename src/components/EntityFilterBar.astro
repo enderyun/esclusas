@@ -2,7 +2,7 @@
 import '../styles/filter-bar.css';
 import type { ExportedIncident } from '../lib/export';
 import { capitalize, RIESGO_LABELS, TIPO_ENTIDAD_LABELS } from '../lib/labels';
-import { ENTITY_SORT_OPTIONS } from '../lib/listing';
+import { DEFAULT_ENTITY_SORT, ENTITY_SORT_OPTIONS } from '../lib/listing';
 import { ENTITY_TYPES, RISK_LEVELS, type Entidad } from '../lib/schemas';
 
 interface Props {
@@ -11,8 +11,6 @@ interface Props {
 }
 
 const { entidades, incidentes } = Astro.props;
-// Matches the initial server-rendered sort of EntityDirectory.
-const initialSort = 'nombre-asc';
 
 const byEntity = Map.groupBy(incidentes, ({ entidad }) => entidad.id);
 
@@ -146,11 +144,11 @@ const repeatCount = rows.filter((r) => r.isRepeat).length;
         id="filtro-ent-orden"
         name="orden"
         data-filter-sort
-        data-default-sort={initialSort}
+        data-default-sort={DEFAULT_ENTITY_SORT}
       >
         <button><selectedcontent></selectedcontent></button>
         {ENTITY_SORT_OPTIONS.map(({ value, label }) => (
-          <option value={value} selected={value === initialSort}>
+          <option value={value} selected={value === DEFAULT_ENTITY_SORT}>
             {label}
           </option>
         ))}

@@ -16,6 +16,9 @@ export const ENTITY_SORT_OPTIONS = [
   { value: 'riesgo', label: 'Mayor riesgo' },
 ] as const;
 
+/** Order of the entity directory until the reader picks another one. */
+export const DEFAULT_ENTITY_SORT = 'reciente';
+
 export const INCIDENT_SORT_OPTIONS = [
   { value: 'reciente', label: 'Más recientes' },
   { value: 'antiguo', label: 'Más antiguos' },

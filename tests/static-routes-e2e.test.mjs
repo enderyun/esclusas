@@ -194,8 +194,16 @@ function loadOracle() {
     })),
   ];
 
+  // The order of /entidades/: last published incident first; the name breaks ties.
+  const lastDateOf = (entidad) => incidentesDe(entidad)[0]?.fecha_publicacion ?? '';
+  const entidadesRecientes = entidades.toSorted((a, b) => {
+    if (lastDateOf(a) === lastDateOf(b)) return 0;
+    return lastDateOf(a) < lastDateOf(b) ? 1 : -1;
+  });
+
   return {
     entidades,
+    entidadesRecientes,
     incidentes,
     entidadOf,
     incidentesDe,
@@ -840,7 +848,7 @@ test('the built site serves every static route without JavaScript, under a stric
 
     await t.test('without JavaScript, the directory and the entity profiles show each entity and its history', async () => {
       await open(page, '/entidades/');
-      assert.deepEqual(await hrefsOf(page.locator('main table tbody th a')), oracle.entidades.map(entityPath));
+      assert.deepEqual(await hrefsOf(page.locator('main table tbody th a')), oracle.entidadesRecientes.map(entityPath));
 
       for (const entidad of oracle.entidades) {
         const count = oracle.incidentesDe(entidad).length;
@@ -1235,16 +1243,16 @@ test('the built site serves every static route without JavaScript, under a stric
       await strict.keyboard.press('/');
       assert.equal(await strict.evaluate(() => document.activeElement?.id), 'filtro-ent-buscar');
 
-      // Sorting on /entidades/: default is nombre-asc; supports recent, oldest, Z-A, incident count, and risk.
+      // Sorting on /entidades/: default is reciente; supports A-Z, oldest, Z-A, incident count, and risk.
       const entSort = entForm.locator('[data-filter-sort]');
-      assert.equal(await entSort.inputValue(), 'nombre-asc', '/entidades/: default sort must be nombre-asc');
-      await entSort.selectOption('reciente');
-      assert.equal(new URL(strict.url()).searchParams.get('orden'), 'reciente');
+      assert.equal(await entSort.inputValue(), 'reciente', '/entidades/: default sort must be reciente');
+      await entSort.selectOption('nombre-asc');
+      assert.equal(new URL(strict.url()).searchParams.get('orden'), 'nombre-asc');
       assert.deepEqual(await hrefsOf(strict.locator('[data-entity-row]:not([hidden]) th a')), [
         '/entidad/autoridad-tramites-ficticia/',
-        '/entidad/municipio-rio-claro/',
-        '/entidad/globex-datos/',
         '/entidad/clinica-bahia-azul/',
+        '/entidad/globex-datos/',
+        '/entidad/municipio-rio-claro/',
       ]);
       await entSort.selectOption('antiguo');
       assert.deepEqual(await hrefsOf(strict.locator('[data-entity-row]:not([hidden]) th a')), [
@@ -1268,10 +1276,10 @@ test('the built site serves every static route without JavaScript, under a stric
         '/entidad/municipio-rio-claro/',
       ]);
       await entForm.locator('[data-filter-reset]').click();
-      assert.equal(await entSort.inputValue(), 'nombre-asc', '/entidades/: reset must restore nombre-asc sort');
+      assert.equal(await entSort.inputValue(), 'reciente', '/entidades/: reset must restore reciente sort');
       assert.deepEqual(
         await hrefsOf(strict.locator('[data-entity-row]:not([hidden]) th a')),
-        oracle.entidades.map(entityPath),
+        oracle.entidadesRecientes.map(entityPath),
       );
 
       // URL hydration of both search query and sort order on /entidades/.
@@ -1818,12 +1826,12 @@ test('the built site serves every static route without JavaScript, under a stric
         await ui.locator('[data-entity-row]:not([hidden])').first().hover();
         assert.notEqual((await visibleBackgrounds())[0], band, `${width}px: hover must still highlight a striped row`);
 
-        await entitySort.selectOption('reciente');
-        const recent = await textOf(entityForm.locator('[data-filter-status]'));
+        await entitySort.selectOption('nombre-asc');
+        const byName = await textOf(entityForm.locator('[data-filter-status]'));
         await entitySort.selectOption('antiguo');
         const oldest = await textOf(entityForm.locator('[data-filter-status]'));
-        assert.deepEqual([recent, oldest], [
-          '2 entidades visibles. Orden: Más recientes.',
+        assert.deepEqual([byName, oldest], [
+          '2 entidades visibles. Orden: Nombre (A-Z).',
           '2 entidades visibles. Orden: Menos recientes.',
         ]);
       }
