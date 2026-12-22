@@ -1530,6 +1530,56 @@ test('the built site serves every static route without JavaScript, under a stric
         routes: oracle.routes,
         ...visited,
         notFound: { url: '/ruta-inexistente/', ...notFoundEvents },
+    await t.test('risk colors run from red through orange and yellow to blue, everywhere and in both themes', async () => {
+      const HUES = { critico: [340, 359], alto: [18, 38], medio: [40, 58], bajo: [195, 225] };
+      const SELECTORS = [
+        ['/incidentes/', '[data-incident-row][data-risk="$"]'],
+        ['/entidades/', '[data-entity-row][data-risk="$"]'],
+      ];
+      for (const colorScheme of ['light', 'dark']) {
+        const riskContext = await browser.newContext({ colorScheme });
+        const riskPage = await riskContext.newPage();
+        /** Hue of the filled blocks and of the label that names the level. */
+        const huesOf = (meter) =>
+          meter.evaluate((element) => {
+            const hue = (color) => {
+              const [red, green, blue] = color.match(/[\d.]+/g).map(Number);
+              const max = Math.max(red, green, blue);
+              const range = max - Math.min(red, green, blue);
+              if (range < 40) return -1;
+              const sector = max === red ? (green - blue) / range : max === green ? 2 + (blue - red) / range : 4 + (red - green) / range;
+              return Math.round((sector * 60 + 360) % 360);
+            };
+            return [getComputedStyle(element.querySelector('i.on')).backgroundColor, getComputedStyle(element.parentElement).color].map(hue);
+          });
+        const check = async (where, meter, riesgo) => {
+          const [from, to] = HUES[riesgo];
+          for (const hue of await huesOf(meter)) {
+            assert.ok(hue >= from && hue <= to, `${colorScheme} ${where}: hue ${hue} for ${riesgo}, expected ${from}-${to}`);
+          }
+        };
+        for (const [route, selector] of SELECTORS) {
+          await open(riskPage, route);
+          for (const riesgo of Object.keys(HUES)) {
+            await check(route, riskPage.locator(`${selector.replace('$', riesgo)} .lock-meter`).first(), riesgo);
+          }
+        }
+        await open(riskPage, '/criterios/');
+        for (const riesgo of Object.keys(HUES)) {
+          const badge = riskPage.locator('.risk', { hasText: RIESGO_TEXT[riesgo] });
+          await check('/criterios/', badge.locator('.lock-meter'), riesgo);
+        }
+        await open(riskPage, '/');
+        for (const [query, riesgo] of [['expedientes', 'critico'], ['ransomware', 'alto'], ['globex', 'medio'], ['permisos', 'bajo']]) {
+          await riskPage.locator('[data-search-input]').fill(query);
+          const hit = riskPage.locator('[data-search-incidents-list] .lock-meter').first();
+          await hit.waitFor();
+          await check(`search "${query}"`, hit, riesgo);
+        }
+        await riskContext.close();
+      }
+    });
+
         control: { injected: 'inline <style> and inline <script> elements', reported: control },
       }, baseUrl);
 

@@ -156,7 +156,7 @@ function setRiskBadge(el: HTMLElement, riesgo: Incidente['riesgo'] | undefined):
     el.replaceChildren(createLockMeter(0), label);
     return;
   }
-  el.classList.add(`search-risk-${riesgo}`);
+  el.classList.add(`level-${riesgo}`);
   label.textContent = capitalize(RIESGO_LABELS[riesgo]);
   el.replaceChildren(createLockMeter(FILLED_BY_RISK[riesgo]), label);
 }

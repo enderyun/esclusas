@@ -454,7 +454,7 @@ const customLogos = getCustomLogoMap(entidades);
 
     .search-panel :global(.search-hit-count),
     .search-panel :global(.search-hit-date) {
-      color: var(--ink-soft);
+      color: var(--risk-ink, var(--ink-soft));
       font-size: 0.8125rem;
       white-space: nowrap;
     }
@@ -472,26 +472,6 @@ const customLogos = getCustomLogoMap(entidades);
     .search-panel :global(.search-risk > span:not(.lock-meter)) {
       line-height: 1;
       text-box: trim-both cap alphabetic;
-    }
-
-    .search-panel :global(.search-risk-critico) {
-      color: var(--crimson);
-    }
-
-    .search-panel :global(.search-risk-alto) {
-      color: var(--navy);
-    }
-
-    .search-panel :global(.search-risk-medio) {
-      color: var(--blue);
-    }
-
-    .search-panel :global(.search-risk-bajo) {
-      color: var(--ink-soft);
-    }
-
-    .search-panel :global(.search-risk-bajo .lock-meter i.on) {
-      background: var(--risk-bajo);
     }
 
     .search-message {

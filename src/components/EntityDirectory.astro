@@ -152,12 +152,12 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
             </td>
             <td class="dir-gravest">
               {topRisk ? (
-                <span class={`dot-risk dot-risk-${topRisk}`}>
+                <span class={`dot-risk level-${topRisk}`}>
                   <RiskMeter riesgo={topRisk} />
                   <span><span class="visually-hidden">Mayor riesgo: </span>{capitalize(RIESGO_LABELS[topRisk])}</span>
                 </span>
               ) : (
-                <span class="dot-risk dot-risk-bajo">
+                <span class="dot-risk">
                   <RiskMeter />
                   <span>Sin riesgo activo</span>
                 </span>
@@ -353,30 +353,11 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
       font-weight: 600;
       white-space: nowrap;
     }
+      color: var(--risk-ink, var(--ink-soft));
 
     .dot-risk > span:not(:global(.lock-meter)) {
       line-height: 1;
       text-box: trim-both cap alphabetic;
-    }
-
-    .dot-risk-critico {
-      color: var(--crimson);
-    }
-
-    .dot-risk-alto {
-      color: var(--navy);
-    }
-
-    .dot-risk-medio {
-      color: var(--blue);
-    }
-
-    .dot-risk-bajo {
-      color: var(--ink-soft);
-    }
-
-    .dot-risk-bajo :global(.lock-meter i.on) {
-      background: var(--risk-bajo);
     }
 
     @container main (inline-size < 52rem) {
