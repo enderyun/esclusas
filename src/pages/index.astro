@@ -8,6 +8,7 @@ import { buildJsonExport, plainRecords } from '../lib/export';
 import { formatNumber } from '../lib/labels';
 import { getCustomLogoMap } from '../lib/logos';
 import { ROUTES } from '../lib/routes';
+import { buildHomeJsonLd } from '../lib/seo';
 
 const LATEST_LIMIT = 5;
 // Highest risk first: the most recent entities would repeat the incidents listed above them.
@@ -16,11 +17,13 @@ const ENTITY_LIMIT = 6;
 const { entidades, incidentes } = plainRecords(await loadValidatedCatalog());
 const catalog = buildJsonExport(entidades, incidentes, { site: Astro.site });
 const customLogos = getCustomLogoMap(entidades);
+const homeJsonLd = buildHomeJsonLd(Astro.site);
 ---
 
 <BaseLayout
   title="Filtraciones de datos en Panamá"
   description="Registro cívico independiente de incidentes de seguridad y filtraciones de datos con fuentes públicas que afectan a personas en Panamá."
+  jsonLd={homeJsonLd}
   wide
 >
   <section class="search-hero">

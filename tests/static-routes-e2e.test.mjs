@@ -231,6 +231,13 @@ const ENUM_FILTER_ROUTES = [
 const sorted = (list) => [...list].sort();
 const linesOf = (text) => text.split('\n').map((line) => line.trim()).filter(Boolean);
 const sitemapUrls = (xml) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
+const sitemapEntries = (xml) =>
+  new Map(
+    [...xml.matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?<\/url>/g)].map(([, url, lastmod]) => [
+      url,
+      lastmod,
+    ]),
+  );
 const builtFileOf = (route) => `${route.slice(1)}index.html`;
 
 /** Writes one evidence file. The preview server gets a random port, so `origin` is cut out to keep runs comparable. */
@@ -281,6 +288,7 @@ test('the built site serves every static route without JavaScript, under a stric
         sorted(sitemapUrls(sitemap)),
         sorted([...STATIC_ROUTES, ...ENUM_FILTER_ROUTES].map((route) => `${SITE}${route}`)),
       );
+      assert.ok(!sitemap.includes('<lastmod>'), 'Expected no fabricated lastmod in an empty catalog sitemap');
     });
 
     useContent(dir, FIXTURES_DIR);
@@ -369,8 +377,9 @@ test('the built site serves every static route without JavaScript, under a stric
 
     const stylesheets = new Set();
     const scripts = new Set();
+    const jsonLdByRoute = new Map();
 
-    await t.test('every HTML route answers 200 with the full CSP header and no inline code', async () => {
+    await t.test('every HTML route answers 200 with the full CSP header and no inline executable code', async () => {
       for (const route of oracle.routes) {
         const { response, text: html } = await probe(route);
         assert.equal(response.status, 200, route);
@@ -386,16 +395,30 @@ test('the built site serves every static route without JavaScript, under a stric
         assert.ok(!/\son[a-z]+\s*=/i.test(html), `${route}: unexpected inline event handler`);
         assert.ok(!/(?:src|href|srcset)\s*=\s*["']?\s*data:/i.test(html), `${route}: unexpected data: URI`);
 
-        // Every HTML route loads external progressive scripts under /_astro/ with zero inline code.
+        // Every HTML route loads external progressive scripts under /_astro/ with zero inline JS.
+        // The only allowed non-empty <script> elements are inert JSON-LD data blocks with escaped HTML characters.
         const scriptTags = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
-        assert.ok(scriptTags.length > 0, `${route}: expected external progressive enhancement scripts`);
+        let externalScriptCount = 0;
+        const routeJsonLd = [];
         for (const [, attrs, body] of scriptTags) {
+          if (/^\s*type="application\/ld\+json"\s*$/.test(attrs)) {
+            assert.ok(body.trim().length > 0, `${route}: JSON-LD script block must not be empty`);
+            assert.doesNotMatch(body, /[<>]/, `${route}: JSON-LD body must escape "<" and ">"`);
+            const parsed = JSON.parse(body);
+            assert.equal(parsed['@context'], 'https://schema.org', `${route}: JSON-LD must declare Schema.org context`);
+            assert.equal(typeof parsed['@type'], 'string', `${route}: JSON-LD must declare a @type`);
+            routeJsonLd.push(parsed);
+            continue;
+          }
           assert.equal(body.trim(), '', `${route}: inline script content is forbidden under strict CSP`);
           const srcMatch = /\bsrc="([^"]+)"/.exec(attrs);
           assert.ok(srcMatch, `${route}: script tag must load an external file (${attrs})`);
           assert.match(srcMatch[1], /^\/_astro\/[\w.-]+\.js$/, `${route}: script must come from /_astro/ (${srcMatch[1]})`);
           scripts.add(srcMatch[1]);
+          externalScriptCount += 1;
         }
+        assert.ok(externalScriptCount > 0, `${route}: expected external progressive enhancement scripts`);
+        jsonLdByRoute.set(route, routeJsonLd);
 
         // Astro drops a line break between text and an inline element, which glues two words together.
         const glued = /[\p{L}\p{N},.;:]<(?:a|code|time|strong|em)\b[^>]*>[^<]*/u.exec(html);
@@ -409,6 +432,40 @@ test('the built site serves every static route without JavaScript, under a stric
           assert.match(href, /^\/_astro\/[\w.-]+\.css$/, `${route}: stylesheets must come from /_astro/`);
           stylesheets.add(href);
         }
+      }
+
+      // Structured data coverage matches each page kind.
+      assert.deepEqual(
+        jsonLdByRoute.get('/').map((item) => item['@type']),
+        ['Organization', 'WebSite'],
+      );
+      const datasetBlocks = jsonLdByRoute.get('/datos/');
+      assert.deepEqual(datasetBlocks.map((item) => item['@type']), ['Dataset']);
+      assert.equal(datasetBlocks[0].dateModified, oracle.actualizado);
+      assert.deepEqual(
+        datasetBlocks[0].distribution.map((item) => item.contentUrl),
+        [`${SITE}/datos/incidentes.json`, `${SITE}/datos/incidentes.csv`, `${SITE}/rss.xml`],
+      );
+      for (const incidente of oracle.incidentes) {
+        const route = incidentPath(incidente);
+        const blocks = jsonLdByRoute.get(route);
+        assert.deepEqual(blocks.map((item) => item['@type']), ['Report', 'BreadcrumbList'], route);
+        assert.equal(blocks[0].headline, incidente.titulo, route);
+        assert.equal(blocks[0].datePublished, incidente.fecha_publicacion, route);
+        assert.equal(blocks[0].dateModified, incidente.fecha_revision, route);
+        assert.equal(blocks[0].url, `${SITE}${route}`, route);
+        assert.equal(blocks[1].itemListElement.length, 4, route);
+      }
+      for (const entidad of oracle.entidades) {
+        const route = entityPath(entidad);
+        const blocks = jsonLdByRoute.get(route);
+        assert.deepEqual(blocks.map((item) => item['@type']), ['BreadcrumbList'], route);
+        assert.equal(blocks[0].itemListElement.length, 3, route);
+      }
+      for (const filter of oracle.filters) {
+        const blocks = jsonLdByRoute.get(filter.path);
+        assert.deepEqual(blocks.map((item) => item['@type']), ['BreadcrumbList'], filter.path);
+        assert.equal(blocks[0].itemListElement.length, 3, filter.path);
       }
     });
 
@@ -443,17 +500,43 @@ test('the built site serves every static route without JavaScript, under a stric
       }
     });
 
-    await t.test('the sitemap lists exactly the public routes, and robots.txt and the favicons are served', async () => {
+    await t.test('the sitemap lists exactly the public routes with catalog lastmod, and robots.txt, OG image, and favicons are served', async () => {
       const index = await probe('/sitemap-index.xml');
       assert.equal(index.response.status, 200);
       assert.equal(index.response.headers.get('content-type'), 'application/xml');
       assert.deepEqual(sitemapUrls(index.text), [`${SITE}/sitemap-0.xml`]);
+      assert.ok(
+        index.text.includes(`<lastmod>${oracle.actualizado}T00:00:00.000Z</lastmod>`),
+        `Expected sitemap-index.xml to stamp the latest catalog revision (${oracle.actualizado})`,
+      );
 
       const sitemap = await probe('/sitemap-0.xml');
       assert.equal(sitemap.response.status, 200);
       assert.equal(sitemap.response.headers.get('content-type'), 'application/xml');
       assert.deepEqual(sorted(sitemapUrls(sitemap.text)), sorted(oracle.routes.map((route) => `${SITE}${route}`)));
       assert.ok(!sitemap.text.includes('404'), 'Expected the 404 page to stay out of the sitemap');
+
+      const entries = sitemapEntries(sitemap.text);
+      const isoStamp = (date) => `${date}T00:00:00.000Z`;
+      for (const route of ['/', '/incidentes/', '/entidades/', '/datos/']) {
+        assert.equal(entries.get(`${SITE}${route}`), isoStamp(oracle.actualizado), `${route}: sitemap lastmod`);
+      }
+      for (const route of ['/criterios/', '/declaracion/']) {
+        assert.equal(entries.get(`${SITE}${route}`), undefined, `${route}: static page must omit sitemap lastmod`);
+      }
+      for (const incidente of oracle.incidentes) {
+        const route = incidentPath(incidente);
+        assert.equal(entries.get(`${SITE}${route}`), isoStamp(incidente.fecha_revision), `${route}: sitemap lastmod`);
+      }
+      for (const entidad of oracle.entidades) {
+        const route = entityPath(entidad);
+        const latest = oracle.incidentesDe(entidad).map((item) => item.fecha_revision).sort().at(-1);
+        assert.equal(entries.get(`${SITE}${route}`), latest ? isoStamp(latest) : undefined, `${route}: sitemap lastmod`);
+      }
+      for (const filter of oracle.filters) {
+        const latest = oracle.incidentes.filter(filter.matches).map((item) => item.fecha_revision).sort().at(-1);
+        assert.equal(entries.get(`${SITE}${filter.path}`), latest ? isoStamp(latest) : undefined, `${filter.path}: sitemap lastmod`);
+      }
 
       const robots = await probe('/robots.txt');
       assert.equal(robots.response.status, 200);
@@ -475,6 +558,15 @@ test('the built site serves every static route without JavaScript, under a stric
       assert.deepEqual([...ico.body.subarray(0, 4)], [0, 0, 1, 0]);
       assert.ok(ico.body.readUInt16LE(4) >= 1, 'Expected at least one image in favicon.ico');
 
+      const ogImage = await probe('/og-image.png');
+      assert.equal(ogImage.response.status, 200);
+      assert.equal(ogImage.response.headers.get('content-type'), 'image/png');
+      assert.equal(ogImage.response.headers.get('cache-control'), 'public, max-age=86400, stale-while-revalidate=604800');
+      assertSecurityHeaders(ogImage.response, '/og-image.png', 'cross-origin');
+      assert.deepEqual([...ogImage.body.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+      assert.equal(ogImage.body.readUInt32BE(16), 1200, 'Expected 1200px OG image width');
+      assert.equal(ogImage.body.readUInt32BE(20), 630, 'Expected 630px OG image height');
+
       const specRules = await probe('/speculation-rules.json');
       assert.equal(specRules.response.status, 200);
       assert.equal(specRules.response.headers.get('content-type'), 'application/speculationrules+json; charset=utf-8');
@@ -482,7 +574,7 @@ test('the built site serves every static route without JavaScript, under a stric
       assert.equal(specRules.response.headers.get('speculation-rules'), null);
       assert.ok(Array.isArray(JSON.parse(specRules.text).prefetch), 'Expected prefetch rules in /speculation-rules.json');
 
-      for (const file of [index, sitemap, robots, svg, ico, specRules]) {
+      for (const file of [index, sitemap, robots, svg, ico, ogImage, specRules]) {
         assert.equal(file.response.headers.get('access-control-allow-origin'), null);
         assert.equal(file.response.headers.get('speculation-rules'), null, `${file.response.url}: non-HTML asset must omit Speculation-Rules`);
       }
@@ -502,6 +594,7 @@ test('the built site serves every static route without JavaScript, under a stric
         assertSecurityHeaders(response, path);
         assert.match(html, /<meta name="robots" content="noindex">/, path);
         assert.ok(!html.includes('rel="canonical"'), `${path}: a page that is not found has no canonical address`);
+        assert.ok(!html.includes('application/ld+json'), `${path}: a 404 page must not emit structured data`);
         assert.match(html, /<link rel="stylesheet" href="\/_astro\/[\w.-]+\.css">/, path);
         assert.ok(html.includes('href="/"'), `${path}: expected a way back to the home page`);
       }
@@ -622,6 +715,18 @@ test('the built site serves every static route without JavaScript, under a stric
         assert.equal(await meta('meta[property="og:title"]'), title, route);
         assert.equal(await meta('meta[property="og:locale"]'), 'es_PA', route);
         assert.equal(await meta('meta[property="og:site_name"]'), 'Esclusas', route);
+        assert.equal(await meta('meta[property="og:image"]'), `${SITE}/og-image.png`, route);
+        assert.equal(await meta('meta[property="og:image:type"]'), 'image/png', route);
+        assert.equal(await meta('meta[property="og:image:width"]'), '1200', route);
+        assert.equal(await meta('meta[property="og:image:height"]'), '630', route);
+        const ogImageAlt = await meta('meta[property="og:image:alt"]');
+        assert.ok(ogImageAlt && ogImageAlt.length >= 20, `${route}: expected a descriptive og:image:alt`);
+        assert.doesNotMatch(ogImageAlt, /[«»\u2014\u2013]/, route);
+        assert.equal(await meta('meta[name="twitter:card"]'), 'summary_large_image', route);
+        assert.equal(await meta('meta[name="twitter:title"]'), title, route);
+        assert.equal(await meta('meta[name="twitter:description"]'), description, route);
+        assert.equal(await meta('meta[name="twitter:image"]'), `${SITE}/og-image.png`, route);
+        assert.equal(await meta('meta[name="twitter:image:alt"]'), ogImageAlt, route);
         assert.equal(await meta('meta[name="color-scheme"]'), 'light dark', route);
         assert.equal(await meta('meta[name="text-scale"]'), 'scale', route);
         assert.equal(await meta('link[rel="alternate"][type="application/rss+xml"]', 'href'), '/rss.xml', route);

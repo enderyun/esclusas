@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import type { ExportedIncident } from '../lib/export';
 import { formatNumber } from '../lib/labels';
 import { filterUrlsOf, ROUTES } from '../lib/routes';
+import { buildBreadcrumbJsonLd } from '../lib/seo';
 import Breadcrumb from './Breadcrumb.astro';
 import FilterNav from './FilterNav.astro';
 import IncidentFilterBar from './IncidentFilterBar.astro';
@@ -19,17 +20,17 @@ interface Props {
 
 const { title, description, current, incidentes } = Astro.props;
 const matching = incidentes.filter((incidente) => filterUrlsOf(incidente).includes(current));
+const breadcrumbs = [
+  { label: 'Inicio', href: ROUTES.home },
+  { label: 'Incidentes', href: ROUTES.incidents },
+  { label: title },
+] as const;
+const breadcrumbJsonLd = buildBreadcrumbJsonLd(breadcrumbs, Astro.site, Astro.url.pathname);
 ---
 
-<BaseLayout title={title} description={description} wide>
+<BaseLayout title={title} description={description} jsonLd={breadcrumbJsonLd} wide>
   <section class="register-block">
-    <Breadcrumb
-      items={[
-        { label: 'Inicio', href: ROUTES.home },
-        { label: 'Incidentes', href: ROUTES.incidents },
-        { label: title },
-      ]}
-    />
+    <Breadcrumb items={breadcrumbs} />
     <div class="section-bar">
       <h1 class="section-title">
         {title} <span class="section-count" data-filter-count>{formatNumber(matching.length)}</span>

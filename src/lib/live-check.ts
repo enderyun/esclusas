@@ -14,6 +14,7 @@ const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 const HTML_ROUTES = ['/', '/entidades/', '/incidentes/', '/datos/', '/criterios/', '/declaracion/'];
 const JSON_SCHEMA_ID = 'esclusas/incidentes@1';
 const CSV_START = [0xef, 0xbb, 0xbf, ...new TextEncoder().encode('id,url,')];
+const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 const DEFAULT_TIMEOUT_MS = 15_000;
 
 export interface LiveCheckOptions {
@@ -38,6 +39,7 @@ interface RouteCheck {
   /** Text that the content-type header must include. */
   contentType?: string;
   cors?: 'wildcard' | 'none';
+  corp?: 'same-origin' | 'cross-origin';
   speculationRules?: 'present' | 'none';
   securityHeaders: boolean;
   /** Further problems, looked for only when the status is one of `status`. */
@@ -104,6 +106,16 @@ function speculationRulesProblems(body: Uint8Array): string[] {
   return Array.isArray(prefetch) && prefetch.length > 0 ? [] : ['prefetch must be a non-empty array'];
 }
 
+function ogImageProblems(body: Uint8Array): string[] {
+  if (body.length < 24 || !PNG_SIGNATURE.every((byte, index) => body[index] === byte)) {
+    return ['body must be a valid PNG image'];
+  }
+  const view = new DataView(body.buffer, body.byteOffset, body.byteLength);
+  const width = view.getUint32(16);
+  const height = view.getUint32(20);
+  return width === 1200 && height === 630 ? [] : [`expected 1200x630 PNG dimensions, got ${width}x${height}`];
+}
+
 // The order of the checks is the order of the report.
 const ROUTES: readonly RouteCheck[] = [
   ...HTML_ROUTES.map(
@@ -151,6 +163,16 @@ const ROUTES: readonly RouteCheck[] = [
     speculationRules: 'none',
     securityHeaders: true,
     inspect: speculationRulesProblems,
+  },
+  {
+    path: '/og-image.png',
+    status: [200],
+    contentType: 'image/png',
+    cors: 'none',
+    corp: 'cross-origin',
+    speculationRules: 'none',
+    securityHeaders: true,
+    inspect: ogImageProblems,
   },
   { path: '/robots.txt', status: [200], speculationRules: 'none', securityHeaders: false, inspect: bodyContains('Sitemap:') },
   {
@@ -343,7 +365,7 @@ async function checkRoute(route: RouteCheck, options: LiveCheckOptions): Promise
     if (value !== null) problems.push(`speculation-rules must be absent, got ${describe(value)}`);
   }
   if (route.securityHeaders) {
-    const expectedCorp = route.cors === 'wildcard' ? 'cross-origin' : 'same-origin';
+    const expectedCorp = route.corp ?? (route.cors === 'wildcard' ? 'cross-origin' : 'same-origin');
     problems.push(...securityHeaderProblems(response.headers, options.expectedCsp, expectedCorp));
   }
   if (route.inspect && statusMatches) problems.push(...route.inspect(body, response, url));

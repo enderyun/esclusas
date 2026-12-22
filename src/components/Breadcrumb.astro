@@ -1,8 +1,7 @@
 ---
-export interface BreadcrumbItem {
-  label: string;
-  href?: string;
-}
+import type { BreadcrumbEntry } from '../lib/seo';
+
+export type BreadcrumbItem = BreadcrumbEntry;
 
 interface Props {
   items: readonly BreadcrumbItem[];
