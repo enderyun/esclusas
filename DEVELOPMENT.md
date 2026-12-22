@@ -56,9 +56,9 @@ pnpm exec cf deploy --prebuilt --dry-run
 | :--- | :--- |
 | `src/content/entidades/` | Un archivo YAML 1.2 plano por entidad registrada (`<id>.yaml`). |
 | `src/content/incidentes/` | Un archivo YAML 1.2 plano por incidente documentado (`<YYYY-MM-slug>.yaml`). |
-| `src/lib/` | Esquemas Zod (`schemas.ts`), reglas cruzadas (`rules.ts`), higiene (`hygiene.ts`), ordenamiento y búsqueda en listados (`listing.ts`), resolución de logotipos (`logos.ts`), carga del catálogo y exportadores. |
+| `src/lib/` | Esquemas Zod (`schemas.ts`), reglas cruzadas (`rules.ts`), higiene (`hygiene.ts`), ordenamiento y búsqueda en listados (`listing.ts`), totales para los gráficos de la página de inicio (`stats.ts`), resolución de logotipos (`logos.ts`), carga del catálogo y exportadores. |
 | `src/pages/` | Rutas estáticas del sitio, páginas editoriales (`/declaracion`, `/criterios`), filtros estáticos (`/incidentes/<dimension>/<valor>/`) y endpoints de datos abiertos (`/datos/`, `/rss.xml`). |
-| `src/components/` | Componentes reutilizables de interfaz en Astro (logotipos, medidor de riesgo, barras de filtro, migas de pan, tooltips) con bloques `<style>` locales ordenados mediante `@layer`. |
+| `src/components/` | Componentes reutilizables de interfaz en Astro (logotipos, medidor de riesgo, barras de filtro, migas de pan, tooltips, gráficos de la página de inicio) con bloques `<style>` locales ordenados mediante `@layer`. |
 | `src/scripts/` | Mejora progresiva en cliente: búsqueda global (`search.ts`), filtros combinables, ordenamiento y búsqueda de entidades (`filters.ts`), copia de citas CC BY 4.0 (`copy.ts`), selector claro/oscuro (`theme.ts`) y arranque sincrónico del tema (`theme-init.js`). |
 | `src/styles/` | Hojas externas de estilo: `global.css` (tokens semánticos `light-dark()`, base y orden de cascada `@layer`), `filter-bar.css` (barra compacta de filtros) y `no-js.css` (reglas sin capas cargadas vía `<noscript>`). |
 | `public/logos/` | Logotipos propios de entidades y los tres SVG genéricos por tipo de entidad. |

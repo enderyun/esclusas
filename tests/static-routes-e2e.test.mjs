@@ -262,6 +262,7 @@ test('the built site serves every static route without JavaScript, under a stric
       assert.ok(home.includes('Aún no hay incidentes publicados'), 'Expected the home page to explain the empty registry');
       assert.ok(home.includes('Aún no hay entidades registradas'), 'Expected the home page to explain the empty directory');
       assert.ok(!home.includes('<article'), 'Expected no incident entry on the empty home page');
+      assert.ok(!home.includes('data-home-charts'), 'Expected no charts without incidents');
       const list = built('/incidentes/');
       assert.ok(!list.includes('/incidentes/anio/'), 'Expected no year filter without incidents');
       for (const route of ENUM_FILTER_ROUTES) assert.ok(list.includes(`href="${route}"`), `Expected a link to ${route}`);
@@ -603,6 +604,9 @@ test('the built site serves every static route without JavaScript, under a stric
         const footerText = await textOf(footer);
         for (const license of ['MIT', 'CC BY 4.0']) assert.ok(footerText.includes(license), `${route}: expected ${license} in the footer`);
 
+        // Spanish copy uses parentheses and bold, never dashes or angle quotes.
+        assert.doesNotMatch(await page.locator('body').textContent(), /[«»—–]/, route);
+
         // Metadata.
         const title = await page.title();
         assert.ok(title.includes('Esclusas'), `${route}: expected the site name in the title "${title}"`);
@@ -657,7 +661,7 @@ test('the built site serves every static route without JavaScript, under a stric
       const links = await hrefsOf(page.locator('main a'));
       assert.ok(links.includes('/incidentes/'), 'Expected a link to the complete list');
       assert.ok(links.includes('/entidades/'), 'Expected a link to the entity directory');
-      assert.deepEqual(await page.locator('main h2').allInnerTexts(), ['Incidentes recientes', 'Entidades con mayor riesgo']);
+      assert.deepEqual(await page.locator('main h2').allInnerTexts(), ['Incidentes recientes', 'Panorama en cifras', 'Entidades con mayor riesgo']);
       assert.deepEqual(await hrefsOf(page.locator('main tbody th a')), [
         '/entidad/autoridad-tramites-ficticia/',
         '/entidad/clinica-bahia-azul/',
@@ -1704,6 +1708,164 @@ test('the built site serves every static route without JavaScript, under a stric
       assert.equal(await textOf(incidentStatus), '1 incidente visible.', 'The default sort is not repeated on filter changes');
 
       await uiContext.close();
+    });
+
+    await t.test('the home charts match the catalog and the page that each figure links to, without JavaScript', async () => {
+      const uiContext = await browser.newContext({ javaScriptEnabled: false });
+      uiContext.setDefaultTimeout(5_000);
+      const ui = await uiContext.newPage();
+      const countWhere = (matches) => oracle.incidentes.filter(matches).length;
+      const charts = ui.locator('[data-home-charts]');
+      await open(ui, '/');
+
+      assert.equal(
+        await textOf(charts.locator('[data-chart-summary]')),
+        'El registro reúne 5 incidentes documentados desde 2024: 3 confirmados, 1 reportado sin confirmar y 1 desmentido.',
+      );
+
+      // Every figure equals the number of incidents that its link lists.
+      const figures = await charts.locator('a[data-count]').evaluateAll((links) =>
+        links.map((link) => ({ href: link.getAttribute('href'), count: Number(link.dataset.count), text: link.textContent.replace(/\s+/g, ' ').trim() })),
+      );
+      const expected = oracle.filters
+        .filter(({ path }) => path !== '/incidentes/dato/otros/')
+        .map(({ path, matches }) => ({ href: path, count: countWhere(matches) }))
+        .filter(({ count }) => count > 0);
+      assert.deepEqual(
+        figures.map(({ href, count }) => `${href} ${count}`).sort(),
+        expected.map(({ href, count }) => `${href} ${count}`).sort(),
+      );
+      for (const { href, count, text } of figures) {
+        assert.match(text, new RegExp(`(^|\\D)${count}(\\D|$)`), `${href}: the figure must be readable, not only drawn`);
+      }
+
+      // The marks are drawn to scale: the longest one of each chart sets the unit.
+      // The two bar charts share one unit, because they stand side by side.
+      for (const [chart, selector, dimension] of [
+        ['anios', '[data-chart="anios"] a[data-count]', 'height'],
+        ['tipo y datos', ':is([data-chart="tipo"], [data-chart="datos"]) a[data-count]', 'width'],
+      ]) {
+        const marks = await charts.locator(selector).evaluateAll(
+          (links, side) => links.map((link) => [Number(link.dataset.count), link.querySelector('svg[data-mark]').getBoundingClientRect()[side]]),
+          dimension,
+        );
+        const unit = Math.max(...marks.map(([, size]) => size)) / Math.max(...marks.map(([count]) => count));
+        assert.ok(unit > 5, `${chart}: the marks must be visible`);
+        for (const [count, size] of marks) assert.ok(Math.abs(size - count * unit) < 1, `${chart}: ${size}px for ${count}, expected ${count * unit}px`);
+      }
+      // Every mark splits by risk, highest first, as in the legend and the breakdown.
+      const order = ['critico', 'alto', 'medio', 'bajo'];
+      const splits = await charts.locator('a[data-count]:has([data-mark])').evaluateAll((links) =>
+        links.map((link) => {
+          const horizontal = Boolean(link.closest('ul'));
+          const mark = link.querySelector('[data-mark]').getBoundingClientRect();
+          return {
+            href: link.getAttribute('href'),
+            segments: [...link.querySelectorAll('rect')].map((rect) => {
+              const box = rect.getBoundingClientRect();
+              const [start, size] = horizontal ? [box.left - mark.left, box.width / mark.width] : [box.top - mark.top, box.height / mark.height];
+              return { risk: rect.dataset.risk, start, share: Math.round(size * Number(link.dataset.count) * 10) / 10 };
+            }),
+          };
+        }),
+      );
+      for (const { href, segments } of splits) {
+        const { matches } = oracle.filters.find(({ path }) => path === href);
+        assert.deepEqual(
+          segments.toSorted((a, b) => a.start - b.start).map(({ risk, share }) => `${share} ${risk}`),
+          order.map((riesgo) => `${countWhere((incidente) => matches(incidente) && incidente.riesgo === riesgo)} ${riesgo}`).filter((part) => !part.startsWith('0 ')),
+          href,
+        );
+      }
+
+      // "Otros datos" is explained instead of drawn.
+      const foot = charts.locator('[data-charts-foot]');
+      assert.ok((await textOf(foot)).includes('No aparece 1 incidente porque solo registra la categoría Otros datos.'));
+      assert.equal(await textOf(foot.locator('strong')), 'Otros datos');
+      assert.ok((await textOf(foot)).includes('No son todos los que ocurrieron.'));
+
+      // The same figures in one table, without color or pointer.
+      await charts.locator('summary').click();
+      const table = await charts.locator('table').evaluate((element) => [...element.rows].map((row) => [...row.cells].map((cell) => cell.textContent.trim())));
+      const rowOf = (label, path) => {
+        const { matches } = oracle.filters.find((filter) => filter.path === path);
+        return [label, ...order.map((riesgo) => String(countWhere((incidente) => matches(incidente) && incidente.riesgo === riesgo))), String(countWhere(matches))];
+      };
+      assert.deepEqual(table, [
+        ['', 'Crítico', 'Alto', 'Medio', 'Bajo', 'Total'],
+        ['Año'],
+        ...['2026', '2025', '2024'].map((year) => rowOf(year, `/incidentes/anio/${year}/`)),
+        ['Tipo de entidad'],
+        rowOf('Pública', '/incidentes/tipo-entidad/publica/'),
+        rowOf('Privada en Panamá', '/incidentes/tipo-entidad/privada-panama/'),
+        rowOf('Multinacional', '/incidentes/tipo-entidad/multinacional/'),
+        ['Dato expuesto'],
+        rowOf('Datos de contacto', '/incidentes/dato/contacto/'),
+        ...[['Cédula', 'cedula'], ['Datos de salud', 'salud'], ['Datos financieros', 'financieros'], ['Credenciales', 'credenciales']].map(([label, dato]) =>
+          rowOf(label, `/incidentes/dato/${dato}/`),
+        ),
+      ]);
+      await uiContext.close();
+    });
+
+    await t.test('the home charts explain each year on hover and focus, fit a small phone, and pass axe in both themes', async () => {
+      for (const colorScheme of ['light', 'dark']) {
+        const uiContext = await browser.newContext({ colorScheme });
+        uiContext.setDefaultTimeout(5_000);
+        const ui = await uiContext.newPage();
+        for (const width of [1280, 320]) {
+          await ui.setViewportSize({ width, height: 900 });
+          await open(ui, '/');
+          const marks = {
+            2024: ui.locator('[data-chart="anios"] a').nth(0),
+            2025: ui.locator('[data-chart="anios"] a').nth(1),
+            2026: ui.locator('[data-chart="anios"] a').nth(2),
+            Pública: ui.locator('[data-chart="tipo"] a').first(),
+            Credenciales: ui.locator('[data-chart="datos"] a').last(),
+          };
+          assert.equal(await ui.locator('[data-chart-tip]:visible').count(), 0);
+          for (const [name, breakdown] of [
+            ['2024', '1 Crítico'],
+            ['2025', '1 Alto 1 Medio'],
+            ['2026', '2 Bajo'],
+            ['Pública', '1 Crítico 2 Bajo'],
+            ['Credenciales', '1 Medio'],
+          ]) {
+            const column = marks[name];
+            for (const reveal of ['hover', 'focus']) {
+              if (reveal === 'focus') {
+                await ui.mouse.move(0, 0);
+                // Tab into the column, so that the browser treats the focus as coming from the keyboard.
+                await column.evaluate((element) => {
+                  const links = [...document.querySelectorAll('a[href], button, input, summary')].filter((candidate) => candidate.checkVisibility());
+                  links[links.indexOf(element) - 1].focus();
+                });
+                await ui.keyboard.press('Tab');
+                assert.equal(await column.evaluate((element) => element === document.activeElement), true);
+              } else {
+                await column.hover();
+              }
+              const tip = column.locator('[data-chart-tip]');
+              assert.equal(await tip.isVisible(), true, `${width}px ${reveal}`);
+              assert.equal((await tip.innerText()).replace(/\s+/g, ' ').trim(), `${name} ${breakdown}`);
+              const box = await tip.boundingBox();
+              const total = await column.locator('[data-mark]').boundingBox();
+              assert.ok(
+                box.x >= total.x + total.width || box.x + box.width <= total.x || box.y >= total.y + total.height,
+                `${width}px: the breakdown of ${name} must not hide its mark`,
+              );
+              assert.ok(box.x >= 0 && box.x + box.width <= width, `${width}px: the breakdown of ${name} must stay on the screen`);
+            }
+            const box = await column.boundingBox();
+            assert.ok(box.width >= 24 && box.height >= 24, `${width}px: ${name} must be easy to press`);
+            await ui.evaluate(() => document.activeElement.blur());
+          }
+          assert.equal(await ui.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true, `${width}px: no overflow`);
+        }
+        const report = await new AxeBuilder({ page: ui }).include('[data-home-charts]').withTags(WCAG_TAGS).analyze();
+        assert.deepEqual(report.violations.map(({ id }) => id), [], colorScheme);
+        await uiContext.close();
+      }
     });
 
     await t.test('incident lists show the logo of each entity, except on the profile of that entity', async () => {

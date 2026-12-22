@@ -248,7 +248,7 @@ function initIncidentFilters(): void {
       if (submitBtn) submitBtn.hidden = false;
       if (resetBtn) resetBtn.hidden = false;
       if (syncUrl && statusEl) {
-        statusEl.textContent = 'Pulse «Ver en incidentes» para aplicar este cambio en el listado completo.';
+        statusEl.textContent = 'Pulse el botón Ver en incidentes para aplicar el cambio en el listado completo.';
       }
       return;
     }

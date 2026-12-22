@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import EntityDirectory from '../components/EntityDirectory.astro';
+import HomeCharts from '../components/HomeCharts.astro';
 import IncidentList from '../components/IncidentList.astro';
 import { loadValidatedCatalog } from '../lib/catalog';
 import { buildJsonExport, plainRecords } from '../lib/export';
@@ -83,7 +84,7 @@ const customLogos = getCustomLogoMap(entidades);
 
         <div class="search-message" data-search-empty hidden>
           <p>
-            No hay registros para «<strong data-search-empty-query></strong>».{' '}
+            No hay registros para <strong data-search-empty-query></strong>.{' '}
             <a href={ROUTES.entities}>Ver todas las entidades</a>
           </p>
         </div>
@@ -147,6 +148,14 @@ const customLogos = getCustomLogoMap(entidades);
       emptyMessage="Aún no hay incidentes publicados."
     />
   </section>
+
+  {
+    catalog.total > 0 && (
+      <section class="home-section register-block" aria-labelledby="sec-panorama" data-home-charts>
+        <HomeCharts incidentes={catalog.incidentes} />
+      </section>
+    )
+  }
 
   <section class="home-section register-block">
     <div class="section-bar">
