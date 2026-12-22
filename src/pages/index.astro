@@ -136,7 +136,8 @@ const customLogos = getCustomLogoMap(entidades);
       {
         catalog.total > 0 && (
           <a class="section-link" href={ROUTES.incidents}>
-            Ver todos los incidentes ({formatNumber(catalog.total)})
+            Ver todos<span class="visually-hidden"> los incidentes</span>
+            <span class="section-link-total">({formatNumber(catalog.total)})</span>
           </a>
         )
       }
@@ -153,7 +154,8 @@ const customLogos = getCustomLogoMap(entidades);
       {
         entidades.length > 0 && (
           <a class="section-link" href={ROUTES.entities}>
-            Ver todas las entidades ({formatNumber(entidades.length)})
+            Ver todas<span class="visually-hidden"> las entidades</span>
+            <span class="section-link-total">({formatNumber(entidades.length)})</span>
           </a>
         )
       }
@@ -485,12 +487,20 @@ const customLogos = getCustomLogoMap(entidades);
     .section-link {
       display: inline-flex;
       align-items: center;
+      gap: 0.25rem;
       min-block-size: 2.25rem;
       color: var(--blue);
       font-size: 0.875rem;
       font-weight: 500;
       text-decoration: none;
       white-space: nowrap;
+    }
+
+    /* On a phone, the total would push the link below the heading. */
+    @container main (inline-size < 26rem) {
+      .section-link-total {
+        display: none;
+      }
     }
 
     @media (hover: hover) {

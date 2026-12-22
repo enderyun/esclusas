@@ -1288,8 +1288,8 @@ describe('validate CLI and astro build enforce the same data contract', () => {
       assert.equal(build.status, 0, `Expected the fixtures to build:\n${build.output}`);
       const assets = join(dir, '.cloudflare/output/v1/workers/default/assets');
       const indexHtml = readFileSync(join(assets, 'index.html'), 'utf-8');
-      assert.match(indexHtml, /Entidades\s*<span class="section-count"[^>]*>4<\/span>/);
-      assert.match(indexHtml, /Cronología\s*<span class="section-count"[^>]*>5<\/span>/);
+      assert.match(indexHtml, /Ver todas<span class="visually-hidden"[^>]*> las entidades<\/span>\s*<span class="section-link-total"[^>]*>\(4\)<\/span>/);
+      assert.match(indexHtml, /Ver todos<span class="visually-hidden"[^>]*> los incidentes<\/span>\s*<span class="section-link-total"[^>]*>\(5\)<\/span>/);
       assert.match(readFileSync(join(assets, 'memo-probe/index.html'), 'utf-8'), /same-catalog/);
     } finally {
       rmSync(dir, { recursive: true, force: true });

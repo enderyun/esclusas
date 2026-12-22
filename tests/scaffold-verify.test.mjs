@@ -126,8 +126,8 @@ describe('Esclusas scaffold, static assets output, and YAML catalog validation',
       assert.match(indexHtml, /<link rel="stylesheet" href="\/_astro\/[\w.-]+\.css">/);
       assert.doesNotMatch(indexHtml, /<style\b/i);
       assert.match(indexHtml, /<script type="module" src="\/_astro\/[\w.-]+\.js"><\/script>/);
-      assert.match(indexHtml, /Entidades\s*<span class="section-count"[^>]*>1<\/span>/);
-      assert.match(indexHtml, /Cronología\s*<span class="section-count"[^>]*>1<\/span>/);
+      assert.match(indexHtml, /Ver todas<span class="visually-hidden"[^>]*> las entidades<\/span>\s*<span class="section-link-total"[^>]*>\(1\)<\/span>/);
+      assert.match(indexHtml, /Ver todos<span class="visually-hidden"[^>]*> los incidentes<\/span>\s*<span class="section-link-total"[^>]*>\(1\)<\/span>/);
 
       assert.equal(existsSync(join(defaultWorkerDir, 'assets/404.html')), true);
       const headers = readFileSync(join(defaultWorkerDir, 'assets/_headers'), 'utf-8');
