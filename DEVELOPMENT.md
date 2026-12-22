@@ -1,6 +1,6 @@
 # Guía de desarrollo y contribución de Esclusas
 
-Esta guía explica cómo levantar **Esclusas** (`esclusas.org`) en local, añadir o corregir registros del catálogo y pasar todas las verificaciones de integración continua (CI) antes de abrir un Pull Request. El sitio se genera de forma 100 % estática con Astro y TypeScript, y se sirve mediante Cloudflare Workers Static Assets (equivalente a S3 + CloudFront).
+Esta guía explica cómo levantar **Esclusas** (`esclusas.org`) en local, añadir o corregir registros del catálogo y pasar todas las verificaciones de integración continua (CI) antes de abrir un Pull Request. El sitio se genera de forma 100 % estática con Astro y TypeScript, y se sirve mediante Cloudflare Workers Static Assets.
 
 ## 1. Requisitos y puesta en marcha
 
@@ -9,6 +9,7 @@ Esta guía explica cómo levantar **Esclusas** (`esclusas.org`) en local, añadi
 | Node.js | `>= 22.23.4` | CI fija `26.11.1` en `.github/workflows/validate.yml`. |
 | `pnpm` | `12.30.1` | Fijado mediante `packageManager` en `package.json` (habilitable con `corepack enable`). |
 | Chromium (Playwright) | Gestionado por `pnpm-lock.yaml` | Necesario para `pnpm test`; instalar una vez con `pnpm exec playwright install chromium`. |
+| Herramientas de compilación | Astro 7.5 + `@astrojs/cloudflare` 15 + CLI `cf` | Instaladas vía `pnpm install`; la CLI `cf` gestiona tipos y empaquetado local sin requerir una cuenta de pago. |
 
 Pasos para iniciar en local:
 
@@ -24,7 +25,7 @@ pnpm build
 pnpm preview
 ```
 
-`pnpm preview` levanta el sitio localmente sobre `workerd` (entorno de ejecución local de Cloudflare, análogo a un emulador local tipo AWS SAM) sin necesidad de crear ni autenticar una cuenta de Cloudflare.
+`pnpm preview` levanta el sitio localmente sobre `workerd` (el entorno de ejecución local de Cloudflare) sin necesidad de crear ni autenticar una cuenta de Cloudflare.
 
 ## 2. Comandos disponibles
 
@@ -33,7 +34,7 @@ Todos los scripts están definidos en `package.json`:
 | Comando | Acción |
 | :--- | :--- |
 | `pnpm dev` | Inicia el servidor de desarrollo local (`astro dev`). |
-| `pnpm validate` | Valida esquemas YAML, reglas cruzadas del catálogo e higiene de datos en el código fuente (`node scripts/validate.ts`). |
+| `pnpm validate` | Valida esquemas YAML, reglas cruzadas del catálogo e higiene de datos en `src/content/**`, `src/pages/**`, `src/layouts/**`, `src/components/**`, `src/styles/**` y `src/scripts/**` (`node scripts/validate.ts`). |
 | `pnpm check` | Ejecuta la comprobación de tipos de Astro y TypeScript (`astro check`). |
 | `pnpm build` | Compila el paquete 100 % estático para Workers Static Assets (`astro build --force`). |
 | `pnpm validate:dist` | Escanea la higiene de datos sobre los activos compilados en `.cloudflare/output/v1/workers/default/assets/**` (`node scripts/validate.ts --dist`). |
@@ -43,7 +44,7 @@ Todos los scripts están definidos en `package.json`:
 | `pnpm check:links` | Comprueba de forma respetuosa todas las URL de fuentes y archivos (tiempo límite de 30 s y pausa de 3 s en servidores de archivo); clasifica respuestas HTTP 403 y 429, así como errores TCP `ECONNREFUSED` en servidores de archivo (`web.archive.org`, `archive.ph`, `archive.today`, `archive.is`, `perma.cc`, `ghostarchive.org`), como `blocked`, y fuentes retiradas con `url_archivo` activa como `archived`, aparte de los enlaces rotos (`node scripts/check-links.ts`; acepta `--fail-on-broken`). |
 | `pnpm cf-typegen` | Regenera las definiciones de tipos del entorno de Cloudflare con la CLI `cf` (`cf workers types`). |
 
-Además, para verificar el empaquetado de Cloudflare sin credenciales ni publicación (usando la CLI `cf`, equivalente a AWS SAM CLI), ejecute:
+Además, para verificar el empaquetado de Cloudflare sin credenciales ni publicación mediante la CLI `cf`, ejecute:
 
 ```bash
 pnpm exec cf deploy --prebuilt --dry-run
@@ -62,7 +63,7 @@ pnpm exec cf deploy --prebuilt --dry-run
 | `src/styles/` | Hojas externas de estilo: `global.css` (tokens semánticos `light-dark()`, base y orden de cascada `@layer`), `filter-bar.css` (barra compacta de filtros) y `no-js.css` (reglas sin capas cargadas vía `<noscript>`). |
 | `public/logos/` | Logotipos propios de entidades y los tres SVG genéricos por tipo de entidad. |
 | `public/speculation-rules.json` | Reglas de precarga (`prefetch` moderado) anunciadas por la cabecera `Speculation-Rules` en rutas HTML. |
-| `public/_headers` | Cabeceras HTTP de seguridad, CSP con Trusted Types, COOP/CORP, `Speculation-Rules`, `Cache-Control` de activos y reglas CORS para Cloudflare Workers Static Assets (equivalente a una CloudFront Response Headers Policy). |
+| `public/_headers` | Cabeceras HTTP de seguridad, CSP con Trusted Types, COOP/CORP, `Speculation-Rules`, `Cache-Control` de activos y reglas CORS para Cloudflare Workers Static Assets. |
 | `scripts/` | Herramientas ejecutables en Node: validador (`validate.ts`), verificador en vivo (`check-live.ts`) y comprobador de enlaces (`check-links.ts`). |
 | `tests/` | Pruebas automatizadas unitarias, de contratos de exportación y E2E con Playwright y axe. |
 | `.github/workflows/` | Flujos de CI (`validate.yml`), despliegue a producción (`deploy.yml`) y monitoreo semanal de enlaces (`links.yml`). |
@@ -159,7 +160,7 @@ pnpm validate && pnpm check && pnpm build && pnpm validate:dist && pnpm test
 ## 6. Arquitectura estática, CSP y accesibilidad
 
 - **Funcionalidad completa sin JavaScript:** todas las páginas, fichas de incidentes, directorios de entidades y filtros por dimensión (`/incidentes/anio/`, `/incidentes/riesgo/`, `/incidentes/tipo-entidad/`, `/incidentes/dato/`) se prerrenderizan en HTML estático. Los scripts de cliente (`search.ts`, `filters.ts`, `copy.ts`, `theme.ts` y `theme-init.js`) operan únicamente como mejora progresiva, mientras que los estilos viven en bloques `<style>` locales por componente y página junto con `src/styles/global.css` y `src/styles/filter-bar.css` bajo orden de cascada `@layer`, más `src/styles/no-js.css` sin capas dentro de `<noscript>`.
-- **Política estricta de CSP y activos externos:** `public/_headers` (equivalente a una CloudFront Response Headers Policy) aplica en todas las rutas (`/*`) una CSP estricta con Trusted Types (`default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'`) junto con cabeceras de seguridad (`X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Strict-Transport-Security`, `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin` y `Cross-Origin-Resource-Policy: same-origin`), `Speculation-Rules: "/speculation-rules.json"` únicamente en rutas HTML (retirada explícitamente con `! Speculation-Rules` en rutas no HTML) y `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` en `/speculation-rules.json`, `/logos/*`, `/esclusas-mark.svg`, `/favicon.svg` y `/favicon.ico`. Solo `/datos/incidentes.json`, `/datos/incidentes.csv` y `/rss.xml` sobrescriben `Cross-Origin-Resource-Policy: cross-origin` y añaden `Access-Control-Allow-Origin: *`. Por ello:
+- **Política estricta de CSP y activos externos:** `public/_headers` aplica en todas las rutas (`/*`) una CSP estricta con Trusted Types (`default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types 'none'`) junto con cabeceras de seguridad (`X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Strict-Transport-Security`, `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin` y `Cross-Origin-Resource-Policy: same-origin`), `Speculation-Rules: "/speculation-rules.json"` únicamente en rutas HTML (retirada explícitamente con `! Speculation-Rules` en rutas no HTML) y `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` en `/speculation-rules.json`, `/logos/*`, `/esclusas-mark.svg`, `/favicon.svg` y `/favicon.ico`. Solo `/datos/incidentes.json`, `/datos/incidentes.csv` y `/rss.xml` sobrescriben `Cross-Origin-Resource-Policy: cross-origin` y añaden `Access-Control-Allow-Origin: *`. Por ello:
   - No use estilos en línea (`style="..."`).
   - No incluya código JavaScript en línea dentro de `<script>`. Una etiqueta externa clásica y vacía `<script is:inline src={...}></script>` que apunte a un activo empaquetado del mismo origen mediante `?url` de Vite (como `src/scripts/theme-init.js` en `src/layouts/BaseLayout.astro` para aplicar el tema sin parpadeo antes del primer pintado) sí está permitida, porque no ejecuta código en línea.
   - No use URIs `data:` en CSS ni HTML (`astro.config.mjs` fija `build.inlineStylesheets: 'never'` y `vite.build.assetsInlineLimit: 0`).
@@ -186,7 +187,7 @@ git config user.email "<id>+<su-usuario>@users.noreply.github.com"
    - Validación de esquemas, reglas cruzadas e higiene (`pnpm validate`).
    - Comprobación de tipos (`pnpm check`).
    - Compilación estática e higiene de activos generados (`pnpm build` y `pnpm validate:dist`).
-   - Empaquetado en seco para Cloudflare Workers Static Assets (`pnpm exec cf deploy --prebuilt --dry-run`, equivalente a empaquetar con AWS SAM CLI para S3 + CloudFront).
+   - Empaquetado en seco para Cloudflare Workers Static Assets (`pnpm exec cf deploy --prebuilt --dry-run`).
    - Pruebas E2E con Playwright y accesibilidad con axe (`pnpm test`).
    - Verificación de slugs inmutables (falla si el PR renombra o borra archivos `.yaml` en `src/content/`).
    - Escaneo del historial completo de Git en busca de secretos con `gitleaks`.
@@ -201,5 +202,5 @@ git config user.email "<id>+<su-usuario>@users.noreply.github.com"
 
 ### Documentación relacionada
 
-- [Arquitectura y decisiones técnicas](docs/architecture.md): modelo de datos completo, motivos de la arquitectura 100 % estática, mapeo completo de Cloudflare a AWS y contratos de datos abiertos.
-- [Guía de despliegue y operaciones](docs/deploy.md): configuración de Cloudflare Workers Static Assets (equivalente a S3 + CloudFront), Cloudflare WAF (equivalente a AWS WAF), dominio personalizado, endurecimiento del repositorio y monitoreo de enlaces.
+- [Arquitectura y decisiones técnicas](docs/architecture.md): modelo de datos completo, motivos de la arquitectura 100 % estática, arquitectura de componentes en Cloudflare y contratos de datos abiertos.
+- [Guía de despliegue y operaciones](docs/deploy.md): configuración de Cloudflare Workers Static Assets, Cloudflare WAF, dominio personalizado, endurecimiento del repositorio y monitoreo de enlaces.

@@ -1,6 +1,6 @@
 # Production Launch and Operations Guide
 
-This guide covers the first production launch and ongoing operations of **Esclusas** (`esclusas.org`) on GitHub Actions and Cloudflare Workers Static Assets. It is written for a project maintainer coming from AWS who is configuring Cloudflare and GitHub production controls for the first time.
+This guide covers the first production launch and ongoing operations of **Esclusas** (`esclusas.org`) on GitHub Actions and Cloudflare Workers Static Assets.
 
 ## Launch path at a glance
 
@@ -10,19 +10,19 @@ This guide covers the first production launch and ongoing operations of **Esclus
 4. Attach `esclusas.org` as a Custom Domain on the `esclusas` Worker and verify the Cloudflare WAF baseline.
 5. Set the optional `SITE_URL` environment variable to `https://esclusas.org` and run `pnpm check:live https://esclusas.org`.
 
-## 1. Overview and Cloudflare to AWS service mapping
+## 1. Overview and Cloudflare components
 
-Esclusas v1 is 100% prerendered and served as static assets (`workersDev: false`, `previewUrls: false`, `runWorkerFirst: false`, `notFoundHandling: "404-page"` in `cloudflare.config.ts`). Setting `workersDev: false` and `previewUrls: false` disables public `*.workers.dev` and preview URLs so the site is reachable only through `esclusas.org`. Every Cloudflare component used at launch maps directly to an AWS concept:
+Esclusas v1 is 100% prerendered and served as static assets (`workersDev: false`, `previewUrls: false`, `runWorkerFirst: false`, `notFoundHandling: "404-page"` in `cloudflare.config.ts`). Setting `workersDev: false` and `previewUrls: false` disables public `*.workers.dev` and preview URLs so the site is reachable only through `esclusas.org`. The launch stack uses these Cloudflare components:
 
-| Cloudflare piece | AWS equivalent | Role in Esclusas |
-| :--- | :--- | :--- |
-| Cloudflare Dashboard | AWS Management Console | Account administration, Registrar, DNS, Workers, and WAF controls |
-| Cloudflare Registrar and DNS | Route 53 Domains and Hosted Zone | Registration and authoritative DNS for `esclusas.org` with free `.org` WHOIS redaction |
-| Workers Static Assets | S3 + CloudFront | Serves all prerendered HTML, CSS, JS, images, and open data exports with free unlimited requests and bandwidth |
-| `public/_headers` | CloudFront Response Headers Policy | Applies security headers across `/*` (including Trusted Types CSP, COOP `same-origin`, CORP `same-origin`), `Speculation-Rules` on HTML routes only, static asset `Cache-Control` (`public, max-age=86400, stale-while-revalidate=604800`), and scopes `Access-Control-Allow-Origin: *`, `Cross-Origin-Resource-Policy: cross-origin`, and `Content-Type` to `/datos/incidentes.json`, `/datos/incidentes.csv`, and `/rss.xml` |
-| Custom Domain TLS | ACM + Route 53 Alias | Automatically provisions the DNS record and TLS certificate when attaching `esclusas.org` to the `esclusas` Worker |
-| Cloudflare WAF | AWS WAF | Baseline managed security rules and perimeter protection |
-| `cf` CLI (`cloudflare.config.ts`) | AWS SAM CLI | Local `workerd` preview (`pnpm preview`), dry-run packaging (`pnpm exec cf deploy --prebuilt --dry-run`), and prebuilt deployment (`pnpm exec cf deploy --prebuilt`) |
+| Cloudflare component | Role in Esclusas |
+| :--- | :--- |
+| Cloudflare Dashboard | Account administration, Registrar, DNS, Workers, and WAF controls |
+| Cloudflare Registrar and DNS | Registration and authoritative DNS for `esclusas.org` with free `.org` WHOIS redaction |
+| Workers Static Assets | Serves all prerendered HTML, CSS, JS, images, and open data exports with free unlimited requests and bandwidth |
+| `public/_headers` | Applies security headers across `/*` (including Trusted Types CSP, COOP `same-origin`, CORP `same-origin`), `Speculation-Rules` on HTML routes only, static asset `Cache-Control` (`public, max-age=86400, stale-while-revalidate=604800`), and scopes `Access-Control-Allow-Origin: *`, `Cross-Origin-Resource-Policy: cross-origin`, and `Content-Type` to `/datos/incidentes.json`, `/datos/incidentes.csv`, and `/rss.xml` |
+| Custom Domain TLS | Automatically provisions the DNS record and TLS certificate when attaching `esclusas.org` to the `esclusas` Worker |
+| Cloudflare WAF | Baseline managed security rules and perimeter protection |
+| `cf` CLI (`cloudflare.config.ts`) | Local `workerd` preview (`pnpm preview`), dry-run packaging (`pnpm exec cf deploy --prebuilt --dry-run`), and prebuilt deployment (`pnpm exec cf deploy --prebuilt`) |
 
 ## 2. GitHub repository hardening (before first push)
 
@@ -56,7 +56,7 @@ Complete these steps before pushing `main` or enabling deployments:
 2. Enable 2FA immediately (hardware security key or TOTP) under `My Profile > Authentication`.
 
 ### Domain registration (`esclusas.org`)
-1. Open `Domain Registration > Register Domains` in the Cloudflare Dashboard (equivalent to Route 53 Domains) and search for `esclusas.org`.
+1. Open `Domain Registration > Register Domains` in the Cloudflare Dashboard and search for `esclusas.org`.
 2. Enter ASCII-only registrant contact details (avoid accented characters that can fail registrar validation).
 3. Complete the purchase and confirm the mandatory ICANN registrant verification email within **15 days** so the domain is not suspended.
 4. Confirm WHOIS/RDAP privacy: Cloudflare Registrar provides free personal data redaction for `.org` domains. Per ICANN policy, country and state/province fields may remain visible in RDAP responses.
@@ -84,13 +84,13 @@ The first successful run of `deploy.yml` creates the `esclusas` Worker in Cloudf
 
 1. In the Cloudflare Dashboard, navigate to `Workers & Pages > esclusas > Settings > Domains & Routes`.
 2. Click `Add > Custom Domain`, enter `esclusas.org`, and confirm.
-3. Cloudflare automatically creates the DNS record and provisions the TLS certificate (equivalent to ACM + Route 53 Alias).
+3. Cloudflare automatically creates the DNS record and provisions the TLS certificate.
 4. Set the `SITE_URL` variable in GitHub (`Settings > Environments > production > Environment variables`) to `https://esclusas.org` so subsequent deploys verify the live domain automatically.
 
 ### HSTS policy at launch
 `public/_headers` serves `Strict-Transport-Security: max-age=31536000; includeSubDomains` without `preload`. Keep `preload` off until `esclusas.org` and any future subdomains have been verified stable over time, because removal from browser preload lists takes months.
 
-## 5. Cloudflare WAF and edge hardening baseline (equivalent to AWS WAF and CloudFront/Route 53 controls)
+## 5. Cloudflare WAF and edge hardening baseline
 
 Esclusas serves both human-facing HTML pages and public machine-readable data. Configure perimeter and TLS/DNS controls so hardening does not break open data access or our strict CSP:
 
@@ -103,10 +103,10 @@ Esclusas serves both human-facing HTML pages and public machine-readable data. C
   - `/robots.txt`
   - `/sitemap-index.xml`
 - **Test Bot Fight Mode (or Super Bot Fight Mode) before leaving it enabled.** Aggressive bot challenges can intercept non-browser clients and break `curl`, `pnpm check:live`, open data scripts, and RSS feed readers. After toggling any bot rule, verify with `pnpm check:live https://esclusas.org` and an RSS client.
-- **Enable Always Use HTTPS** (`SSL/TLS > Edge Certificates`; CloudFront equivalent: Viewer Protocol Policy `Redirect HTTP to HTTPS`) so plain HTTP requests redirect to HTTPS at the edge.
-- **Set Minimum TLS Version to TLS 1.2** (`SSL/TLS > Edge Certificates`; CloudFront equivalent: security policy `TLSv1.2_2021`) to disable legacy TLS 1.0 and 1.1 handshakes.
-- **Enable Cloudflare DNSSEC** (`DNS > Settings`; Route 53 equivalent: DNSSEC signing). Because `esclusas.org` is registered on Cloudflare Registrar, Cloudflare publishes the DS record automatically.
-- **Keep Cloudflare Web Analytics automatic RUM injection disabled** (`Analytics & Logs > Web Analytics`; CloudWatch RUM equivalent). Automatic injection inserts `static.cloudflareinsights.com/beacon.min.js` into HTML responses, which violates our strict `script-src 'self'` CSP and our zero-tracker privacy declaration.
+- **Enable Always Use HTTPS** (`SSL/TLS > Edge Certificates`) so plain HTTP requests redirect to HTTPS at the edge.
+- **Set Minimum TLS Version to TLS 1.2** (`SSL/TLS > Edge Certificates`) to disable legacy TLS 1.0 and 1.1 handshakes.
+- **Enable Cloudflare DNSSEC** (`DNS > Settings`). Because `esclusas.org` is registered on Cloudflare Registrar, Cloudflare publishes the DS record automatically.
+- **Keep Cloudflare Web Analytics automatic RUM injection disabled** (`Analytics & Logs > Web Analytics`). Automatic injection inserts `static.cloudflareinsights.com/beacon.min.js` into HTML responses, which violates our strict `script-src 'self'` CSP and our zero-tracker privacy declaration.
 
 ## 6. Post-deploy verification and ongoing operations
 
