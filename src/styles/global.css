@@ -73,6 +73,8 @@
   --risk-bajo-bg: light-dark(#eff6fc, #102a43);
   --risk-bajo-border: light-dark(#c4ddf2, #25527a);
   --gauge-empty: light-dark(#dce4f0, #2a3954);
+  /* Chart bars without a risk level: a neutral, so that no bar reads as one. */
+  --chart-mark: light-dark(#072357, #94a3b8);
 
   --shadow-sm: light-dark(rgba(7, 35, 87, 0.04), rgba(0, 0, 0, 0.25));
   --shadow-md: light-dark(rgba(7, 35, 87, 0.1), rgba(0, 0, 0, 0.42));

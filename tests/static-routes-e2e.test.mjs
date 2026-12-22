@@ -262,6 +262,7 @@ test('the built site serves every static route without JavaScript, under a stric
       assert.ok(home.includes('Aún no hay incidentes publicados'), 'Expected the home page to explain the empty registry');
       assert.ok(home.includes('Aún no hay entidades registradas'), 'Expected the home page to explain the empty directory');
       assert.ok(!home.includes('<article'), 'Expected no incident entry on the empty home page');
+      assert.ok(!home.includes('data-home-charts'), 'Expected no charts without incidents');
       const list = built('/incidentes/');
       assert.ok(!list.includes('/incidentes/anio/'), 'Expected no year filter without incidents');
       for (const route of ENUM_FILTER_ROUTES) assert.ok(list.includes(`href="${route}"`), `Expected a link to ${route}`);
@@ -657,7 +658,7 @@ test('the built site serves every static route without JavaScript, under a stric
       const links = await hrefsOf(page.locator('main a'));
       assert.ok(links.includes('/incidentes/'), 'Expected a link to the complete list');
       assert.ok(links.includes('/entidades/'), 'Expected a link to the entity directory');
-      assert.deepEqual(await page.locator('main h2').allInnerTexts(), ['Incidentes recientes', 'Entidades con mayor riesgo']);
+      assert.deepEqual(await page.locator('main h2').allInnerTexts(), ['Incidentes recientes', 'Panorama en cifras', 'Entidades con mayor riesgo']);
       assert.deepEqual(await hrefsOf(page.locator('main tbody th a')), [
         '/entidad/autoridad-tramites-ficticia/',
         '/entidad/clinica-bahia-azul/',
@@ -1704,6 +1705,115 @@ test('the built site serves every static route without JavaScript, under a stric
       assert.equal(await textOf(incidentStatus), '1 incidente visible.', 'The default sort is not repeated on filter changes');
 
       await uiContext.close();
+    });
+
+    await t.test('the home charts match the catalog and the page that each figure links to, without JavaScript', async () => {
+      const uiContext = await browser.newContext({ javaScriptEnabled: false });
+      uiContext.setDefaultTimeout(5_000);
+      const ui = await uiContext.newPage();
+      const countWhere = (matches) => oracle.incidentes.filter(matches).length;
+      const yearOf = (incidente) => incidente.fecha_publicacion.slice(0, 4);
+      const charts = ui.locator('[data-home-charts]');
+      await open(ui, '/');
+
+      assert.equal(
+        await textOf(charts.locator('[data-chart-summary]')),
+        'El registro reúne 5 incidentes documentados desde 2024: 3 confirmados, 1 reportado sin confirmar y 1 desmentido.',
+      );
+
+      // Every figure equals the number of incidents that its link lists.
+      const figures = await charts.locator('a[data-count]').evaluateAll((links) =>
+        links.map((link) => ({ href: link.getAttribute('href'), count: Number(link.dataset.count), text: link.textContent.replace(/\s+/g, ' ').trim() })),
+      );
+      const expected = oracle.filters
+        .filter(({ path }) => path !== '/incidentes/dato/otros/')
+        .map(({ path, matches }) => ({ href: path, count: countWhere(matches) }))
+        .filter(({ count }) => count > 0);
+      assert.deepEqual(
+        figures.map(({ href, count }) => `${href} ${count}`).sort(),
+        expected.map(({ href, count }) => `${href} ${count}`).sort(),
+      );
+      for (const { href, count, text } of figures) {
+        assert.match(text, new RegExp(`(^|\\D)${count}(\\D|$)`), `${href}: the figure must be readable, not only drawn`);
+      }
+
+      // The marks are drawn to scale: the longest one of each chart sets the unit.
+      for (const [chart, dimension] of [['anios', 'height'], ['tipo', 'width'], ['datos', 'width']]) {
+        const marks = await charts.locator(`[data-chart="${chart}"] a[data-count]`).evaluateAll(
+          (links, side) => links.map((link) => [Number(link.dataset.count), link.querySelector('svg[data-mark]').getBoundingClientRect()[side]]),
+          dimension,
+        );
+        const unit = Math.max(...marks.map(([, size]) => size)) / Math.max(...marks.map(([count]) => count));
+        assert.ok(unit > 5, `${chart}: the marks must be visible`);
+        for (const [count, size] of marks) assert.ok(Math.abs(size - count * unit) < 1, `${chart}: ${size}px for ${count}, expected ${count * unit}px`);
+      }
+      const segments = await charts.locator('[data-chart="anios"] a[href="/incidentes/anio/2025/"] rect').evaluateAll((rects) =>
+        rects.map((rect) => [rect.dataset.risk, Math.round(rect.getBoundingClientRect().height)]),
+      );
+      assert.deepEqual(segments.map(([risk]) => risk), ['medio', 'alto'], 'The highest risk stands on the baseline');
+      assert.equal(segments[0][1], segments[1][1]);
+
+      // "Otros datos" is explained instead of drawn.
+      assert.ok((await textOf(charts)).includes('1 incidente no aparece en esta gráfica porque su ficha solo registra la categoría «Otros datos».'));
+      assert.ok((await textOf(charts)).includes('No son todos los que ocurrieron.'));
+
+      // The same figures in a table, without color or pointer.
+      await charts.locator('summary').click();
+      const table = await charts.locator('table').evaluate((element) => [...element.rows].map((row) => [...row.cells].map((cell) => cell.textContent.trim())));
+      assert.deepEqual(table, [
+        ['Año', 'Crítico', 'Alto', 'Medio', 'Bajo', 'Total'],
+        ...['2026', '2025', '2024'].map((year) => [
+          year,
+          ...['critico', 'alto', 'medio', 'bajo'].map((riesgo) => String(countWhere((incidente) => yearOf(incidente) === year && incidente.riesgo === riesgo))),
+          String(countWhere((incidente) => yearOf(incidente) === year)),
+        ]),
+      ]);
+      await uiContext.close();
+    });
+
+    await t.test('the home charts explain each year on hover and focus, fit a small phone, and pass axe in both themes', async () => {
+      for (const colorScheme of ['light', 'dark']) {
+        const uiContext = await browser.newContext({ colorScheme });
+        uiContext.setDefaultTimeout(5_000);
+        const ui = await uiContext.newPage();
+        for (const width of [1280, 320]) {
+          await ui.setViewportSize({ width, height: 900 });
+          await open(ui, '/');
+          const columns = ui.locator('[data-chart="anios"] a[data-count]');
+          assert.equal(await ui.locator('[data-chart-tip]:visible').count(), 0);
+          for (const [index, breakdown] of [[0, '2024 1 Crítico'], [1, '2025 1 Alto 1 Medio'], [2, '2026 2 Bajo']]) {
+            const column = columns.nth(index);
+            for (const reveal of ['hover', 'focus']) {
+              if (reveal === 'focus') {
+                await ui.mouse.move(0, 0);
+                // Tab into the column, so that the browser treats the focus as coming from the keyboard.
+                await column.evaluate((element) => {
+                  const links = [...document.querySelectorAll('a[href], button, input, summary')].filter((candidate) => candidate.checkVisibility());
+                  links[links.indexOf(element) - 1].focus();
+                });
+                await ui.keyboard.press('Tab');
+                assert.equal(await column.evaluate((element) => element === document.activeElement), true);
+              } else {
+                await column.hover();
+              }
+              const tip = column.locator('[data-chart-tip]');
+              assert.equal(await tip.isVisible(), true, `${width}px ${reveal}`);
+              assert.equal((await tip.innerText()).replace(/\s+/g, ' ').trim(), breakdown);
+              const box = await tip.boundingBox();
+              const total = await column.locator('[data-mark]').boundingBox();
+              assert.ok(box.x >= total.x + total.width || box.x + box.width <= total.x, `${width}px: the breakdown of column ${index} must not hide its total`);
+              assert.ok(box.x >= 0 && box.x + box.width <= width, `${width}px: the breakdown of column ${index} must stay on the screen`);
+            }
+            const box = await column.boundingBox();
+            assert.ok(box.width >= 24 && box.height >= 24, `${width}px: column ${index} must be easy to press`);
+            await ui.evaluate(() => document.activeElement.blur());
+          }
+          assert.equal(await ui.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true, `${width}px: no overflow`);
+        }
+        const report = await new AxeBuilder({ page: ui }).include('[data-home-charts]').withTags(WCAG_TAGS).analyze();
+        assert.deepEqual(report.violations.map(({ id }) => id), [], colorScheme);
+        await uiContext.close();
+      }
     });
 
     await t.test('incident lists show the logo of each entity, except on the profile of that entity', async () => {
