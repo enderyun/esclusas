@@ -1712,7 +1712,6 @@ test('the built site serves every static route without JavaScript, under a stric
       uiContext.setDefaultTimeout(5_000);
       const ui = await uiContext.newPage();
       const countWhere = (matches) => oracle.incidentes.filter(matches).length;
-      const yearOf = (incidente) => incidente.fecha_publicacion.slice(0, 4);
       const charts = ui.locator('[data-home-charts]');
       await open(ui, '/');
 
@@ -1738,8 +1737,12 @@ test('the built site serves every static route without JavaScript, under a stric
       }
 
       // The marks are drawn to scale: the longest one of each chart sets the unit.
-      for (const [chart, dimension] of [['anios', 'height'], ['tipo', 'width'], ['datos', 'width']]) {
-        const marks = await charts.locator(`[data-chart="${chart}"] a[data-count]`).evaluateAll(
+      // The two bar charts share one unit, because they stand side by side.
+      for (const [chart, selector, dimension] of [
+        ['anios', '[data-chart="anios"] a[data-count]', 'height'],
+        ['tipo y datos', ':is([data-chart="tipo"], [data-chart="datos"]) a[data-count]', 'width'],
+      ]) {
+        const marks = await charts.locator(selector).evaluateAll(
           (links, side) => links.map((link) => [Number(link.dataset.count), link.querySelector('svg[data-mark]').getBoundingClientRect()[side]]),
           dimension,
         );
@@ -1747,26 +1750,57 @@ test('the built site serves every static route without JavaScript, under a stric
         assert.ok(unit > 5, `${chart}: the marks must be visible`);
         for (const [count, size] of marks) assert.ok(Math.abs(size - count * unit) < 1, `${chart}: ${size}px for ${count}, expected ${count * unit}px`);
       }
-      const segments = await charts.locator('[data-chart="anios"] a[href="/incidentes/anio/2025/"] rect').evaluateAll((rects) =>
-        rects.map((rect) => [rect.dataset.risk, Math.round(rect.getBoundingClientRect().height)]),
+      // Every mark splits by risk, highest first, as in the legend and the breakdown.
+      const order = ['critico', 'alto', 'medio', 'bajo'];
+      const splits = await charts.locator('a[data-count]:has([data-mark])').evaluateAll((links) =>
+        links.map((link) => {
+          const horizontal = Boolean(link.closest('ul'));
+          const mark = link.querySelector('[data-mark]').getBoundingClientRect();
+          return {
+            href: link.getAttribute('href'),
+            segments: [...link.querySelectorAll('rect')].map((rect) => {
+              const box = rect.getBoundingClientRect();
+              const [start, size] = horizontal ? [box.left - mark.left, box.width / mark.width] : [box.top - mark.top, box.height / mark.height];
+              return { risk: rect.dataset.risk, start, share: Math.round(size * Number(link.dataset.count) * 10) / 10 };
+            }),
+          };
+        }),
       );
-      assert.deepEqual(segments.map(([risk]) => risk), ['medio', 'alto'], 'The highest risk stands on the baseline');
-      assert.equal(segments[0][1], segments[1][1]);
+      for (const { href, segments } of splits) {
+        const { matches } = oracle.filters.find(({ path }) => path === href);
+        assert.deepEqual(
+          segments.toSorted((a, b) => a.start - b.start).map(({ risk, share }) => `${share} ${risk}`),
+          order.map((riesgo) => `${countWhere((incidente) => matches(incidente) && incidente.riesgo === riesgo)} ${riesgo}`).filter((part) => !part.startsWith('0 ')),
+          href,
+        );
+      }
 
       // "Otros datos" is explained instead of drawn.
-      assert.ok((await textOf(charts)).includes('1 incidente no aparece en esta gráfica porque su ficha solo registra la categoría «Otros datos».'));
-      assert.ok((await textOf(charts)).includes('No son todos los que ocurrieron.'));
+      const foot = charts.locator('[data-charts-foot]');
+      assert.ok((await textOf(foot)).includes('No aparece 1 incidente porque solo registra la categoría Otros datos.'));
+      assert.equal(await textOf(foot.locator('strong')), 'Otros datos');
+      assert.ok((await textOf(foot)).includes('No son todos los que ocurrieron.'));
 
-      // The same figures in a table, without color or pointer.
+      // The same figures in one table, without color or pointer.
       await charts.locator('summary').click();
       const table = await charts.locator('table').evaluate((element) => [...element.rows].map((row) => [...row.cells].map((cell) => cell.textContent.trim())));
+      const rowOf = (label, path) => {
+        const { matches } = oracle.filters.find((filter) => filter.path === path);
+        return [label, ...order.map((riesgo) => String(countWhere((incidente) => matches(incidente) && incidente.riesgo === riesgo))), String(countWhere(matches))];
+      };
       assert.deepEqual(table, [
-        ['Año', 'Crítico', 'Alto', 'Medio', 'Bajo', 'Total'],
-        ...['2026', '2025', '2024'].map((year) => [
-          year,
-          ...['critico', 'alto', 'medio', 'bajo'].map((riesgo) => String(countWhere((incidente) => yearOf(incidente) === year && incidente.riesgo === riesgo))),
-          String(countWhere((incidente) => yearOf(incidente) === year)),
-        ]),
+        ['', 'Crítico', 'Alto', 'Medio', 'Bajo', 'Total'],
+        ['Año'],
+        ...['2026', '2025', '2024'].map((year) => rowOf(year, `/incidentes/anio/${year}/`)),
+        ['Tipo de entidad'],
+        rowOf('Pública', '/incidentes/tipo-entidad/publica/'),
+        rowOf('Privada en Panamá', '/incidentes/tipo-entidad/privada-panama/'),
+        rowOf('Multinacional', '/incidentes/tipo-entidad/multinacional/'),
+        ['Dato expuesto'],
+        rowOf('Datos de contacto', '/incidentes/dato/contacto/'),
+        ...[['Cédula', 'cedula'], ['Datos de salud', 'salud'], ['Datos financieros', 'financieros'], ['Credenciales', 'credenciales']].map(([label, dato]) =>
+          rowOf(label, `/incidentes/dato/${dato}/`),
+        ),
       ]);
       await uiContext.close();
     });
@@ -1779,10 +1813,22 @@ test('the built site serves every static route without JavaScript, under a stric
         for (const width of [1280, 320]) {
           await ui.setViewportSize({ width, height: 900 });
           await open(ui, '/');
-          const columns = ui.locator('[data-chart="anios"] a[data-count]');
+          const marks = {
+            2024: ui.locator('[data-chart="anios"] a').nth(0),
+            2025: ui.locator('[data-chart="anios"] a').nth(1),
+            2026: ui.locator('[data-chart="anios"] a').nth(2),
+            Pública: ui.locator('[data-chart="tipo"] a').first(),
+            Credenciales: ui.locator('[data-chart="datos"] a').last(),
+          };
           assert.equal(await ui.locator('[data-chart-tip]:visible').count(), 0);
-          for (const [index, breakdown] of [[0, '2024 1 Crítico'], [1, '2025 1 Alto 1 Medio'], [2, '2026 2 Bajo']]) {
-            const column = columns.nth(index);
+          for (const [name, breakdown] of [
+            ['2024', '1 Crítico'],
+            ['2025', '1 Alto 1 Medio'],
+            ['2026', '2 Bajo'],
+            ['Pública', '1 Crítico 2 Bajo'],
+            ['Credenciales', '1 Medio'],
+          ]) {
+            const column = marks[name];
             for (const reveal of ['hover', 'focus']) {
               if (reveal === 'focus') {
                 await ui.mouse.move(0, 0);
@@ -1798,14 +1844,17 @@ test('the built site serves every static route without JavaScript, under a stric
               }
               const tip = column.locator('[data-chart-tip]');
               assert.equal(await tip.isVisible(), true, `${width}px ${reveal}`);
-              assert.equal((await tip.innerText()).replace(/\s+/g, ' ').trim(), breakdown);
+              assert.equal((await tip.innerText()).replace(/\s+/g, ' ').trim(), `${name} ${breakdown}`);
               const box = await tip.boundingBox();
               const total = await column.locator('[data-mark]').boundingBox();
-              assert.ok(box.x >= total.x + total.width || box.x + box.width <= total.x, `${width}px: the breakdown of column ${index} must not hide its total`);
-              assert.ok(box.x >= 0 && box.x + box.width <= width, `${width}px: the breakdown of column ${index} must stay on the screen`);
+              assert.ok(
+                box.x >= total.x + total.width || box.x + box.width <= total.x || box.y >= total.y + total.height,
+                `${width}px: the breakdown of ${name} must not hide its mark`,
+              );
+              assert.ok(box.x >= 0 && box.x + box.width <= width, `${width}px: the breakdown of ${name} must stay on the screen`);
             }
             const box = await column.boundingBox();
-            assert.ok(box.width >= 24 && box.height >= 24, `${width}px: column ${index} must be easy to press`);
+            assert.ok(box.width >= 24 && box.height >= 24, `${width}px: ${name} must be easy to press`);
             await ui.evaluate(() => document.activeElement.blur());
           }
           assert.equal(await ui.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true, `${width}px: no overflow`);
