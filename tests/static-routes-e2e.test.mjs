@@ -1098,7 +1098,8 @@ test('the built site serves every static route without JavaScript, under a stric
         await hrefsOf(strict.locator('[data-incident-row]:not([hidden]) :is(h2, h3) a')),
         ['/incidente/2024-06-autoridad-tramites-expedientes/'],
       );
-      await incForm.locator('[data-filter-select="dato"]').selectOption('biometricos');
+      // The controls offer no combination without results, but a shared link can still carry one.
+      await open(strict, '/incidentes/?anio=2024&dato=biometricos');
       assert.equal(await textOf(strict.locator('[data-filter-count]')), '0');
       assert.equal(await strict.locator('[data-filter-empty]').isVisible(), true);
       await incForm.locator('[data-filter-reset]').click();
@@ -1163,7 +1164,6 @@ test('the built site serves every static route without JavaScript, under a stric
       assert.equal(await textOf(strict.locator('[data-filter-count]')), '1');
 
       // Combinable <select> filters on /entidades/ must not shift the table position.
-      // Category placeholder options stay hidden while unselected and turn into clear reset labels when active.
       await open(strict, '/entidades/');
       const entForm = strict.locator('[data-entity-filters]');
       assert.equal(await entForm.isVisible(), true, '/entidades/: combinable select filter bar should be visible with JS');
@@ -1173,9 +1173,6 @@ test('the built site serves every static route without JavaScript, under a stric
         '/entidades/: live region must stay silent on initial page load',
       );
       const entRiskSelect = entForm.locator('[data-filter-select="riesgo"]');
-      const entRiskPlaceholder = entRiskSelect.locator('option[value=""]');
-      assert.equal(await entRiskPlaceholder.getAttribute('hidden'), '', '/entidades/: inactive risk placeholder must stay hidden in the picker');
-      assert.equal(await entRiskPlaceholder.textContent(), 'Riesgo');
       const baseSelectCheck = await entRiskSelect.evaluate((el) => ({
         supported: CSS.supports('appearance', 'base-select'),
         appearance: getComputedStyle(el).appearance,
@@ -1191,8 +1188,6 @@ test('the built site serves every static route without JavaScript, under a stric
       await entRiskSelect.focus();
       const selectFocusColor = await entRiskSelect.evaluate((el) => getComputedStyle(el).outlineColor);
       assert.equal(selectFocusColor, 'rgb(0, 82, 147)', 'Focused active filter select must use high-contrast --blue outline');
-      assert.equal(await entRiskPlaceholder.getAttribute('hidden'), null, '/entidades/: active risk select must reveal its reset option');
-      assert.equal(await entRiskPlaceholder.textContent(), 'Todos los riesgos');
       const tableAfter = await strict.locator('[data-entity-table]').boundingBox();
       assert.equal(tableAfter?.x, tableBefore?.x, '/entidades/: table must not shift horizontally when filtering');
       assert.equal(tableAfter?.y, tableBefore?.y, '/entidades/: table must not shift vertically when filtering');
@@ -1202,8 +1197,6 @@ test('the built site serves every static route without JavaScript, under a stric
         ['/entidad/autoridad-tramites-ficticia/'],
       );
       await entRiskSelect.selectOption('');
-      assert.equal(await entRiskPlaceholder.getAttribute('hidden'), '', '/entidades/: clearing risk filter must re-hide placeholder');
-      assert.equal(await entRiskPlaceholder.textContent(), 'Riesgo');
       await entForm.locator('[data-filter-reset]').click();
       assert.equal(await textOf(strict.locator('[data-filter-count]')), String(oracle.entidades.length));
       assert.equal(
@@ -1702,6 +1695,51 @@ test('the built site serves every static route without JavaScript, under a stric
       await incidentForm.locator('[data-filter-select="anio"]').selectOption('2024');
       assert.equal(await textOf(incidentStatus), '1 incidente visible.', 'The default sort is not repeated on filter changes');
 
+      await uiContext.close();
+    });
+
+    await t.test('each filter counts what it would show with the others applied, and offers no dead end', async () => {
+      const uiContext = await browser.newContext();
+      const ui = await uiContext.newPage();
+      const pick = (name, value) => ui.locator(`[data-filter-select="${name}"]`).selectOption(value);
+      /** Options of a filter as a reader sees them; "x" marks the ones that cannot be chosen. */
+      const optionsOf = (name) =>
+        ui.locator(`[data-filter-select="${name}"]`).evaluate((select) =>
+          [...select.options].filter((option) => !option.hidden).map((option) => `${option.disabled ? 'x ' : ''}${option.text}`),
+        );
+      const closedTextOf = (name) => ui.locator(`[data-filter-select="${name}"]`).evaluate((select) => select.querySelector('selectedcontent').textContent.trim());
+
+      await open(ui, '/incidentes/');
+      assert.deepEqual(await optionsOf('anio'), ['Todos', '2026 (2)', '2025 (2)', '2024 (1)']);
+      assert.equal(await closedTextOf('anio'), 'Todos', 'The label above already names the filter');
+      const gaps = await ui.locator('.filter-select-wrap').evaluateAll((wraps) => wraps.map((wrap) => wrap.offsetWidth - wrap.querySelector('select').offsetWidth));
+      assert.deepEqual(new Set(gaps), new Set([0]), 'The chevron sits on the edge of the wrapper, so the wrapper must fit its control');
+      await pick('riesgo', 'alto');
+      assert.deepEqual(await optionsOf('anio'), ['Todos', 'x 2026 (0)', '2025 (1)', 'x 2024 (0)']);
+      assert.deepEqual(await optionsOf('riesgo'), ['Todos', 'Crítico (1)', 'Alto (1)', 'Medio (1)', 'Bajo (2)'], 'A filter ignores its own value');
+      await pick('riesgo', 'bajo');
+      assert.equal(await closedTextOf('riesgo'), 'Bajo (2)');
+      await pick('dato', 'contacto');
+      assert.equal(await textOf(ui.locator('[data-filter-count]')), '1');
+      assert.equal(await closedTextOf('riesgo'), 'Bajo (1)', 'The closed control must agree with the list');
+      await ui.locator('[data-filter-reset]').click();
+      assert.deepEqual(await optionsOf('anio'), ['Todos', '2026 (2)', '2025 (2)', '2024 (1)']);
+      assert.equal(await closedTextOf('riesgo'), 'Todos');
+
+      // A static filter page holds only its own rows: it cannot count the other values of its dimension under more filters.
+      await open(ui, '/incidentes/anio/2025/');
+      assert.deepEqual(await optionsOf('riesgo'), ['Todos', 'x Crítico (0)', 'Alto (1)', 'Medio (1)', 'x Bajo (0)']);
+      assert.deepEqual(await optionsOf('anio'), ['Todos', '2026 (2)', '2025 (2)', '2024 (1)']);
+      await pick('riesgo', 'alto');
+      assert.deepEqual(await optionsOf('anio'), ['Todos', '2026', '2025', '2024']);
+
+      await open(ui, '/entidades/');
+      await pick('tipo', 'publica');
+      assert.deepEqual(await optionsOf('riesgo'), ['Todos', 'Crítico (1)', 'x Alto (0)', 'x Medio (0)', 'Bajo (1)']);
+      assert.deepEqual(await optionsOf('sector'), ['Todos', 'Gobierno central (1)', 'Gobierno local (1)', 'x Salud (0)', 'x Telecomunicaciones (0)']);
+      await ui.locator('[data-filter-reset]').click();
+      await ui.locator('[data-filter-search]').fill('clinica');
+      assert.deepEqual(await optionsOf('tipo'), ['Todos', 'x Pública (0)', 'Privada en Panamá (1)', 'x Multinacional (0)']);
       await uiContext.close();
     });
 

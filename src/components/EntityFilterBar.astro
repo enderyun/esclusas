@@ -80,9 +80,9 @@ const repeatCount = rows.filter((r) => r.isRepeat).length;
     <div class="filter-select-wrap">
       <select id="filtro-ent-tipo" name="tipo" data-filter-select="tipo">
         <button><selectedcontent></selectedcontent></button>
-        <option value="" data-placeholder="Tipo" data-reset-label="Todos los tipos" hidden>Tipo</option>
+        <option value="">Todos</option>
         {ENTITY_TYPES.map((tipo) => (
-          <option value={tipo}>
+          <option value={tipo} data-label={capitalize(TIPO_ENTIDAD_LABELS[tipo])}>
             {capitalize(TIPO_ENTIDAD_LABELS[tipo])} ({countType(tipo)})
           </option>
         ))}
@@ -97,9 +97,9 @@ const repeatCount = rows.filter((r) => r.isRepeat).length;
         <div class="filter-select-wrap">
           <select id="filtro-ent-sector" name="sector" data-filter-select="sector">
             <button><selectedcontent></selectedcontent></button>
-            <option value="" data-placeholder="Sector" data-reset-label="Todos los sectores" hidden>Sector</option>
+            <option value="">Todos</option>
             {sectors.map((sector) => (
-              <option value={sector}>
+              <option value={sector} data-label={capitalize(sector)}>
                 {capitalize(sector)} ({countSector(sector)})
               </option>
             ))}
@@ -114,9 +114,9 @@ const repeatCount = rows.filter((r) => r.isRepeat).length;
     <div class="filter-select-wrap">
       <select id="filtro-ent-riesgo" name="riesgo" data-filter-select="riesgo">
         <button><selectedcontent></selectedcontent></button>
-        <option value="" data-placeholder="Riesgo" data-reset-label="Todos los riesgos" hidden>Riesgo</option>
+        <option value="">Todos</option>
         {RISK_LEVELS.map((riesgo) => (
-          <option value={riesgo}>
+          <option value={riesgo} data-label={capitalize(RIESGO_LABELS[riesgo])}>
             {capitalize(RIESGO_LABELS[riesgo])} ({countRisk(riesgo)})
           </option>
         ))}
@@ -133,7 +133,7 @@ const repeatCount = rows.filter((r) => r.isRepeat).length;
         value="1"
         data-filter-checkbox="reincidente"
       />
-      <span>Solo reincidentes ({repeatCount})</span>
+      <span>Solo reincidentes (<span data-filter-repeat-count>{repeatCount}</span>)</span>
     </label>
   </div>
 

@@ -62,9 +62,9 @@ if (current) {
         <div class="filter-select-wrap">
           <select id="filtro-inc-anio" name="anio" data-filter-select="anio">
             <button><selectedcontent></selectedcontent></button>
-            <option value="" data-placeholder="Año" data-reset-label="Todos los años" hidden>Año</option>
+            <option value="">Todos</option>
             {years.map((year) => (
-              <option value={year} selected={lockedDim === 'anio' && lockedValue === year}>
+              <option value={year} data-label={year} data-total={countYear(year)} selected={lockedDim === 'anio' && lockedValue === year}>
                 {year} ({countYear(year)})
               </option>
             ))}
@@ -79,9 +79,9 @@ if (current) {
     <div class="filter-select-wrap">
       <select id="filtro-inc-riesgo" name="riesgo" data-filter-select="riesgo">
         <button><selectedcontent></selectedcontent></button>
-        <option value="" data-placeholder="Riesgo" data-reset-label="Todos los riesgos" hidden>Riesgo</option>
+        <option value="">Todos</option>
         {RISK_LEVELS.map((riesgo) => (
-          <option value={riesgo} selected={lockedDim === 'riesgo' && lockedValue === riesgo}>
+          <option value={riesgo} data-label={capitalize(RIESGO_LABELS[riesgo])} data-total={countRisk(riesgo)} selected={lockedDim === 'riesgo' && lockedValue === riesgo}>
             {capitalize(RIESGO_LABELS[riesgo])} ({countRisk(riesgo)})
           </option>
         ))}
@@ -94,9 +94,9 @@ if (current) {
     <div class="filter-select-wrap">
       <select id="filtro-inc-tipo" name="tipo" data-filter-select="tipo">
         <button><selectedcontent></selectedcontent></button>
-        <option value="" data-placeholder="Tipo de entidad" data-reset-label="Todos los tipos" hidden>Tipo de entidad</option>
+        <option value="">Todos</option>
         {ENTITY_TYPES.map((tipo) => (
-          <option value={tipo} selected={lockedDim === 'tipo' && lockedValue === tipo}>
+          <option value={tipo} data-label={capitalize(TIPO_ENTIDAD_LABELS[tipo])} data-total={countType(tipo)} selected={lockedDim === 'tipo' && lockedValue === tipo}>
             {capitalize(TIPO_ENTIDAD_LABELS[tipo])} ({countType(tipo)})
           </option>
         ))}
@@ -109,9 +109,9 @@ if (current) {
     <div class="filter-select-wrap">
       <select id="filtro-inc-dato" name="dato" data-filter-select="dato">
         <button><selectedcontent></selectedcontent></button>
-        <option value="" data-placeholder="Dato expuesto" data-reset-label="Todos los datos" hidden>Dato expuesto</option>
+        <option value="">Todos</option>
         {EXPOSED_DATA_CATEGORIES.map((dato) => (
-          <option value={dato} selected={lockedDim === 'dato' && lockedValue === dato}>
+          <option value={dato} data-label={capitalize(DATOS_EXPUESTOS_LABELS[dato])} data-total={countData(dato)} selected={lockedDim === 'dato' && lockedValue === dato}>
             {capitalize(DATOS_EXPUESTOS_LABELS[dato])} ({countData(dato)})
           </option>
         ))}

@@ -28,20 +28,29 @@ function setValidSelectValue(select: HTMLSelectElement | null, value: string | n
   }
 }
 
-function syncSelectState(select: HTMLSelectElement | null): void {
-  if (!select) return;
-  const active = Boolean(select.value);
-  select.classList.toggle('is-active', active);
-  const emptyOption = select.querySelector<HTMLOptionElement>('option[value=""]');
-  if (!emptyOption) return;
-  emptyOption.hidden = !active;
-  const nextLabel = active ? emptyOption.dataset.resetLabel : emptyOption.dataset.placeholder;
-  if (nextLabel) emptyOption.textContent = nextLabel;
+function syncActiveState(select: HTMLSelectElement | null, defaultValue = ''): void {
+  select?.classList.toggle('is-active', select.value !== defaultValue);
 }
 
-function syncSortSelectState(select: HTMLSelectElement | null, defaultSort: string): void {
+/**
+ * Shows beside each option how many rows it would leave with the other filters applied, and disables the ones that
+ * would leave none. Without a count (undefined), the option shows its label alone.
+ */
+function syncOptionCounts(
+  select: HTMLSelectElement | null,
+  countOf: (option: HTMLOptionElement) => number | undefined,
+): void {
   if (!select) return;
-  select.classList.toggle('is-active', Boolean(select.value && select.value !== defaultSort));
+  for (const option of select.options) {
+    if (!option.value) continue;
+    const count = countOf(option);
+    const label = option.dataset.label ?? '';
+    option.textContent = count === undefined ? label : `${label} (${formatNumber(count)})`;
+    option.disabled = count === 0 && !option.selected;
+  }
+  // The closed control shows a copy taken when the option was chosen: later text changes do not reach it.
+  const shown = select.querySelector('selectedcontent');
+  if (shown) shown.textContent = select.selectedOptions[0]?.textContent ?? '';
 }
 
 /** Sentence that names the selected sort, so reordering the same number of rows still changes the live region. */
@@ -136,9 +145,9 @@ function initIncidentFilters(): void {
 
   const syncActiveStyles = () => {
     for (const select of selects) {
-      syncSelectState(select);
+      syncActiveState(select);
     }
-    syncSortSelectState(sortSelect, defaultSort);
+    syncActiveState(sortSelect, defaultSort);
   };
 
   const currentValues = () => {
@@ -150,6 +159,35 @@ function initIncidentFilters(): void {
       dato: dataSelect?.value ?? '',
       orden: sort === defaultSort ? '' : sort,
     };
+  };
+
+  type Values = ReturnType<typeof currentValues>;
+  type Row = (typeof rows)[number];
+  const tests = {
+    anio: (row: Row, value: string) => row.year === value,
+    riesgo: (row: Row, value: string) => row.risk === value,
+    tipo: (row: Row, value: string) => row.entityType === value,
+    dato: (row: Row, value: string) => row.exposed.has(value),
+  };
+  type Dimension = keyof typeof tests;
+  const dimensions = Object.keys(tests) as Dimension[];
+  const matchesFilters = (row: Row, values: Values) =>
+    dimensions.every((dimension) => !values[dimension] || tests[dimension](row, values[dimension]));
+
+  const syncCounts = (values: Values) => {
+    const controls = { anio: yearSelect, riesgo: riskSelect, tipo: typeSelect, dato: dataSelect };
+    for (const dimension of dimensions) {
+      if (dimension === lockedDim) {
+        // This page holds only the rows of its own value, so the other values are known only as catalog totals.
+        const filtered = dimensions.some((other) => other !== lockedDim && values[other]);
+        syncOptionCounts(controls[dimension], (option) => (filtered ? undefined : Number(option.dataset.total)));
+      } else {
+        syncOptionCounts(
+          controls[dimension],
+          (option) => rows.filter((row) => matchesFilters(row, { ...values, [dimension]: option.value })).length,
+        );
+      }
+    }
   };
 
   const applyOrder = (sort: IncidentSort, visibleGroups: Set<HTMLElement>, visibleCount: number) => {
@@ -215,15 +253,12 @@ function initIncidentFilters(): void {
       return;
     }
     if (submitBtn) submitBtn.hidden = true;
+    syncCounts(values);
 
     let visibleCount = 0;
     const visibleGroups = new Set<HTMLElement>();
     for (const row of rows) {
-      const matches =
-        (!values.anio || row.year === values.anio) &&
-        (!values.riesgo || row.risk === values.riesgo) &&
-        (!values.tipo || row.entityType === values.tipo) &&
-        (!values.dato || row.exposed.has(values.dato));
+      const matches = matchesFilters(row, values);
       row.el.hidden = !matches;
       if (matches) {
         visibleCount++;
@@ -295,6 +330,7 @@ function initEntityFilters(): void {
   const typeSelect = form.querySelector<HTMLSelectElement>('[data-filter-select="tipo"]');
   const sectorSelect = form.querySelector<HTMLSelectElement>('[data-filter-select="sector"]');
   const riskSelect = form.querySelector<HTMLSelectElement>('[data-filter-select="riesgo"]');
+  const repeatCountEl = form.querySelector<HTMLElement>('[data-filter-repeat-count]');
   const repeatCheckbox = form.querySelector<HTMLInputElement>('[data-filter-checkbox="reincidente"]');
   const sortSelect = form.querySelector<HTMLSelectElement>('[data-filter-sort]');
 
@@ -350,20 +386,40 @@ function initEntityFilters(): void {
 
   const syncActiveStyles = () => {
     for (const select of selects) {
-      syncSelectState(select);
+      syncActiveState(select);
     }
-    syncSortSelectState(sortSelect, defaultSort);
+    syncActiveState(sortSelect, defaultSort);
     const hasQuery = Boolean(searchInput?.value);
     if (searchClearBtn) searchClearBtn.hidden = !hasQuery;
     if (searchKbd) searchKbd.hidden = hasQuery;
   };
 
+  type Row = (typeof rows)[number];
+  const tests = {
+    q: (row: Row, value: string) => matchesSearchQuery(row.search, value),
+    tipo: (row: Row, value: string) => row.entityType === value,
+    sector: (row: Row, value: string) => row.sector === value,
+    riesgo: (row: Row, value: string) => row.risk === value,
+    reincidente: (row: Row, value: string) => row.repeat === value,
+  };
+  type Dimension = keyof typeof tests;
+  type Values = Record<Dimension, string>;
+  const matchesFilters = (row: Row, values: Values) =>
+    (Object.keys(tests) as Dimension[]).every((dimension) => !values[dimension] || tests[dimension](row, values[dimension]));
+
+  const syncCounts = (values: Values) => {
+    const countWith = (dimension: Dimension, value: string) =>
+      rows.filter((row) => matchesFilters(row, { ...values, [dimension]: value })).length;
+    syncOptionCounts(typeSelect, (option) => countWith('tipo', option.value));
+    syncOptionCounts(sectorSelect, (option) => countWith('sector', option.value));
+    syncOptionCounts(riskSelect, (option) => countWith('riesgo', option.value));
+    if (repeatCountEl) repeatCountEl.textContent = formatNumber(countWith('reincidente', '1'));
+  };
+
   const apply = (syncUrl: boolean, immediateStatus = true) => {
     const sort = selectedSort();
-    const rawQuery = searchInput?.value ?? '';
-    const trimmedQuery = rawQuery.trim();
     const values = {
-      q: trimmedQuery,
+      q: searchInput?.value.trim() ?? '',
       tipo: typeSelect?.value ?? '',
       sector: sectorSelect?.value ?? '',
       riesgo: riskSelect?.value ?? '',
@@ -371,15 +427,11 @@ function initEntityFilters(): void {
       orden: sort === defaultSort ? '' : sort,
     };
     syncActiveStyles();
+    syncCounts(values);
 
     let visibleCount = 0;
     for (const row of rows) {
-      const matches =
-        (!values.tipo || row.entityType === values.tipo) &&
-        (!values.sector || row.sector === values.sector) &&
-        (!values.riesgo || row.risk === values.riesgo) &&
-        (!values.reincidente || row.repeat === values.reincidente) &&
-        (!trimmedQuery || matchesSearchQuery(row.search, trimmedQuery));
+      const matches = matchesFilters(row, values);
       row.el.hidden = !matches;
       if (matches) visibleCount++;
     }
