@@ -10,7 +10,7 @@ resumen: Un ataque de ransomware cifró servidores del MIDES, entre ellos el del
 hechos: |
   El 6 de enero de 2021, un ataque informático comprometió varios equipos del Ministerio de Desarrollo Social (MIDES) e inhabilitó servidores de sus programas sociales. El ministerio informó sobre el hecho en un comunicado el 9 de enero de 2021.
   Entre los servidores afectados figuraba el del Registro Nacional de Beneficiarios, utilizado por los programas Red de Oportunidades, Ángel Guardián, 120 a los 65 y el bono de la Secretaría Nacional para el Plan de Seguridad Alimentaria y Nutricional (SENAPAN).
-  El director nacional de Inclusión del MIDES explicó que el sistema permanecía cifrado por atacantes que exigían un pago y que la información estaba «parcialmente asegurada». Según sus declaraciones, los registros afectados no incluían datos bancarios.
+  El director nacional de Inclusión del MIDES explicó que el sistema permanecía cifrado por atacantes que exigían un pago y que la información estaba "parcialmente asegurada". Según sus declaraciones, los registros afectados no incluían datos bancarios.
   La Fiscalía Especializada en Delitos contra la Propiedad Intelectual y Seguridad Informática abrió una investigación tras la denuncia del ministerio.
 datos_expuestos:
   - otros
