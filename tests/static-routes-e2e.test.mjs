@@ -604,6 +604,9 @@ test('the built site serves every static route without JavaScript, under a stric
         const footerText = await textOf(footer);
         for (const license of ['MIT', 'CC BY 4.0']) assert.ok(footerText.includes(license), `${route}: expected ${license} in the footer`);
 
+        // Spanish copy uses parentheses and bold, never dashes or angle quotes.
+        assert.doesNotMatch(await page.locator('body').textContent(), /[«»—–]/, route);
+
         // Metadata.
         const title = await page.title();
         assert.ok(title.includes('Esclusas'), `${route}: expected the site name in the title "${title}"`);
