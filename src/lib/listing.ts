@@ -156,9 +156,21 @@ export function buildEntitySearchHaystack(input: EntitySearchInput): string {
   );
 }
 
+// Everyday words for an attack, and how the records name it.
+const ATTACK_WORDS = /^(?:hack|jaque|ciberata)/;
+const ATTACK_NAMES = ['ataque', 'acceso no autorizado', 'ransomware'];
+
+/** The term itself, its singular (long words only, so that acronyms stay exact), and its synonyms. */
+function variantsOf(term: string): string[] {
+  const variants = [term];
+  if (term.length > 5 && term.endsWith('s')) variants.push(term.slice(0, term.endsWith('es') ? -2 : -1));
+  if (ATTACK_WORDS.test(term)) variants.push(...ATTACK_NAMES);
+  return variants;
+}
+
 export function matchesSearchQuery(haystack: string, query: string): boolean {
   const normalized = normalizeText(query);
   if (!normalized) return true;
   const terms = normalized.split(' ');
-  return terms.every((term) => haystack.includes(term));
+  return terms.every((term) => variantsOf(term).some((variant) => haystack.includes(variant)));
 }

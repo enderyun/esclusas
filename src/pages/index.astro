@@ -328,6 +328,13 @@ const customLogos = getCustomLogoMap(entidades);
       line-height: 1.3;
     }
 
+    /* The shortcut needs a keyboard. */
+    @media (pointer: coarse) {
+      .search-kbd {
+        display: none;
+      }
+    }
+
     .search-panel {
       position: absolute;
       inset-block-start: calc(100% + 0.5rem);
@@ -378,6 +385,11 @@ const customLogos = getCustomLogoMap(entidades);
       .search-panel :global(.search-hit:hover) {
         background: var(--surface);
       }
+    }
+
+    /* Enter opens the first result: show which one it is while the field has the focus. */
+    .search-form:focus-within ~ .search-panel .search-group:nth-child(1 of :not([hidden])) :global(li:first-child .search-hit) {
+      background: var(--tint-strong);
     }
 
     .search-panel :global(.search-hit:focus-visible) {

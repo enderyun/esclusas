@@ -1743,6 +1743,59 @@ test('the built site serves every static route without JavaScript, under a stric
       await uiContext.close();
     });
 
+    await t.test('the search understands plurals and everyday words, and the arrow keys walk through the results', async () => {
+      const uiContext = await browser.newContext();
+      uiContext.setDefaultTimeout(5_000);
+      const ui = await uiContext.newPage();
+      await open(ui, '/');
+      const searchInput = ui.locator('[data-search-input]');
+      const entityHits = ui.locator('[data-search-entities-list] a');
+      const incidentHits = ui.locator('[data-search-incidents-list] a');
+      const focusedHref = () => ui.evaluate(() => document.activeElement?.getAttribute('href') ?? document.activeElement?.id);
+
+      await searchInput.fill('clínicas');
+      await entityHits.first().waitFor();
+      assert.deepEqual(await hrefsOf(entityHits), ['/entidad/clinica-bahia-azul/']);
+      for (const query of ['hackeo', 'hackearon', 'ciberataques']) {
+        await searchInput.fill(query);
+        assert.deepEqual(
+          await hrefsOf(incidentHits),
+          ['/incidente/2025-11-globex-datos-acceso/', '/incidente/2025-02-clinica-bahia-azul-ransomware/'],
+          query,
+        );
+      }
+
+      await searchInput.fill('tramites');
+      const hits = [...(await hrefsOf(entityHits)), ...(await hrefsOf(incidentHits))];
+      assert.equal(hits.length, 3);
+      const backgroundOf = (hit) => hit.evaluate((element) => getComputedStyle(element).backgroundColor);
+      assert.notEqual(await backgroundOf(entityHits.first()), await backgroundOf(incidentHits.first()), 'Enter opens the first result, so it must stand out');
+      for (const href of [...hits, hits.at(-1)]) {
+        await ui.keyboard.press('ArrowDown');
+        assert.equal(await focusedHref(), href);
+      }
+      for (const href of [hits[1], hits[0], 'buscador-esclusas']) {
+        await ui.keyboard.press('ArrowUp');
+        assert.equal(await focusedHref(), href);
+      }
+      assert.equal(await ui.locator('[data-search-panel]').isVisible(), true, 'Going back to the field keeps the results');
+      await ui.keyboard.press('ArrowDown');
+      await ui.keyboard.press('ArrowDown');
+      await Promise.all([ui.waitForURL(`**${hits[1]}`), ui.keyboard.press('Enter')]);
+
+      await open(ui, '/entidades/');
+      await ui.locator('[data-filter-search]').fill('municipios');
+      assert.deepEqual(await hrefsOf(ui.locator('[data-entity-row]:not([hidden]) th a')), ['/entidad/municipio-rio-claro/']);
+      await uiContext.close();
+
+      // The "/" shortcut needs a keyboard, so touch screens do not advertise it.
+      const touchContext = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+      const touch = await touchContext.newPage();
+      await open(touch, '/');
+      assert.equal(await touch.locator('[data-search-kbd]').isVisible(), false);
+      await touchContext.close();
+    });
+
     await t.test('the entity directory stripes only visible rows and announces every sort change', async () => {
       const uiContext = await browser.newContext();
       const ui = await uiContext.newPage();

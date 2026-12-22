@@ -15,7 +15,9 @@ import {
   formatShortDate,
   RIESGO_LABELS,
   TIPO_ENTIDAD_LABELS,
+  TIPO_INCIDENTE_LABELS,
 } from '../lib/labels';
+import { matchesSearchQuery } from '../lib/listing';
 import { normalizeText } from '../lib/normalize';
 import { entityUrl, incidentUrl } from '../lib/routes';
 import type { Entidad, Incidente } from '../lib/schemas';
@@ -70,6 +72,7 @@ function buildIndex(catalog: JsonExport, customLogos: Record<string, string>): S
       [
         incidente.titulo,
         incidente.resumen,
+        TIPO_INCIDENTE_LABELS[incidente.tipo_incidente],
         incidente.entidad.nombre,
         incidente.entidad.siglas,
         ...(incidente.entidad.nombres_anteriores ?? []),
@@ -216,6 +219,13 @@ function initSearch(): void {
   let statusTimer: ReturnType<typeof setTimeout> | null = null;
   let returningFocus = false;
 
+  /** Focuses the field without its focus handler rendering the results again. */
+  const focusInput = () => {
+    returningFocus = true;
+    input.focus();
+    returningFocus = false;
+  };
+
   const announceStatus = (message: string, immediate = false) => {
     if (statusTimer !== null) {
       clearTimeout(statusTimer);
@@ -272,10 +282,8 @@ function initSearch(): void {
 
   const render = (rawQuery: string) => {
     const trimmed = rawQuery.trim();
-    const normalized = normalizeText(trimmed);
-    const terms = normalized ? normalized.split(' ') : [];
 
-    if (terms.length === 0) {
+    if (!normalizeText(trimmed)) {
       closePanel();
       return;
     }
@@ -301,11 +309,11 @@ function initSearch(): void {
     errorEl.hidden = true;
 
     const entityMatches = loadedIndex.entities
-      .filter((item) => terms.every((term) => item.haystack.includes(term)))
+      .filter((item) => matchesSearchQuery(item.haystack, trimmed))
       .slice(0, MAX_ENTITY_RESULTS);
 
     const incidentMatches = loadedIndex.incidents
-      .filter((item) => terms.every((term) => item.haystack.includes(term)))
+      .filter((item) => matchesSearchQuery(item.haystack, trimmed))
       .slice(0, MAX_INCIDENT_RESULTS);
 
     const entityNodes: DocumentFragment[] = [];
@@ -422,12 +430,21 @@ function initSearch(): void {
         render('');
       } else {
         closePanel();
-        // Focus returns to the field without its focus handler reopening the panel just closed.
-        returningFocus = true;
-        input.focus();
-        returningFocus = false;
+        focusInput();
       }
     }
+  });
+
+  // The arrow keys move through the results, which stay plain links; going up from the first returns to the field.
+  box.addEventListener('keydown', (event) => {
+    if (panel.hidden || event.isComposing || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return;
+    const hits = [...panel.querySelectorAll<HTMLAnchorElement>('[data-hit-link]')];
+    const index = hits.findIndex((hit) => hit === document.activeElement);
+    const next = index + (event.key === 'ArrowDown' ? 1 : -1);
+    if (next < -1 || hits.length === 0) return;
+    event.preventDefault();
+    if (next === -1) focusInput();
+    else hits[Math.min(next, hits.length - 1)].focus();
   });
 
   document.addEventListener('click', (event) => {
