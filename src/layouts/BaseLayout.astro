@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import noJsStylesUrl from '../styles/no-js.css?url';
 import themeInitUrl from '../scripts/theme-init.js?url';
-import { ROUTES } from '../lib/routes';
+import { REPO_URL, ROUTES } from '../lib/routes';
 import {
   DEFAULT_OG_IMAGE_ALT,
   DEFAULT_OG_IMAGE_HEIGHT,
@@ -216,6 +216,7 @@ const isSectionActive = (prefixes: readonly string[]) => prefixes.some((prefix) 
             <li><a href={ROUTES.declaration}>Declaración</a></li>
             <li><a href={ROUTES.criteria}>Criterios</a></li>
             <li><a href={ROUTES.rss}>Canal RSS</a></li>
+            <li><a href={REPO_URL} rel="noopener noreferrer">Código en GitHub</a></li>
           </ul>
         </nav>
         <p>Código bajo licencia MIT. Datos de Esclusas y colaboradores bajo licencia CC BY 4.0.</p>

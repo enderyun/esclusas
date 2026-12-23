@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { loadValidatedCatalog } from '../../lib/catalog';
 import { buildJsonExport, plainRecords, RSS_ITEM_LIMIT } from '../../lib/export';
 import { formatDate } from '../../lib/labels';
-import { ROUTES } from '../../lib/routes';
+import { REPO_URL, ROUTES } from '../../lib/routes';
 import { buildDatasetJsonLd } from '../../lib/seo';
 
 const { entidades, incidentes } = plainRecords(await loadValidatedCatalog());
@@ -69,8 +69,10 @@ const datasetJsonLd = buildDatasetJsonLd({ site: Astro.site, actualizado });
       <a href="https://creativecommons.org/licenses/by/4.0/deed.es" rel="license noopener noreferrer"
         >Creative Commons Atribución 4.0 Internacional (CC BY 4.0)</a
       >. El titular es Esclusas y colaboradores. Puede copiar, redistribuir y adaptar los datos para cualquier fin,
-      incluso comercial, siempre que cite la fuente e indique si hizo cambios. El código del sitio se publica aparte,
-      bajo la licencia MIT.
+      incluso comercial, siempre que cite la fuente e indique si hizo cambios. El código fuente y las fichas
+      originales en YAML están disponibles en el{' '}
+      <a href={REPO_URL} rel="noopener noreferrer">repositorio en GitHub</a>, con el código publicado aparte bajo la
+      licencia MIT.
     </p>
     <p>Para citar la fuente, copie esta línea:</p>
     <p class="citation-line">

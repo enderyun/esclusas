@@ -14,6 +14,9 @@ type EntityType = Entidad['tipo'];
 type RiskLevel = Incidente['riesgo'];
 type ExposedDataCategory = Incidente['datos_expuestos'][number];
 
+/** Public source repository URL. */
+export const REPO_URL = 'https://github.com/enderyun/esclusas';
+
 /** Routes without parameters. */
 export const ROUTES = {
   home: '/',

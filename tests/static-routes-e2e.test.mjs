@@ -38,6 +38,7 @@ const ARTIFACT_DIR = join(REPO_ROOT, 'test-results', 'e2e');
 const WORKER_DIR = '.cloudflare/output/v1/workers/default';
 const ASSETS_DIR = `${WORKER_DIR}/assets`;
 const SITE = 'https://esclusas.org';
+const REPO_URL = 'https://github.com/enderyun/esclusas';
 const CONTACT_MAILBOX = 'contacto@esclusas.org';
 
 const CSP =
@@ -84,7 +85,7 @@ const DATO_TEXT = {
 
 const STATIC_ROUTES = ['/', '/incidentes/', '/entidades/', '/declaracion/', '/criterios/', '/datos/'];
 const MAIN_SECTIONS = ['/incidentes/', '/entidades/', '/datos/', '/criterios/', '/declaracion/'];
-const FOOTER_LINKS = ['/datos/', '/declaracion/', '/criterios/', '/rss.xml'];
+const FOOTER_LINKS = ['/datos/', '/declaracion/', '/criterios/', '/rss.xml', REPO_URL];
 const DATA_FILES = ['/datos/incidentes.json', '/datos/incidentes.csv', '/rss.xml'];
 const HOME_LATEST_LIMIT = 5;
 
@@ -1463,8 +1464,11 @@ test('the built site serves every static route without JavaScript, under a stric
         ['/', '/entidades/'],
       );
 
-      // Progressive CC BY 4.0 citation copy button on /datos/.
+      // Progressive CC BY 4.0 citation copy button and GitHub repository link on /datos/.
       await open(strict, '/datos/');
+      const datosRepoLink = strict.locator(`main a[href="${REPO_URL}"]`);
+      assert.equal(await datosRepoLink.count(), 1, '/datos/: expected a link to the public GitHub repository in main');
+      assert.equal(await datosRepoLink.getAttribute('rel'), 'noopener noreferrer');
       const copyBtn = strict.locator('[data-copy-button]');
       assert.equal(await copyBtn.isVisible(), true, '/datos/: citation copy button should be visible with JS');
       await strict.evaluate(() => {
