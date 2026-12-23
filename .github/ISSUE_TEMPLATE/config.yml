@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Criterios editoriales y contacto por correo
+    url: https://esclusas.org/criterios/
+    about: Reglas de inclusión, niveles de riesgo, verificación de fuentes y buzón para correcciones o derecho a réplica.
+  - name: Política de seguridad (SECURITY.md)
+    url: https://github.com/enderyun/esclusas/security/policy
+    about: No reportes vulnerabilidades de seguridad en un issue público; consulta aquí cómo enviarlas de forma privada.

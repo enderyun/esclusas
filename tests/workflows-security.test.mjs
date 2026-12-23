@@ -97,11 +97,14 @@ test('deploy.yml deploys main only, from a build job without secrets to the prod
   assert.deepEqual(workflow.on.push['paths-ignore'], [
     'README.md',
     'DEVELOPMENT.md',
+    'SECURITY.md',
     'docs/**',
     'LICENSE',
     'DATA-LICENSE',
     '.gitignore',
     'tests/**',
+    '.github/ISSUE_TEMPLATE/**',
+    '.github/PULL_REQUEST_TEMPLATE.md',
     '.github/workflows/validate.yml',
     '.github/workflows/links.yml',
   ]);

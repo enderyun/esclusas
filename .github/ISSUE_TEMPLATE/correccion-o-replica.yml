@@ -1,0 +1,56 @@
+name: Corrección o derecho a réplica
+description: Reportar un error en una ficha publicada, aportar una actualización oficial o ejercer derecho a réplica.
+title: "[corrección] "
+labels: ["corrección"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Toda corrección verificada se registra en la ficha con su fecha y descripción del cambio. Consulta los [criterios de publicación](https://esclusas.org/criterios/) para más detalles.
+
+        **Advertencia de higiene de datos:** nunca incluyas datos personales filtrados ni información privada en este formulario.
+
+  - type: input
+    id: ficha
+    attributes:
+      label: Ficha afectada
+      description: Enlace a la ficha en esclusas.org o identificador del incidente o entidad.
+      placeholder: "https://esclusas.org/incidente/..."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: motivo
+    attributes:
+      label: Tipo de solicitud
+      options:
+        - Corrección de hechos, fechas o clasificación
+        - Actualización de estado o respuesta de la entidad
+        - Derecho a réplica de la entidad mencionada
+        - Enlace de fuente roto o respaldo de archivo
+    validations:
+      required: true
+
+  - type: textarea
+    id: detalle
+    attributes:
+      label: Detalle de la corrección o réplica
+      description: Indica con precisión qué texto debe corregirse o añadirse y cuál es la información correcta.
+    validations:
+      required: true
+
+  - type: textarea
+    id: fuentes
+    attributes:
+      label: Fuentes públicas de respaldo
+      description: Enlaces a comunicados oficiales, notas de prensa o resoluciones que respalden el cambio.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: higiene
+    attributes:
+      label: Confirmación
+      options:
+        - label: No incluí datos personales filtrados, muestras de archivos filtrados ni enlaces a sitios de filtraciones.
+          required: true

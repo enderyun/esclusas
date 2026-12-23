@@ -1,0 +1,47 @@
+name: Error o mejora del sitio y código
+description: Reportar un fallo técnico en esclusas.org o proponer una mejora de código, diseño, accesibilidad o datos abiertos.
+title: "[código] "
+labels: ["código"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Usa este formulario para errores técnicos o mejoras del sitio (`esclusas.org`), scripts, exportaciones o documentación técnica.
+
+        Si encontraste una **vulnerabilidad de seguridad** en `esclusas.org` o en los flujos de CI/CD, no abras un issue público: consulta [SECURITY.md](https://github.com/enderyun/esclusas/security/policy) para reportarla en privado.
+
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: Tipo de reporte
+      options:
+        - Error técnico (bug)
+        - Mejora o nueva funcionalidad
+        - Accesibilidad o diseño
+        - Datos abiertos (JSON, CSV, RSS) o documentación
+    validations:
+      required: true
+
+  - type: input
+    id: pagina
+    attributes:
+      label: Página o archivo afectado (opcional)
+      placeholder: "Ej.: https://esclusas.org/incidentes/ o src/scripts/filters.ts"
+    validations:
+      required: false
+
+  - type: textarea
+    id: descripcion
+    attributes:
+      label: Descripción
+      description: Explica qué ocurre (y cómo reproducirlo si es un error) o qué mejora propones.
+    validations:
+      required: true
+
+  - type: input
+    id: entorno
+    attributes:
+      label: Navegador y dispositivo (opcional)
+      placeholder: "Ej.: Firefox 135 en Linux, Safari en iOS"
+    validations:
+      required: false

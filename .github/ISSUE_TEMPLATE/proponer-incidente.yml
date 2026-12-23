@@ -1,0 +1,74 @@
+name: Proponer un incidente
+description: Sugerir un nuevo incidente de seguridad o filtración de datos con fuentes públicas verificables que afecte a personas en Panamá.
+title: "[incidente] "
+labels: ["nuevo incidente"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por colaborar con **Esclusas**. Antes de enviar esta propuesta, revisa los [criterios de publicación](https://esclusas.org/criterios/).
+
+        **Advertencia de higiene de datos:** nunca incluyas datos personales filtrados (cédulas, correos personales, contraseñas, muestras de archivos) ni enlaces a foros o repositorios de filtraciones.
+
+  - type: input
+    id: entidad
+    attributes:
+      label: Entidad afectada
+      description: Nombre oficial de la institución pública, empresa privada en Panamá o multinacional.
+      placeholder: "Ej.: Ministerio de Ejemplo"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: tipo_entidad
+    attributes:
+      label: Tipo de entidad
+      options:
+        - Institución pública de Panamá
+        - Empresa privada en Panamá
+        - Multinacional con impacto documentado en Panamá
+    validations:
+      required: true
+
+  - type: input
+    id: fecha
+    attributes:
+      label: Fecha de publicación o conocimiento público
+      description: Fecha aproximada o exacta en formato AAAA-MM-DD.
+      placeholder: "2026-03-15"
+    validations:
+      required: true
+
+  - type: textarea
+    id: resumen
+    attributes:
+      label: Resumen de los hechos
+      description: Describe de forma objetiva qué ocurrió, qué tipos de datos se mencionan y si la entidad emitió una respuesta pública.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alcance_panama
+    attributes:
+      label: Alcance en Panamá (obligatorio solo para multinacionales)
+      description: Si la entidad es multinacional, explica cómo consta en fuentes públicas el impacto sobre personas en Panamá.
+    validations:
+      required: false
+
+  - type: textarea
+    id: fuentes
+    attributes:
+      label: Fuentes públicas verificables
+      description: Incluye enlaces a comunicados oficiales, resoluciones, notas de prensa o investigaciones (si tienes copia en Wayback Machine o archive.ph, agrégala también).
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: verificacion
+    attributes:
+      label: Confirmaciones obligatorias
+      options:
+        - label: La propuesta se basa únicamente en fuentes públicas verificables.
+          required: true
+        - label: No incluí datos personales filtrados, muestras de filtraciones ni enlaces a foros o sitios donde circulan datos robados.
+          required: true
