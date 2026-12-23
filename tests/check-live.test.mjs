@@ -42,11 +42,22 @@ const ALL_CHECKS = [
   ...HTML_ROUTES,
   ...DATA_ROUTES,
   '/speculation-rules.json',
+  '/og-image.png',
   '/robots.txt',
   '/sitemap-index.xml',
   '/declaracion',
   NOT_FOUND,
 ];
+
+const MOCK_OG_PNG = (() => {
+  const buf = Buffer.alloc(24);
+  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(buf, 0);
+  buf.writeUInt32BE(13, 8);
+  buf.write('IHDR', 12, 'ascii');
+  buf.writeUInt32BE(1200, 16);
+  buf.writeUInt32BE(630, 20);
+  return buf;
+})();
 
 /** What the production site answers for `path`. */
 function productionResponse(path) {
@@ -82,6 +93,16 @@ function productionResponse(path) {
         status: 200,
         headers: { ...SECURITY_HEADERS, 'content-type': 'application/speculationrules+json; charset=utf-8' },
         body: JSON.stringify({ prefetch: [{ where: { href_matches: '/*' }, eagerness: 'moderate' }] }),
+      };
+    case '/og-image.png':
+      return {
+        status: 200,
+        headers: {
+          ...SECURITY_HEADERS,
+          'content-type': 'image/png',
+          'cross-origin-resource-policy': 'cross-origin',
+        },
+        body: MOCK_OG_PNG,
       };
     case '/robots.txt':
       return {
@@ -224,6 +245,29 @@ test('each broken contract fails the check that owns it, and only that check', a
       path: '/datos/incidentes.json',
       mutate: (response) => ({ ...response, headers: { ...response.headers, 'cross-origin-resource-policy': 'same-origin' } }),
       problem: /cross-origin-resource-policy must be "cross-origin", got "same-origin"/,
+    },
+    {
+      name: 'CORP blocks cross-origin embeds on /og-image.png',
+      path: '/og-image.png',
+      mutate: (response) => ({ ...response, headers: { ...response.headers, 'cross-origin-resource-policy': 'same-origin' } }),
+      problem: /cross-origin-resource-policy must be "cross-origin", got "same-origin"/,
+    },
+    {
+      name: '/og-image.png returns invalid PNG bytes',
+      path: '/og-image.png',
+      mutate: (response) => ({ ...response, body: Buffer.from('not a png') }),
+      problem: /body must be a valid PNG image/,
+    },
+    {
+      name: '/og-image.png returns a PNG with unexpected dimensions',
+      path: '/og-image.png',
+      mutate: (response) => {
+        const wrongSize = Buffer.from(MOCK_OG_PNG);
+        wrongSize.writeUInt32BE(800, 16);
+        wrongSize.writeUInt32BE(600, 20);
+        return { ...response, body: wrongSize };
+      },
+      problem: /expected 1200x630 PNG dimensions, got 800x600/,
     },
     {
       name: 'Speculation-Rules leaks onto robots.txt',

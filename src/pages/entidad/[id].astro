@@ -9,6 +9,7 @@ import { loadValidatedCatalog } from '../../lib/catalog';
 import { buildJsonExport, plainRecords } from '../../lib/export';
 import { capitalize, countLabel, TIPO_ENTIDAD_LABELS } from '../../lib/labels';
 import { entityTypeFilterUrl, ROUTES } from '../../lib/routes';
+import { buildBreadcrumbJsonLd } from '../../lib/seo';
 
 export const getStaticPaths = (async () => {
   const { entidades } = plainRecords(await loadValidatedCatalog());
@@ -23,19 +24,20 @@ const catalog = buildJsonExport(entidades, incidentes, { site: Astro.site });
 // The catalog is already sorted newest first, matching the home and /incidentes/ timelines.
 const history = catalog.incidentes.filter((incidente) => incidente.entidad.id === entidad.id);
 const isRepeat = history.filter(({ estado }) => estado !== 'desmentido').length > 1;
+const breadcrumbs = [
+  { label: 'Inicio', href: ROUTES.home },
+  { label: 'Entidades', href: ROUTES.entities },
+  { label: entidad.nombre },
+] as const;
+const breadcrumbJsonLd = buildBreadcrumbJsonLd(breadcrumbs, Astro.site, Astro.url.pathname);
 ---
 
 <BaseLayout
   title={entidad.nombre}
   description={`Ficha de ${entidad.nombre} en Esclusas: tipo de entidad, sector e historial de incidentes de seguridad documentados.`}
+  jsonLd={breadcrumbJsonLd}
 >
-  <Breadcrumb
-    items={[
-      { label: 'Inicio', href: ROUTES.home },
-      { label: 'Entidades', href: ROUTES.entities },
-      { label: entidad.nombre },
-    ]}
-  />
+  <Breadcrumb items={breadcrumbs} />
   <div class="entity-head">
     <EntityLogo entidad={entidad} size={48} />
     <h1>{entidad.nombre}</h1>

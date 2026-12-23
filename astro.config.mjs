@@ -3,7 +3,9 @@ import { join } from 'node:path';
 import { defineConfig } from 'astro/config';
 import cloudflare from '@astrojs/cloudflare';
 import sitemap from '@astrojs/sitemap';
+import { readSitemapLastmodMap } from './src/lib/sitemap-lastmod.ts';
 
+const SITE_URL = 'https://esclusas.org';
 const VIRTUAL_LOGOS_ID = 'virtual:esclusas-logos';
 const RESOLVED_VIRTUAL_LOGOS_ID = `\0${VIRTUAL_LOGOS_ID}`;
 const LOGO_PRIORITY = ['avif', 'webp', 'svg', 'png'];
@@ -12,6 +14,8 @@ const PLACEHOLDER_LOGOS = new Set([
   'entidad-privada.svg',
   'entidad-multinacional.svg',
 ]);
+
+let sitemapLastmod;
 
 /**
  * Resolves first-party entity logos from public/logos/<id>.{avif,webp,svg,png}
@@ -59,7 +63,7 @@ function esclusasEntityLogosPlugin() {
 }
 
 export default defineConfig({
-  site: 'https://esclusas.org',
+  site: SITE_URL,
   output: 'static',
   trailingSlash: 'always',
   prerenderConflictBehavior: 'error',
@@ -81,6 +85,11 @@ export default defineConfig({
   integrations: [
     sitemap({
       filter: (page) => !['/404', '/404/', '/404.html'].includes(new URL(page).pathname),
+      serialize: (item) => {
+        sitemapLastmod ??= readSitemapLastmodMap(process.cwd(), SITE_URL);
+        const lastmod = sitemapLastmod.get(item.url);
+        return lastmod ? { ...item, lastmod } : item;
+      },
     }),
   ],
   adapter: cloudflare({

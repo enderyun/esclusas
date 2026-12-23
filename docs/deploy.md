@@ -19,7 +19,7 @@ Esclusas v1 is 100% prerendered and served as static assets (`workersDev: false`
 | Cloudflare Dashboard | Account administration, Registrar, DNS, Workers, and WAF controls |
 | Cloudflare Registrar and DNS | Registration and authoritative DNS for `esclusas.org` with free `.org` WHOIS redaction |
 | Workers Static Assets | Serves all prerendered HTML, CSS, JS, images, and open data exports with free unlimited requests and bandwidth |
-| `public/_headers` | Applies security headers across `/*` (including Trusted Types CSP, COOP `same-origin`, CORP `same-origin`), `Speculation-Rules` on HTML routes only, static asset `Cache-Control` (`public, max-age=86400, stale-while-revalidate=604800`), and scopes `Access-Control-Allow-Origin: *`, `Cross-Origin-Resource-Policy: cross-origin`, and `Content-Type` to `/datos/incidentes.json`, `/datos/incidentes.csv`, and `/rss.xml` |
+| `public/_headers` | Applies security headers across `/*` (including Trusted Types CSP, COOP `same-origin`, CORP `same-origin`), `Speculation-Rules` on HTML routes only, static asset `Cache-Control` (`public, max-age=86400, stale-while-revalidate=604800`), `Cross-Origin-Resource-Policy: cross-origin` on `/og-image.png`, and scopes `Access-Control-Allow-Origin: *`, `Cross-Origin-Resource-Policy: cross-origin`, and `Content-Type` to `/datos/incidentes.json`, `/datos/incidentes.csv`, and `/rss.xml` |
 | Custom Domain TLS | Automatically provisions the DNS record and TLS certificate when attaching `esclusas.org` to the `esclusas` Worker |
 | Cloudflare WAF | Baseline managed security rules and perimeter protection |
 | `cf` CLI (`cloudflare.config.ts`) | Local `workerd` preview (`pnpm preview`), dry-run packaging (`pnpm exec cf deploy --prebuilt --dry-run`), and prebuilt deployment (`pnpm exec cf deploy --prebuilt`) |
@@ -117,10 +117,10 @@ Run the live verifier after launch or after changing `public/_headers`, DNS, or 
 pnpm check:live https://esclusas.org
 ```
 
-`scripts/check-live.ts` runs 14 route checks verifying:
+`scripts/check-live.ts` runs 15 route checks verifying:
 - **HTML routes (6 checks)** (`/`, `/entidades/`, `/incidentes/`, `/datos/`, `/criterios/`, `/declaracion/`): HTTP 200, `text/html`, all baseline security headers matching `public/_headers` (including exact `Content-Security-Policy` directives with `require-trusted-types-for 'script'; trusted-types 'none'`, `Cross-Origin-Opener-Policy: same-origin`, and `Cross-Origin-Resource-Policy: same-origin`), `Speculation-Rules: "/speculation-rules.json"`, and no CORS wildcard leakage.
 - **Open data routes (3 checks)** (`/datos/incidentes.json`, `/datos/incidentes.csv`, `/rss.xml`): HTTP 200, expected `Content-Type`, `Access-Control-Allow-Origin: *`, `Cross-Origin-Resource-Policy: cross-origin`, absence of `Speculation-Rules`, baseline security headers (including Trusted Types CSP and COOP), valid JSON schema (`esclusas/incidentes@1`), UTF-8 BOM + `id,url,` CSV header, and `<rss` XML payload.
-- **Speculation rules and static asset caching (1 check + `_headers` policy)**: `/speculation-rules.json` returns HTTP 200, `application/speculationrules+json`, a valid non-empty `prefetch` array, baseline security headers (`Cross-Origin-Resource-Policy: same-origin`, no CORS wildcard, and no `Speculation-Rules` header); `public/_headers` sets `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` on `/speculation-rules.json`, `/logos/*`, `/esclusas-mark.svg`, `/favicon.svg`, and `/favicon.ico`.
+- **Speculation rules, social preview image, and static asset caching (2 checks + `_headers` policy)**: `/speculation-rules.json` returns HTTP 200, `application/speculationrules+json`, a valid non-empty `prefetch` array, baseline security headers (`Cross-Origin-Resource-Policy: same-origin`, no CORS wildcard, and no `Speculation-Rules` header); `/og-image.png` returns HTTP 200, `image/png`, valid `1200x630` PNG bytes, `Cross-Origin-Resource-Policy: cross-origin`, no CORS wildcard, and no `Speculation-Rules` header; `public/_headers` sets `Cache-Control: public, max-age=86400, stale-while-revalidate=604800` on `/speculation-rules.json`, `/logos/*`, `/esclusas-mark.svg`, `/favicon.svg`, `/favicon.ico`, and `/og-image.png`.
 - **Discovery, redirects, and 404 (4 checks)**: `/robots.txt` (`Sitemap:`, no `Speculation-Rules`), `/sitemap-index.xml` (no `Speculation-Rules`), trailing-slash redirect from `/declaracion` to `/declaracion/` with baseline security headers, and HTTP 404 with `noindex`, no CORS wildcard, and baseline security headers on an unknown path.
 - **CORS isolation**: against public hosts (such as `https://esclusas.org`), `check:live` automatically sends `Origin: https://example.org` to confirm CORS is enabled only on the three open data endpoints. Against local loopback targets (`localhost`, `127.0.0.1`, `[::1]`), it omits `Origin` by default because `astro preview` applies Vite's own loopback CORS policy; pass `--strict-cors-origin` to force the `Origin` header on loopback.
 
@@ -149,6 +149,6 @@ pnpm check:live https://esclusas.org
 - [ ] GitHub `production` environment restricts deploys to `main` and contains `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 - [ ] First `deploy.yml` run succeeded and created the `esclusas` Worker.
 - [ ] Custom Domain `esclusas.org` is attached and serving valid TLS.
-- [ ] `SITE_URL` is set to `https://esclusas.org` and `pnpm check:live https://esclusas.org` passes all 14 checks.
+- [ ] `SITE_URL` is set to `https://esclusas.org` and `pnpm check:live https://esclusas.org` passes all 15 checks.
 - [ ] Cloudflare WAF baseline is verified not to block `/datos/*`, `/rss.xml`, `/speculation-rules.json`, `/robots.txt`, or `/sitemap-index.xml`.
 - [ ] Always Use HTTPS is enabled, Minimum TLS Version is set to TLS 1.2, DNSSEC is enabled, and Cloudflare Web Analytics automatic RUM injection is disabled.

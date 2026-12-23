@@ -19,6 +19,7 @@ import {
   TIPO_INCIDENTE_LABELS,
 } from '../../lib/labels';
 import { entityUrl, exposedDataFilterUrl, ROUTES } from '../../lib/routes';
+import { buildBreadcrumbJsonLd, buildIncidentJsonLd } from '../../lib/seo';
 
 // `Astro.site` does not exist inside getStaticPaths; `import.meta.env.SITE` holds the same value.
 export const getStaticPaths = (async () => {
@@ -32,6 +33,18 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { incidente } = Astro.props;
 const { entidad, personas_afectadas: personasAfectadas } = incidente;
 
+const breadcrumbs = [
+  { label: 'Inicio', href: ROUTES.home },
+  { label: 'Incidentes', href: ROUTES.incidents },
+  { label: entidad.nombre, href: entityUrl(entidad.id) },
+  { label: formatShortDate(incidente.fecha_publicacion) },
+] as const;
+
+const incidentJsonLd = [
+  buildIncidentJsonLd(incidente, Astro.site),
+  buildBreadcrumbJsonLd(breadcrumbs, Astro.site, Astro.url.pathname),
+];
+
 const timeline = [
   ...(incidente.fecha_incidente ? [{ fecha: incidente.fecha_incidente, label: 'Fecha del incidente' }] : []),
   { fecha: incidente.fecha_publicacion, label: 'Divulgación pública (aviso o primer reporte)' },
@@ -39,15 +52,13 @@ const timeline = [
 const correcciones = incidente.correcciones ?? [];
 ---
 
-<BaseLayout title={incidente.titulo} description={incidente.resumen.replace(/\s+/g, ' ')} ogType="article">
-  <Breadcrumb
-    items={[
-      { label: 'Inicio', href: ROUTES.home },
-      { label: 'Incidentes', href: ROUTES.incidents },
-      { label: entidad.nombre, href: entityUrl(entidad.id) },
-      { label: formatShortDate(incidente.fecha_publicacion) },
-    ]}
-  />
+<BaseLayout
+  title={incidente.titulo}
+  description={incidente.resumen.replace(/\s+/g, ' ')}
+  ogType="article"
+  jsonLd={incidentJsonLd}
+>
+  <Breadcrumb items={breadcrumbs} />
   <a class="incident-entity-link" href={entityUrl(entidad.id)}>
     <EntityLogo entidad={entidad} size={24} />
     <span>{entidad.nombre}{entidad.siglas && <>{' '}({entidad.siglas})</>}</span>

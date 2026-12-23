@@ -869,10 +869,22 @@ test('the built site serves the open data exports as static assets on workerd', 
       assert.match(html, /<html lang="es-PA">/);
       assert.ok(!/\sstyle\s*=/i.test(html), 'Expected no inline style attribute');
       assert.ok(!/<style\b/i.test(html), 'Expected no inline style element');
+      let datasetJsonLd;
       for (const [, attrs, body] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+        if (/^\s*type="application\/ld\+json"\s*$/.test(attrs)) {
+          assert.ok(body.trim().length > 0, 'Expected non-empty JSON-LD block');
+          assert.doesNotMatch(body, /[<>]/, 'Expected JSON-LD to escape "<" and ">"');
+          const parsed = JSON.parse(body);
+          assert.equal(parsed['@context'], 'https://schema.org');
+          assert.equal(parsed['@type'], 'Dataset');
+          datasetJsonLd = parsed;
+          continue;
+        }
         assert.equal(body.trim(), '', 'Expected no inline script content');
         assert.match(attrs, /\bsrc="\/_astro\/[\w.-]+\.js"/, 'Expected external progressive script under /_astro/');
       }
+      assert.ok(datasetJsonLd, 'Expected Dataset JSON-LD on /datos/');
+      assert.equal(datasetJsonLd.dateModified, oracle.actualizado);
       // Astro drops a line break between text and an inline element, which glues two words together.
       const glued = /[\p{L}\p{N},.;:]<(?:a|code)\b[^>]*>[^<]*/u.exec(html);
       assert.equal(glued, null, `Expected a space before the inline element in "${glued?.[0]}"`);

@@ -4,15 +4,18 @@ import { loadValidatedCatalog } from '../../lib/catalog';
 import { buildJsonExport, plainRecords, RSS_ITEM_LIMIT } from '../../lib/export';
 import { formatDate } from '../../lib/labels';
 import { ROUTES } from '../../lib/routes';
+import { buildDatasetJsonLd } from '../../lib/seo';
 
 const { entidades, incidentes } = plainRecords(await loadValidatedCatalog());
 // The counts come from the export itself, so this page and the files always agree.
 const { total, actualizado } = buildJsonExport(entidades, incidentes, { site: Astro.site });
+const datasetJsonLd = buildDatasetJsonLd({ site: Astro.site, actualizado });
 ---
 
 <BaseLayout
   title="Datos abiertos"
   description="Descargue el registro de Esclusas en JSON, CSV y RSS. Datos abiertos bajo la licencia CC BY 4.0."
+  jsonLd={datasetJsonLd}
 >
   <h1>Datos abiertos</h1>
   <p class="lead">
