@@ -10,7 +10,7 @@ resumen: En marzo de 2026, la CSS informó sobre una posible intrusión en su pl
 hechos: |
   El 27 de marzo de 2026, la CSS informó que verificaba el estado de su plataforma tecnológica y la integridad de sus sistemas ante la detección de una posible intrusión. En coordinación con la Autoridad Nacional para la Innovación Gubernamental (AIG), activó un plan de contingencia y respuesta. Sus servicios web siguieron operando.
   El grupo de ransomware The Gentlemen se atribuyó el ataque. Según el mensaje del propio grupo, publicó archivos de la CSS y puso a la venta bases de datos médicas y de pensiones después de que, según el grupo, la CSS no aceptara su oferta. El 17 de abril de 2026, La Estrella de Panamá informó que accedió al sitio usado por el grupo y constató datos de miles de asegurados, entre ellos nombres, firmas, teléfonos, historiales médicos, datos de pensiones y expedientes de préstamos, con un volumen estimado en unos 3 terabytes.
-  Según La Estrella de Panamá, el Ministerio Público confirmó que mantiene una investigación en curso y el jefe de la División de Ciberdelito de la Dirección de Investigación Judicial (DIJ) indicó que los datos fueron publicados en la dark web, donde resulta prácticamente imposible retirarlos.
+  En su nota del 17 de abril, La Estrella de Panamá informó que el Ministerio Público confirmó una investigación en curso y que el jefe de la División de Ciberdelito de la Dirección de Investigación Judicial (DIJ) indicó que los datos fueron publicados en la dark web, donde resulta prácticamente imposible retirarlos. El 18 de abril de 2026, la Procuraduría General de la Nación confirmó en su cuenta de X que, a través de la Fiscalía Superior de Seguridad Informática, mantiene dos investigaciones (La Estrella de Panamá escribió "al menos dos") por delitos contra la seguridad informática en perjuicio de la CSS, relacionadas con un ataque a parte de los correos institucionales; el mensaje de la Procuraduría no menciona al grupo The Gentlemen.
   En mayo de 2026, la AIG confirmó que la CSS figuraba entre cinco instituciones del Estado afectadas por incidentes cibernéticos de alto impacto y sostuvo que la información sustraída en esos casos era de dominio público. La Estrella de Panamá, en cambio, describió documentos con datos sensibles de asegurados.
   En julio de 2026, ante nuevas publicaciones en redes sociales sobre una supuesta filtración, la CSS afirmó que no había sufrido un ataque informático y que el material difundido correspondía a información pública sacada de contexto. Los textos periodísticos consultados no vinculan esa declaración con el incidente de marzo ni mencionan al grupo The Gentlemen; ese episodio se recoge en una ficha aparte.
 datos_expuestos:
@@ -39,6 +39,18 @@ fuentes:
     medio: La Estrella de Panamá
     fecha: 2026-04-17
     tipo: prensa
+  - titulo: Ministerio Público mantiene abierta dos investigaciones tras ataque informático a la Caja de Seguro Social
+    url: https://www.tvn-2.com/nacionales/judicial/ministerio-publico-mantiene-abierta-dos-investigaciones-ciberataque-caja-del-seguro-social_1_2236991.html
+    url_archivo: https://web.archive.org/web/20260418225149/https://www.tvn-2.com/nacionales/judicial/ministerio-publico-mantiene-abierta-dos-investigaciones-ciberataque-caja-del-seguro-social_1_2236991.html
+    medio: TVN
+    fecha: 2026-04-18
+    tipo: prensa
+  - titulo: Fiscalía abre dos investigaciones por presunto ataque informático a la Caja de Seguro Social
+    url: https://www.laestrella.com.pa/panama/nacional/fiscalia-abre-dos-investigaciones-por-presunto-ataque-informatico-a-la-caja-de-seguro-social-EM21698628
+    url_archivo: https://web.archive.org/web/20260418225543/https://www.laestrella.com.pa/panama/nacional/fiscalia-abre-dos-investigaciones-por-presunto-ataque-informatico-a-la-caja-de-seguro-social-EM21698628
+    medio: La Estrella de Panamá
+    fecha: 2026-04-18
+    tipo: prensa
   - titulo: "Datos expuestos, millones en riesgo: la crisis digital que enfrenta el gobierno panameño"
     url: https://www.prensa.com/sociedad/datos-expuestos-millones-en-riesgo-la-crisis-digital-que-enfrenta-el-gobierno-panameno/
     url_archivo: https://web.archive.org/web/20260419060803/https://www.prensa.com/sociedad/datos-expuestos-millones-en-riesgo-la-crisis-digital-que-enfrenta-el-gobierno-panameno/
@@ -56,4 +68,7 @@ fuentes:
     medio: La Estrella de Panamá
     fecha: 2026-07-09
     tipo: prensa
-fecha_revision: 2026-12-18
+fecha_revision: 2026-12-23
+correcciones:
+  - fecha: 2026-12-23
+    descripcion: Se incorporó la confirmación del 18 de abril de 2026 de la Procuraduría General de la Nación sobre dos investigaciones en la Fiscalía Superior de Seguridad Informática por un ataque a parte de los correos institucionales de la CSS, con fuentes de TVN y La Estrella de Panamá.

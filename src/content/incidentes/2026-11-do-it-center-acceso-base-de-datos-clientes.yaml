@@ -1,0 +1,39 @@
+id: 2026-11-do-it-center-acceso-base-de-datos-clientes
+entidad_id: do-it-center
+estado: confirmado
+tipo_incidente: acceso_no_autorizado
+fecha_publicacion: 2026-11-13
+fecha_incidente: 2026-11-06
+riesgo: medio
+personas_afectadas: "Sin cifra oficial. El correo enviado a clientes no precisa cuántas personas resultaron afectadas."
+titulo: Acceso no autorizado a una base de datos de clientes de Do it Center
+resumen: Do it Center informó por correo a parte de sus clientes el 13 de noviembre de 2026 que el 6 de noviembre detectó indicios de un acceso no autorizado a una de sus bases de datos. Según el resumen del aviso difundido en Instagram y recogido por Nexo, la información expuesta incluye nombres y datos de tarjetas de crédito, sin detalle de qué campos quedaron comprometidos ni cuántas personas fueron afectadas.
+hechos: |
+  El 13 de noviembre de 2026, Do it Center (firmando como Do it Center / Ace International Hardware Corp.) envió un correo electrónico a parte de sus clientes en el que informó que el 6 de noviembre de 2026 detectó "indicios de un acceso no autorizado a una de nuestras bases de datos que ha comprometido la confidencialidad de cierta información", según el texto citado por Nexo. La fecha de incidente registrada en esta ficha corresponde a la fecha de detección informada, ya que no se conoce cuándo ocurrió el acceso inicial.
+  Según el resumen del correo que difundió un ingeniero en Instagram y que recogió Nexo (no una cita textual de la empresa), entre lo expuesto figuran nombres y datos de tarjetas de crédito. Cada destinatario recibió en el aviso los cuatro dígitos de la tarjeta que pudo quedar comprometida; no se conoce con precisión qué campos de la tarjeta quedaron expuestos.
+  El correo no indica cuántos clientes están afectados ni cuándo se avisó a la Autoridad Nacional de Transparencia y Acceso a la Información (ANTAI). Nexo indicó que consultó ambos puntos a la empresa, sin que la nota recoja una respuesta.
+  El aviso a clientes salió siete días después de la detección. Nexo señaló que el artículo 37 del Decreto Ejecutivo 285 de 2021 (reglamento de la Ley 81 de 2019 de protección de datos personales) fija un plazo de 72 horas para notificar a la ANTAI y a los afectados; hasta la fecha de revisión, ninguna autoridad ha informado públicamente si hubo incumplimiento.
+  Esta ficha se apoya en la cobertura de un solo medio (Nexo), ya que no se localizó un comunicado público sobre el incidente en el sitio web de la empresa.
+datos_expuestos:
+  - financieros
+datos_expuestos_detalle: Nombres y datos de tarjetas de crédito, según el resumen del correo difundido en Instagram y citado por Nexo (no una cita textual de la empresa). Cada destinatario recibió los cuatro dígitos de la tarjeta que pudo quedar comprometida, pero no se sabe qué campos específicos de la tarjeta quedaron expuestos.
+respuesta_entidad: |
+  El 13 de noviembre de 2026, Do it Center / Ace International Hardware Corp. envió un correo electrónico a parte de sus clientes con los cuatro dígitos de la tarjeta potencialmente comprometida. Para consultas, puso a disposición el teléfono 321-9040 y un correo de atención al cliente, de lunes a viernes de 8:00 a.m. a 5:00 p.m., según Nexo.
+  No se localizó un comunicado público en el sitio web de la empresa y la nota de Nexo no recoge respuesta a sus consultas sobre la cantidad de afectados ni la fecha de aviso a la ANTAI.
+recomendaciones: |
+  - Si recibió el correo de Do it Center, compare los cuatro dígitos indicados con sus tarjetas de crédito y, si coinciden, bloquee la tarjeta desde la aplicación de su banco y solicite una reposición.
+  - Revise los movimientos de esa tarjeta, incluidos cargos pequeños que suelen usarse para comprobar si una tarjeta funciona, y active alertas por cada compra.
+  - Desconfíe de mensajes, correos o páginas que mencionen el incidente o se hagan pasar por Do it Center para pedirle claves, códigos o pagos.
+  - Si requiere información sobre sus datos o no recibe respuesta de la empresa, puede acudir a la ANTAI.
+fuentes:
+  - titulo: "Do it Center confirma acceso a sus datos: qué hacer con tu tarjeta"
+    url: https://nexo.la/do-it-center-filtracion-datos-tarjetas/
+    medio: Nexo
+    fecha: 2026-11-13
+    tipo: prensa
+  - titulo: "Hackeos e incidentes de 2026: 5 en Panamá y 4 en el mundo"
+    url: https://nexo.la/hackeos-2026-panama-mundo/
+    medio: Nexo
+    fecha: 2026-11-14
+    tipo: prensa
+fecha_revision: 2026-12-23

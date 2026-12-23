@@ -5,15 +5,17 @@ tipo_incidente: acceso_no_autorizado
 fecha_publicacion: 2026-06-30
 riesgo: medio
 titulo: "Incidente de seguridad en la UAF; la AIG confirma extracción de datos de usuarios de una plataforma"
-resumen: La UAF detectó un incidente de seguridad informática y suspendió temporalmente sus plataformas. Según la AIG, se extrajeron datos de usuarios de un sistema no crítico, sin comprometer la información financiera; medios reportaron además una presunta oferta de 87,592 registros e imágenes de cédulas que la UAF no ha confirmado.
+resumen: La UAF detectó un incidente de seguridad informática y suspendió temporalmente sus plataformas. Según declaraciones posteriores de la AIG, no se vulneró la información financiera sensible sino datos y credenciales de usuarios externos de la plataforma usada para remitir reportes; medios reportaron además una presunta oferta de 87,592 registros e imágenes de cédulas que la UAF no ha confirmado.
 hechos: |
   El 30 de junio de 2026, la Unidad de Análisis Financiero (UAF) informó que identificó un incidente de seguridad de la información, activó sus protocolos de respuesta y suspendió temporalmente sus plataformas y servicios tecnológicos mientras verificaba sus sistemas.
   Ese mismo día, según La Prensa e Infobae, un ciberdelincuente afirmó tener en su poder 87,592 registros y 37.17 gigabytes de imágenes escaneadas (entre ellas nombres, correos electrónicos, estados de cuenta y documentos personales), publicó fotografías difuminadas de cédulas como prueba y ofreció los datos a la venta por 500 dólares. La Prensa reportó haber confirmado que el actor poseía información que estaba bajo resguardo de la UAF; la entidad no ha confirmado la autenticidad ni el volumen de ese material.
   Horas después, la UAF comunicó que el incidente había sido contenido y controlado, señaló que el sistema afectado era una plataforma no crítica para sus operaciones y afirmó que sus verificaciones técnicas no evidenciaban afectación a la información que administra.
-  El administrador de la Autoridad Nacional para la Innovación Gubernamental (AIG) declaró a La Estrella de Panamá que en la UAF sí hubo extracción de datos de los usuarios del sistema y que la segmentación de la red impidió que los atacantes accedieran a la información financiera.
+  El 3 de julio de 2026, La Estrella de Panamá publicó que el administrador de la Autoridad Nacional para la Innovación Gubernamental (AIG) confirmó que en la UAF hubo extracción de datos de los usuarios del sistema y que la segmentación de la red impidió que los atacantes accedieran a la información financiera.
+  El 8 de julio de 2026, ECO TV publicó que el administrador de la AIG, Adolfo Fábrega, afirmó que en la UAF no fue vulnerada la información financiera sensible, sino credenciales de usuarios externos que utilizan la plataforma para remitir reportes. Se trata de una declaración del funcionario, sin un informe técnico publicado ni confirmación adicional de la UAF sobre el alcance exacto; la nota tampoco precisa cuál fue la vía de entrada.
 datos_expuestos:
+  - credenciales
   - otros
-datos_expuestos_detalle: Información de los usuarios registrados de la plataforma afectada, según la AIG, sin precisión oficial de campos. Por su parte, La Prensa e Infobae reportaron la presunta oferta de 87,592 registros y 37.17 gigabytes con nombres, correos, estados de cuenta e imágenes difuminadas de cédulas; la UAF no ha confirmado ese volumen ni la autenticidad del material y sostiene que sus verificaciones no muestran afectación a la información administrada.
+datos_expuestos_detalle: Según declaraciones del administrador de la AIG a La Estrella de Panamá (3 de julio de 2026) y ECO TV (8 de julio de 2026), se extrajeron datos y credenciales de usuarios externos que usan la plataforma para remitir reportes, sin comprometer la información financiera sensible; la UAF no ha publicado un detalle técnico de campos. Por su parte, La Prensa e Infobae reportaron la presunta oferta de 87,592 registros y 37.17 gigabytes con nombres, correos, estados de cuenta e imágenes difuminadas de cédulas; la UAF no ha confirmado ese volumen ni la autenticidad del material y sostiene que sus verificaciones no muestran afectación a la información administrada.
 respuesta_entidad: |
   La UAF suspendió temporalmente sus plataformas, informó posteriormente que el incidente había sido contenido y controlado y, mediante la Resolución Administrativa No. 006-2026, suspendió temporalmente el plazo para presentar los Reportes de Transacciones en Efectivo o Cuasiefectivo a través de UAF en Línea y otorgó prórrogas a los sujetos obligados. También informó que reforzaba la seguridad de sus sistemas.
 recomendaciones: |
@@ -54,4 +56,13 @@ fuentes:
     medio: La Estrella de Panamá
     fecha: 2026-07-03
     tipo: prensa
-fecha_revision: 2026-12-18
+  - titulo: AIG advierte aumento de hasta 300% en ciberataques y refuerza la seguridad del Estado
+    url: https://www.ecotvpanama.com/aig-advierte-aumento-300-ciberataques-y-refuerza-la-seguridad-del-estado-n6084558
+    url_archivo: https://web.archive.org/web/20260720072907/https://www.ecotvpanama.com/aig-advierte-aumento-300-ciberataques-y-refuerza-la-seguridad-del-estado-n6084558
+    medio: ECO TV
+    fecha: 2026-07-08
+    tipo: prensa
+fecha_revision: 2026-12-23
+correcciones:
+  - fecha: 2026-12-23
+    descripcion: Se añadió la declaración del administrador de la AIG publicada por ECO TV el 8 de julio de 2026 sobre credenciales de usuarios externos de la plataforma de reportes y se sumó la categoría credenciales en datos expuestos.
