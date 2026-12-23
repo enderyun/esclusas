@@ -92,7 +92,19 @@ test('validate.yml stays read only, reads no secret, and dry runs the Cloudflare
 test('deploy.yml deploys main only, from a build job without secrets to the production environment', () => {
   const { text, workflow } = load('deploy.yml');
   assert.deepEqual(sorted(triggersOf(workflow)), ['push', 'workflow_dispatch']);
-  assert.deepEqual(workflow.on.push, { branches: ['main'] });
+  assert.deepEqual(sorted(Object.keys(workflow.on.push)), ['branches', 'paths-ignore']);
+  assert.deepEqual(workflow.on.push.branches, ['main']);
+  assert.deepEqual(workflow.on.push['paths-ignore'], [
+    'README.md',
+    'DEVELOPMENT.md',
+    'docs/**',
+    'LICENSE',
+    'DATA-LICENSE',
+    '.gitignore',
+    'tests/**',
+    '.github/workflows/validate.yml',
+    '.github/workflows/links.yml',
+  ]);
   assert.deepEqual(workflow.permissions, { contents: 'read' });
   assert.equal(workflow.concurrency['cancel-in-progress'], false);
   assert.deepEqual(sorted(Object.keys(workflow.jobs)), ['build-and-verify', 'deploy']);

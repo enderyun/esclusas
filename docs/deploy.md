@@ -72,7 +72,7 @@ Complete these steps before pushing `main` or enabling deployments:
 ## 4. First deploy and attaching `esclusas.org`
 
 ### How `.github/workflows/deploy.yml` works
-The deploy workflow runs on every push to `main` and via manual `workflow_dispatch`, serialized under concurrency group `deploy-production` (`cancel-in-progress: false`). It splits building from deployment so untrusted build steps never see Cloudflare credentials:
+The deploy workflow runs on pushes to `main` that touch deployable files (skipping documentation, license, `.gitignore`, test, and non-deploy workflow changes via `paths-ignore`) and via manual `workflow_dispatch`, serialized under concurrency group `deploy-production` (`cancel-in-progress: false`). It splits building from deployment so untrusted build steps never see Cloudflare credentials:
 
 | Job | Environment / Secrets | Steps |
 | :--- | :--- | :--- |

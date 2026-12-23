@@ -47,6 +47,10 @@ Cualquier persona puede proponer un nuevo incidente, solicitar una corrección o
 
 Por seguridad e higiene de datos, **nunca envíe ni adjunte datos personales filtrados** (como cédulas, contraseñas, bases de datos o muestras de archivos filtrados).
 
+## Inspiración
+
+Esclusas nació inspirado en [brechas.es](https://brechas.es) ([`midudev/brechas.es`](https://github.com/midudev/brechas.es)), el proyecto creado por **Miguel Ángel Durán** ([midudev](https://github.com/midudev)).
+
 ## Licencias y atribuciones
 
 - **Código fuente:** [LICENSE](LICENSE) (MIT, Esclusas y colaboradores).

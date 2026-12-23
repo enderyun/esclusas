@@ -1,11 +1,22 @@
 name: deploy
 
-# Deploys main to Cloudflare. Only a push to main or a manual run starts it.
-# Never add pull_request or pull_request_target: the deploy job reads the
-# Cloudflare API token.
+# Deploys main to Cloudflare. Only a push to main affecting deployable files
+# or a manual run starts it; documentation, test, and non-deploy workflow
+# changes are skipped via paths-ignore. Never add pull_request or
+# pull_request_target: the deploy job reads the Cloudflare API token.
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'README.md'
+      - 'DEVELOPMENT.md'
+      - 'docs/**'
+      - 'LICENSE'
+      - 'DATA-LICENSE'
+      - '.gitignore'
+      - 'tests/**'
+      - '.github/workflows/validate.yml'
+      - '.github/workflows/links.yml'
   workflow_dispatch:
 
 permissions:
