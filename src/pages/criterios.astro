@@ -68,9 +68,12 @@ const CONTACT_MAILBOX = 'contacto@esclusas.org';
   <section class="section">
     <h2>Entidades incluidas</h2>
     <p>
-      El registro cubre instituciones públicas de Panamá y empresas privadas que operan en el país. Una multinacional
-      solo se incluye cuando una fuente pública documenta de forma explícita el impacto en personas en Panamá. En ese
-      caso, la ficha detalla ese alcance en el apartado <strong>Alcance en Panamá</strong>.
+      El registro cubre los incidentes con fuentes públicas en instituciones públicas de Panamá. En el caso de
+      empresas privadas que operan en el país, se incluyen cuando fuentes públicas muestran afectación a personas en
+      Panamá o a sistemas y servicios dirigidos a ellas (un aviso únicamente ante una autoridad extranjera, sin
+      evidencia de afectación local, no basta por sí solo). Una multinacional solo se incluye cuando una fuente pública
+      documenta de forma explícita el impacto en personas en Panamá; en ese caso, la ficha detalla ese alcance en el
+      apartado <strong>Alcance en Panamá</strong>.
     </p>
     <p>
       Una entidad figura como reincidente cuando acumula más de un incidente confirmado o reportado sin confirmar; los
@@ -98,8 +101,11 @@ const CONTACT_MAILBOX = 'contacto@esclusas.org';
     </p>
     <p>Las aportaciones se revisan con estos mismos criterios antes de publicarse.</p>
     <p>
-      Toda corrección aceptada queda registrada en la ficha, con su fecha y una descripción del cambio. Por favor, no
-      envíe datos personales filtrados ni muestras de una filtración.
+      Toda corrección aceptada queda registrada en la ficha, con su fecha y una descripción del cambio. Una ficha
+      publicada no se elimina por correcciones de hechos ni por desmentidos (que se conservan con el estado{' '}
+      <strong>Desmentido</strong>); solo se retira si una revisión posterior determina que el incidente no cumplía
+      estos criterios de inclusión, en cuyo caso la retirada y sus motivos quedan documentados en el historial público
+      del repositorio. Por favor, no envíe datos personales filtrados ni muestras de una filtración.
     </p>
   </section>
 </BaseLayout>

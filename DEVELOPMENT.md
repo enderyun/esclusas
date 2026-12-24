@@ -141,7 +141,7 @@ Campos adicionales opcionales en `src/lib/schemas.ts`:
 - **Requisito para multinacionales:** si la entidad tiene `tipo: multinacional`, el campo `alcance_panama` es obligatorio y debe documentar el impacto concreto sobre personas en Panamá.
 - **Respaldo de fuentes (`url_archivo`):** se recomienda incluir una instantánea inmutable por HTTPS en un archivo aprobado (`web.archive.org`, `archive.ph`, `archive.today`, `archive.is`, `perma.cc` o `ghostarchive.org`). En Wayback Machine debe usar el formato de 14 dígitos (`https://web.archive.org/web/<14 dígitos>/<URL original>`) y el dominio archivado debe coincidir con `url`.
 - **Higiene estricta de datos:** jamás incluya datos personales filtrados (cédulas, correos electrónicos personales, contraseñas), cadenas hexadecimales de 32 o más caracteres, prefijos `bcrypt` ni enlaces a foros o repositorios de filtraciones. Para excepciones legítimas y revisadas (como el buzón institucional `contacto@esclusas.org` en `src/pages/criterios.astro`), utilice `config/hygiene-allowlist.txt` con el formato `ruta|literal|motivo`. Los proveedores de correo de consumo nunca pueden incluirse en la lista de excepciones.
-- **Slugs inmutables:** nunca renombre ni elimine un archivo `.yaml` ya publicado, porque su `id` forma la URL permanente del registro. Toda corrección posterior se edita sobre el mismo archivo y se documenta en `correcciones`.
+- **Slugs inmutables:** no renombre ni elimine un archivo `.yaml` ya publicado por correcciones o desmentidos, porque su `id` forma la URL permanente del registro; toda corrección posterior se edita sobre el mismo archivo y se documenta en `correcciones`. La única excepción es la retirada documentada de una ficha cuando una revisión editorial determina que no cumple los criterios de inclusión: en ese caso se retira la ficha (y la entidad y su logotipo si queda sin incidentes) con la justificación explícita en el commit.
 
 ### Verificación obligatoria antes de abrir PR
 
@@ -196,7 +196,7 @@ git config user.email "<id>+<su-usuario>@users.noreply.github.com"
 ### Lista rápida antes de enviar un PR
 
 - [ ] Configuré autor y correo de Git adecuados para privacidad.
-- [ ] No renombré ni eliminé ningún `.yaml` ya publicado en `src/content/`.
+- [ ] No renombré ni eliminé ningún `.yaml` ya publicado en `src/content/` (salvo retirada excepcional y documentada por criterio de inclusión).
 - [ ] Si añadí un logotipo de Wikimedia Commons con licencia Creative Commons, actualicé `src/pages/datos/index.astro` y `README.md`.
 - [ ] Ejecuté `pnpm validate && pnpm check && pnpm build && pnpm validate:dist && pnpm test` sin errores.
 - [ ] Probé `pnpm exec cf deploy --prebuilt --dry-run` si modifiqué configuración de compilación o rutas.
