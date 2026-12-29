@@ -201,7 +201,7 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
     }
 
     .col-entity {
-      width: 36%;
+      width: 35%;
     }
 
     .col-sector {
@@ -209,7 +209,7 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
     }
 
     .col-count {
-      width: 11%;
+      width: 12%;
     }
 
     .col-last {
@@ -229,10 +229,10 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
       text-align: start;
     }
 
-    /* Digits line up on the right; the wide end padding keeps them apart from the date column. */
+    /* Digits line up on the right. The heading needs the width: the sector column already pads the start. */
     .directory thead .head-count,
     .directory tbody .dir-count {
-      padding-inline-end: 2.5rem;
+      padding-inline: 0 1.25rem;
       text-align: end;
     }
 
