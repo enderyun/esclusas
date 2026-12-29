@@ -4,7 +4,6 @@
  * Ways it could fail:
  * - a year without incidents disappears, so 2020 and 2023 look consecutive;
  * - an empty catalog throws, or invents a year;
- * - an incident with several exposed data categories counts several times in the total;
  * - "otros" beside a specific category counts as "only otros", or gets a bar of its own;
  * - the order of the catalog changes the result.
  */
@@ -35,9 +34,8 @@ describe('summarizeIncidents', () => {
     assert.deepEqual(years[1].risks, []);
   });
 
-  it('counts each incident once in the total and once in each of its specific categories', () => {
+  it('counts each incident once in each of its specific categories', () => {
     const summary = summarizeIncidents(CATALOG);
-    assert.equal(summary.total, 4);
     assert.deepEqual(summary.exposedData, [
       { value: 'contacto', count: 2, risks: [{ value: 'critico', count: 1 }, { value: 'medio', count: 1 }] },
       { value: 'salud', count: 1, risks: [{ value: 'critico', count: 1 }] },
@@ -57,7 +55,6 @@ describe('summarizeIncidents', () => {
 
   it('summarizes an empty catalog without inventing a year', () => {
     assert.deepEqual(summarizeIncidents([]), {
-      total: 0,
       statuses: [],
       risks: [],
       years: [],

@@ -1871,7 +1871,7 @@ test('the built site serves every static route without JavaScript, under a stric
 
       assert.equal(
         await textOf(charts.locator('[data-chart-summary]')),
-        'El registro reúne 5 incidentes documentados desde 2024: 3 confirmados, 1 reportado sin confirmar y 1 desmentido.',
+        '3 confirmados, 1 reportado sin confirmar y 1 desmentido.',
       );
 
       // Every figure equals the number of incidents that its link lists.

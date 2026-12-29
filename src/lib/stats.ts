@@ -54,7 +54,6 @@ export function summarizeIncidents(incidents: readonly CountableIncident[]) {
   const span = yearNumbers.length > 0 ? Math.max(...yearNumbers) - firstYear + 1 : 0;
 
   return {
-    total: incidents.length,
     statuses: countBy(incidents, INCIDENT_STATUSES, ({ estado }, value) => estado === value),
     risks: countRisks(incidents),
     years: Array.from({ length: span }, (_, index) => {

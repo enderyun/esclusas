@@ -25,7 +25,7 @@ interface Props {
   incidentes: readonly ExportedIncident[];
 }
 
-const { total, statuses, risks, years, entityTypes, exposedData, onlyOtherData } = summarizeIncidents(Astro.props.incidentes);
+const { statuses, risks, years, entityTypes, exposedData, onlyOtherData } = summarizeIncidents(Astro.props.incidentes);
 
 const STATUS_NAMES: Record<Incidente['estado'], [singular: string, plural: string]> = {
   confirmado: ['confirmado', 'confirmados'],
@@ -77,9 +77,7 @@ const tableGroups = [
 
 <div class="charts-head">
   <h2 id="sec-panorama" class="section-title">Panorama en cifras</h2>
-  <p class="charts-summary" data-chart-summary>
-    El registro reúne {countLabel(total, 'incidente documentado', 'incidentes documentados')} desde {years[0]?.value}: {statusList}.
-  </p>
+  <p class="charts-summary" data-chart-summary>{statusList}.</p>
   <div class="legend">
     <span id="leyenda-riesgo" class="legend-title">Nivel de riesgo</span>
     <ul role="list" aria-labelledby="leyenda-riesgo">
