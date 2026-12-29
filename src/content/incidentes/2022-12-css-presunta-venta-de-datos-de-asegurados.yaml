@@ -12,7 +12,7 @@ hechos: |
   El 7 de diciembre de 2022, TVN informó que, según el secretario general de la CSS, la inspección surgió de una denuncia presentada por la propia institución y que, si algún funcionario resultaba involucrado, la CSS tomaría medidas disciplinarias, administrativas y judiciales. Según TVN, se remitieron al menos 10 denuncias al Ministerio Público para su investigación.
   Las notas de prensa no precisan qué datos se ofrecían, cuántos asegurados resultaron afectados ni si la información provenía de los sistemas de la CSS. Esta ficha se actualizará si las autoridades divulgan el resultado de la investigación.
 datos_expuestos:
-  - otros
+  - por_confirmar
 datos_expuestos_detalle: Datos personales de asegurados presuntamente ofrecidos a la venta, según las denuncias recibidas por la ANTAI. Las fuentes no precisan qué campos incluían.
 respuesta_entidad: |
   Según TVN, la CSS informó que la inspección se originó en una denuncia presentada por la propia institución, que seguiría colaborando con las investigaciones y que aplicaría medidas disciplinarias, administrativas y judiciales si algún funcionario resultaba involucrado.
@@ -38,4 +38,7 @@ fuentes:
     medio: TVN
     fecha: 2022-12-07
     tipo: prensa
-fecha_revision: "2026-12-18"
+fecha_revision: "2026-12-29"
+correcciones:
+  - fecha: "2026-12-29"
+    descripcion: Se reemplazó la categoría Otros datos por Alcance por confirmar, porque las fuentes no precisan qué datos resultaron afectados. El nivel de riesgo no cambia.

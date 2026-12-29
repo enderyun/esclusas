@@ -3,7 +3,7 @@ entidad_id: fiscalia-general-de-cuentas
 estado: confirmado
 tipo_incidente: otro
 fecha_publicacion: 2025-08-25
-riesgo: bajo
+riesgo: medio
 titulo: Ataque informático contra la Fiscalía General de Cuentas revelado ante la Asamblea Nacional
 resumen: El fiscal general de Cuentas declaró ante la Comisión de Presupuesto de la Asamblea Nacional que la institución sufrió un ataque informático en marzo de 2025. No informó qué sistemas resultaron afectados ni si hubo acceso a datos.
 hechos: |
@@ -11,7 +11,7 @@ hechos: |
   El fiscal atribuyó esa debilidad a las restricciones presupuestarias de la entidad. Según TVN, la Fiscalía solicitó 7.4 millones de dólares para 2026 y el Ministerio de Economía y Finanzas (MEF) recomendó 5.8 millones, un recorte del 21 %. De los 598,482 dólares solicitados para inversión, se recomendaron 303,482 y se aprobaron 129,000 para mejorar la infraestructura tecnológica, frente a los 290,000 requeridos.
   La Prensa también reportó la comparecencia y las cifras del recorte, aunque su nota no mencionó el ataque. Según las notas consultadas, el fiscal no detalló qué sistemas resultaron afectados, si hubo acceso a expedientes o a datos personales ni qué medidas se adoptaron tras el incidente.
 datos_expuestos:
-  - otros
+  - por_confirmar
 datos_expuestos_detalle: La Fiscalía General de Cuentas no ha informado qué sistemas o datos resultaron afectados ni si hubo acceso a información. Esta ficha se actualizará si la entidad divulga el alcance del incidente.
 respuesta_entidad: |
   Según TVN, el fiscal general de Cuentas anunció que presentaría una reconsideración ante la Comisión de Presupuesto de la Asamblea Nacional para insistir en la necesidad de reforzar el financiamiento de la institución, en especial en materia de seguridad tecnológica.
@@ -31,4 +31,7 @@ fuentes:
     medio: La Prensa
     fecha: 2025-08-25
     tipo: prensa
-fecha_revision: "2026-12-18"
+fecha_revision: "2026-12-29"
+correcciones:
+  - fecha: "2026-12-29"
+    descripcion: Se reemplazó la categoría Otros datos por Alcance por confirmar y el nivel de riesgo pasó de bajo a medio de forma provisional, porque la entidad no ha informado si hubo datos afectados.

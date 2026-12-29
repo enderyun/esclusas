@@ -3,7 +3,7 @@ entidad_id: ministerio-de-educacion
 estado: confirmado
 tipo_incidente: otro
 fecha_publicacion: "2026-01-30"
-riesgo: bajo
+riesgo: medio
 titulo: Incidente de ciberseguridad afecta servicios digitales del MEDUCA
 resumen: La AIG informó el 30 de enero de 2026 que el Ministerio de Educación (MEDUCA) registró un incidente de ciberseguridad con servicios afectados, atendido junto con el CSIRT Nacional. Las fuentes no precisan el tipo de ataque ni si hubo exposición de datos personales.
 hechos: |
@@ -12,7 +12,7 @@ hechos: |
   El 2 de febrero de 2026, Crítica reportó que diversas plataformas digitales del ministerio permanecían parcialmente fuera de operación, lo que interrumpió trámites vinculados con el inicio del año escolar 2026.
   Las fuentes revisadas no detallan la causa técnica del incidente ni informan si hubo acceso no autorizado o extracción de datos personales de estudiantes, docentes o personal administrativo.
 datos_expuestos:
-  - otros
+  - por_confirmar
 datos_expuestos_detalle: Ni la AIG ni el MEDUCA han informado si hubo acceso no autorizado o extracción de datos personales o institucionales. Esta ficha se actualizará si las autoridades divulgan el alcance técnico del incidente.
 respuesta_entidad: |
   La AIG informó que desde el primer momento se activaron los protocolos de respuesta en coordinación con los equipos técnicos del MEDUCA y el CSIRT Nacional, y que se ejecutaban acciones técnicas para restablecer los servicios afectados priorizando la seguridad, la integridad y la continuidad de las operaciones.
@@ -33,3 +33,6 @@ fuentes:
     fecha: "2026-02-02"
     tipo: prensa
 fecha_revision: "2026-12-29"
+correcciones:
+  - fecha: "2026-12-29"
+    descripcion: Se reemplazó la categoría Otros datos por Alcance por confirmar y el nivel de riesgo pasó de bajo a medio de forma provisional, porque las autoridades no han informado si hubo datos afectados.

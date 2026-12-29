@@ -3,7 +3,7 @@ entidad_id: unidad-de-analisis-financiero
 estado: confirmado
 tipo_incidente: acceso_no_autorizado
 fecha_publicacion: 2026-06-30
-riesgo: medio
+riesgo: alto
 titulo: "Incidente de seguridad en la UAF; la AIG confirma extracción de datos de usuarios de una plataforma"
 resumen: La UAF detectó un incidente de seguridad informática y suspendió temporalmente sus plataformas. Según declaraciones posteriores de la AIG, no se vulneró la información financiera sensible sino datos y credenciales de usuarios externos de la plataforma usada para remitir reportes; medios reportaron además una presunta oferta de 87,592 registros e imágenes de cédulas que la UAF no ha confirmado.
 hechos: |
@@ -67,3 +67,5 @@ fecha_revision: 2026-12-29
 correcciones:
   - fecha: 2026-12-23
     descripcion: Se añadió la declaración del administrador de la AIG publicada por ECO TV el 8 de julio de 2026 sobre credenciales de usuarios externos de la plataforma de reportes y se sumó la categoría credenciales en datos expuestos.
+  - fecha: 2026-12-29
+    descripcion: El nivel de riesgo pasó de medio a alto con la nueva escala por tipo de dato, porque la AIG declaró que se extrajeron credenciales de usuarios externos.

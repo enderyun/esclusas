@@ -14,7 +14,7 @@ hechos: |
   El 10 de diciembre de 2026, La Estrella de Panamá, con base en el monitoreo de la firma Soluciones Seguras, volvió a mencionar los incidentes registrados en mayo en las clínicas privadas MiniMed y Radimagen.
   Las fuentes revisadas no identifican al responsable ni el tipo de ataque, tampoco precisan qué datos o cuántas personas resultaron afectadas y no vinculan de forma explícita el incidente técnico reconocido por la clínica con el registro del mercado negro. No se localizó el texto de los comunicados de MiniMed.
 datos_expuestos:
-  - otros
+  - por_confirmar
 datos_expuestos_detalle: Las fuentes no precisan qué datos resultaron afectados ni si incluyen información de pacientes.
 respuesta_entidad: |
   Según Destino Panamá, MiniMed reconoció haber activado protocolos internos tras un incidente técnico asociado a servicios externos. Por su parte, La Estrella de Panamá señaló que la clínica emitió comunicados preventivos en las semanas previas al 29 de mayo de 2026. No se localizó el texto de esos comunicados ni una confirmación de que se hayan expuesto datos de pacientes.
@@ -41,4 +41,7 @@ fuentes:
     medio: La Estrella de Panamá
     fecha: "2026-12-10"
     tipo: prensa
-fecha_revision: "2026-12-18"
+fecha_revision: "2026-12-29"
+correcciones:
+  - fecha: "2026-12-29"
+    descripcion: Se reemplazó la categoría Otros datos por Alcance por confirmar, porque las fuentes no precisan qué datos resultaron afectados. El nivel de riesgo no cambia.

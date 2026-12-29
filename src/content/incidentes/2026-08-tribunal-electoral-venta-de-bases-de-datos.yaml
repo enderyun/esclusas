@@ -11,7 +11,7 @@ hechos: |
   En una audiencia de solicitudes múltiples, la Fiscalía le imputó cargos por la presunta comisión de delitos contra la seguridad informática y blanqueo de capitales, y el Juzgado de Garantías ordenó su detención provisional. Según el Ministerio Público, la mujer fue aprehendida al ingresar al país por el Aeropuerto Internacional de Tocumen, en atención a una alerta roja emitida como parte de una investigación iniciada en 2020.
   Según Infobae, el Ministerio Público no había detallado públicamente qué datos resultaron comprometidos, cuántos registros incluían las bases ni quiénes habrían adquirido la información, y los fiscales aún debían establecer el origen de las bases, su contenido y la ruta seguida para comercializarlas; las fuentes no precisan si la información proviene de sistemas del TE. La imputación no equivale a una condena y la imputada conserva la presunción de inocencia.
 datos_expuestos:
-  - otros
+  - por_confirmar
 datos_expuestos_detalle: Bases de datos con información del TE y de otras entidades del Estado, según el Ministerio Público. No se ha informado qué campos incluían, cuántos registros contenían ni si provienen de sistemas del TE.
 respuesta_entidad: |
   Las fuentes consultadas no recogen un pronunciamiento del TE sobre la investigación. El caso quedó a cargo de la Fiscalía Superior Especializada en Delitos contra la Propiedad Intelectual y Seguridad Informática.
@@ -30,4 +30,7 @@ fuentes:
     medio: Infobae
     fecha: 2026-08-29
     tipo: prensa
-fecha_revision: "2026-12-18"
+fecha_revision: "2026-12-29"
+correcciones:
+  - fecha: "2026-12-29"
+    descripcion: Se reemplazó la categoría Otros datos por Alcance por confirmar, porque las fuentes no precisan qué datos resultaron afectados. El nivel de riesgo no cambia.

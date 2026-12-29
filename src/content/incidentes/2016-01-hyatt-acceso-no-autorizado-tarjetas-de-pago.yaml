@@ -4,7 +4,7 @@ estado: confirmado
 tipo_incidente: acceso_no_autorizado
 fecha_publicacion: "2016-01-14"
 fecha_incidente: "2015-08-13"
-riesgo: medio
+riesgo: critico
 personas_afectadas: "Sin cifra oficial. Hyatt no informó cuántas tarjetas ni cuántos clientes del hotel de Ciudad de Panamá estuvieron en riesgo. Según Hyatt, citada por Krebs on Security, el incidente abarcó unos 250 hoteles en cerca de 50 países."
 titulo: Software malicioso en los sistemas de pago de Hyatt puso en riesgo tarjetas usadas en un hotel de Ciudad de Panamá
 resumen: Hyatt Hotels Corporation informó el 23 de diciembre de 2015 que detectó software malicioso en los sistemas de pago de establecimientos que administra y, el 14 de enero de 2016, que había indicios de acceso no autorizado a datos de tarjetas utilizadas de forma presencial, principalmente en restaurantes. La lista de hoteles afectados que publicó incluye el Hyatt Place Panama City/Downtown, con tarjetas en riesgo entre el 13 de agosto y el 14 de octubre de 2015. La empresa no precisó cuántas tarjetas resultaron afectadas.
@@ -49,4 +49,7 @@ fuentes:
     medio: Krebs on Security
     fecha: "2016-01-15"
     tipo: prensa
-fecha_revision: "2026-12-18"
+fecha_revision: "2026-12-29"
+correcciones:
+  - fecha: "2026-12-29"
+    descripcion: El nivel de riesgo pasó de medio a crítico con la nueva escala por tipo de dato, porque los datos en riesgo incluyen el número, el vencimiento y el código de verificación de las tarjetas.

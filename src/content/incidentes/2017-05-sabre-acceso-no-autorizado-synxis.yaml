@@ -4,7 +4,7 @@ estado: confirmado
 tipo_incidente: acceso_no_autorizado
 fecha_publicacion: "2017-05-02"
 fecha_incidente: "2016-08-10"
-riesgo: medio
+riesgo: critico
 personas_afectadas: "Unos 1.3 millones de tarjetas de pago a escala global, según la Fiscalía General de Nueva York. No se informó cuántas tarjetas ni cuántos huéspedes de los hoteles afectados en Ciudad de Panamá estuvieron expuestos."
 titulo: Acceso no autorizado al sistema de reservas SynXis de Sabre expuso tarjetas de dos hoteles en Ciudad de Panamá
 resumen: Sabre Corporation informó en mayo de 2017 un acceso no autorizado a reservas procesadas mediante su plataforma hotelera SynXis Central Reservation System, ocurrido entre agosto de 2016 y marzo de 2017. Avisos posteriores de las cadenas afectadas confirmaron impacto en dos hoteles de Ciudad de Panamá (Hard Rock Hotel Panama Megapolis y Trump Panama), sin precisar cuántas tarjetas correspondieron a esos establecimientos.
@@ -58,3 +58,6 @@ fuentes:
     fecha: "2020-12-23"
     tipo: resolucion
 fecha_revision: "2026-12-29"
+correcciones:
+  - fecha: "2026-12-29"
+    descripcion: El nivel de riesgo pasó de medio a crítico con la nueva escala por tipo de dato, porque se expusieron el número y el vencimiento de las tarjetas y, en parte de las reservas, el código de seguridad.
