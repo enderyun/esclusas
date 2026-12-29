@@ -47,7 +47,7 @@ Complete these steps before pushing `main` or enabling deployments:
      - `CLOUDFLARE_API_TOKEN`: least-privilege token created in Section 3.
      - `CLOUDFLARE_ACCOUNT_ID`: Cloudflare Account ID from Section 3.
    - Add this optional **Environment variable** (after attaching the custom domain in Section 4):
-     - `SITE_URL`: `https://esclusas.org`. When set, `.github/workflows/deploy.yml` automatically runs `pnpm check:live "${SITE_URL}"` right after deployment.
+     - `SITE_URL`: `https://esclusas.org`. When set, `.github/workflows/deploy.yml` automatically runs `pnpm check:live "${SITE_URL}"` right after deployment, for up to six attempts.
 
 ## 3. Cloudflare account, domain, and API token setup
 

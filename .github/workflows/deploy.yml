@@ -134,8 +134,17 @@ jobs:
 
       # Optional: runs when the SITE_URL variable holds the public base URL,
       # such as https://esclusas.org. The URL reaches the shell as data only.
+      # New routes take some seconds to reach the edge, so it tries for a minute.
       - name: Verify the live site
         if: ${{ vars.SITE_URL != '' }}
         env:
           SITE_URL: ${{ vars.SITE_URL }}
-        run: pnpm check:live "${SITE_URL}"
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            if pnpm check:live "${SITE_URL}"; then
+              exit 0
+            fi
+            echo "Attempt ${attempt} of 6 failed."
+            sleep 10
+          done
+          exit 1

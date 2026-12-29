@@ -15,6 +15,7 @@ import { createServer as createNetServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
+import { parse as parseYaml } from 'yaml';
 import { corsOriginFor } from '../src/lib/live-check.ts';
 
 const REPO_ROOT = resolve(import.meta.dirname, '..');
@@ -373,6 +374,33 @@ test('the command line fails closed on bad arguments, before any request, and on
   assert.equal(unreachable.status, 1, unreachable.output);
   assert.deepEqual(failedChecks(unreachable.stdout), ALL_CHECKS);
   assert.match(unreachable.stdout, /request failed/);
+});
+
+test('the deploy workflow waits for a new route to reach the edge, and still fails on a site that stays broken', async () => {
+  const workflow = parseYaml(readFileSync(join(REPO_ROOT, '.github', 'workflows', 'deploy.yml'), 'utf-8'));
+  const step = workflow.jobs.deploy.steps.find(({ name }) => name === 'Verify the live site');
+  const dir = mkdtempSync(join(tmpdir(), 'esclusas-deploy-step-'));
+  // The step runs as written, with the real check and without the real waits.
+  writeFileSync(join(dir, 'pnpm'), `#!/bin/sh\n[ "$1" = check:live ] && shift && exec "${process.execPath}" "${CHECK_LIVE}" "$@"\n`, { mode: 0o755 });
+  writeFileSync(join(dir, 'sleep'), '#!/bin/sh\n', { mode: 0o755 });
+  const runStep = (site) =>
+    run('bash', ['-e', '-c', step.run], { cwd: REPO_ROOT, env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, SITE_URL: site.origin } });
+
+  let missing = 2;
+  const settling = await startSite((path, response) => (path === '/que-hacer/' && missing-- > 0 ? productionResponse(NOT_FOUND) : response));
+  const broken = await startSite((path, response) => (path === '/que-hacer/' ? productionResponse(NOT_FOUND) : response));
+  try {
+    const recovered = await runStep(settling);
+    assert.equal(recovered.status, 0, recovered.output);
+    assert.match(recovered.stdout, new RegExp(`all ${ALL_CHECKS.length} checks passed`));
+
+    const failed = await runStep(broken);
+    assert.equal(failed.status, 1, failed.output);
+    assert.deepEqual(new Set(failedChecks(failed.stdout)), new Set(['/que-hacer/']));
+  } finally {
+    await Promise.all([settling.close(), broken.close()]);
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 // The real build, served by astro preview.
