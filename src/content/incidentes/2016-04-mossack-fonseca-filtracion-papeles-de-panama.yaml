@@ -8,12 +8,13 @@ personas_afectadas: "No determinado. Los archivos incluyen 214,488 entidades off
 titulo: Filtración de 11.5 millones de registros de la firma Mossack Fonseca (Papeles de Panamá)
 resumen: "En abril de 2016, el Consorcio Internacional de Periodistas de Investigación (ICIJ) y más de 100 medios publicaron registros internos de la firma panameña Mossack Fonseca. La firma sostuvo que se trató de un acceso informático ilícito desde el exterior; según La Prensa, el Ministerio Público no había podido comprobarlo al 22 de abril de 2016."
 hechos: |
-  El 3 de abril de 2016, el ICIJ, el diario alemán Süddeutsche Zeitung y más de 100 medios publicaron una investigación basada en los archivos internos de la firma panameña Mossack Fonseca. Según el ICIJ, el material incluye 11.5 millones de registros con información sobre 214,488 entidades offshore vinculadas con personas en más de 200 países y territorios, y abarca desde 1977 hasta finales de 2015.
+  El 3 de abril de 2016, el ICIJ, el diario alemán Süddeutsche Zeitung y más de 100 medios publicaron una investigación basada en los archivos internos de la firma panameña Mossack Fonseca. Según el ICIJ, el material incluye 11.5 millones de registros con información sobre 214,488 entidades offshore vinculadas con personas en más de 200 países y territorios, y abarca desde 1977 hasta finales de 2015. En la base de datos Offshore Leaks del ICIJ filtrada por Panamá figuran 15,811 entidades offshore y 5,069 personas o empresas con cargos vinculados con el país.
   El ICIJ indicó que los datos incluyen correos electrónicos, hojas de cálculo financieras, pasaportes y registros corporativos que identifican a los propietarios de cuentas bancarias y sociedades en 21 jurisdicciones offshore. Según el consorcio, periodistas de Süddeutsche Zeitung obtuvieron los registros de una fuente confidencial y los compartieron con el ICIJ y otros medios.
   El 5 de abril de 2016, según una entrevista de Reuters difundida por CBC News, y el 6 de abril de 2016, según Al Jazeera, uno de los fundadores de Mossack Fonseca afirmó que no se trató de una filtración interna, sino de un acceso informático ilícito desde servidores en el exterior, que la firma presentó una denuncia penal ante la fiscalía y que contaba con un informe técnico. Las fuentes difieren sobre la fecha de la denuncia: Al Jazeera la ubica el lunes anterior (4 de abril de 2016) y La Prensa informó que se presentó el 10 de marzo de 2016.
-  Según La Prensa, el 11 de abril de 2016 el Ministerio Público acudió a las oficinas de la firma y, el 22 de abril de 2016, el fiscal especializado en Delitos contra la Propiedad Intelectual y Seguridad Informática afirmó que, tras tres inspecciones a los servidores y equipos, no había indicios de un ataque externo. Las fuentes revisadas no establecen el origen exacto de la filtración.
+  Según La Prensa, el 11 de abril de 2016 el Ministerio Público acudió a las oficinas de la firma y, el 22 de abril de 2016, el fiscal especializado en Delitos contra la Propiedad Intelectual y Seguridad Informática afirmó que, tras tres inspecciones a los servidores y equipos, no había indicios de un ataque externo. En su vista fiscal del 31 de octubre de 2016 (difundida por La Prensa en diciembre de 2017), esa fiscalía concluyó que la información no se obtuvo mediante la comisión de un delito, señaló el uso indebido de usuarios creados y autorizados por la propia firma (incluida una cuenta administradora compartida por más de una persona) y solicitó un sobreseimiento provisional objetivo e impersonal.
   El 14 de marzo de 2018, según Telemetro, la firma anunció mediante un comunicado el cierre de sus operaciones en Panamá y a escala internacional para finales de ese mes.
   En junio de 2024, el Juzgado Segundo Liquidador de Causas Penales absolvió a las 28 personas juzgadas por blanqueo de capitales en el caso conocido como Panama Papers, entre ellas uno de los fundadores de la firma (el otro había fallecido en mayo de 2024). La sentencia concluyó que las pruebas obtenidas de los servidores de la firma, incorporadas al expediente en soporte físico, no cumplieron con la cadena de custodia. El 10 de agosto de 2026, el Tribunal Superior de Liquidación de Causas Penales confirmó la absolución, según La Prensa. Ese proceso juzgó el presunto blanqueo de capitales, no la filtración.
+  En la vía civil, el 24 de noviembre de 2026 el Juzgado Liquidador Cuarto de Circuito de lo Civil dictó la Sentencia N.° 157, que condenó en primera instancia a AIG Seguros Panamá, S.A. y a ASSA Compañía de Seguros, S.A. (que absorbió a la primera) a pagar más de 32 millones de dólares (32,063,515.30 dólares, incluidos intereses legales y costas) a sociedades vinculadas con Mossack Fonseca por la negativa de cobertura de sus pólizas, según La Prensa y La Estrella de Panamá. Ese fallo civil encuadra el reclamo como una intromisión cibernética y fraude computacional de terceros y, al ser de primera instancia, puede ser apelado. Existen así dos pronunciamientos oficiales de jurisdicciones distintas (la vista fiscal penal de 2016 y la sentencia civil de primera instancia de 2026) con valoraciones diferentes sobre el origen de la salida de los archivos.
 datos_expuestos:
   - financieros
   - contacto
@@ -54,6 +55,12 @@ fuentes:
     medio: La Prensa
     fecha: "2016-04-23"
     tipo: prensa
+  - titulo: No hubo ‘hackeo’ contra la firma Mossack Fonseca
+    url: https://www.prensa.com/impresa/panorama/hackeo-firma-Mossack-Fonseca_0_4916508414.html
+    url_archivo: https://web.archive.org/web/20200806075950/https://www.prensa.com/impresa/panorama/hackeo-firma-Mossack-Fonseca_0_4916508414.html
+    medio: La Prensa
+    fecha: "2017-12-14"
+    tipo: prensa
   - titulo: La firma Mossack Fonseca anuncia cierre de sus oficinas y liquidación del personal
     url: https://www.telemetro.com/nacionales/2018/03/14/mossack-fonseca-oficinas-liquidacion-personal/1178123.html
     url_archivo: https://web.archive.org/web/20260811151358/https://www.telemetro.com/nacionales/2018/03/14/mossack-fonseca-oficinas-liquidacion-personal/1178123.html
@@ -62,12 +69,33 @@ fuentes:
     tipo: prensa
   - titulo: Panama Papers trial concludes with all defendants acquitted of money laundering
     url: https://www.icij.org/investigations/panama-papers/panama-papers-trial-concludes-with-all-defendants-absolved-of-money-laundering-charge/
+    url_archivo: https://web.archive.org/web/20261223102142/https://www.icij.org/investigations/panama-papers/panama-papers-trial-concludes-with-all-defendants-absolved-of-money-laundering-charge/
     medio: ICIJ
     fecha: "2024-06-28"
     tipo: prensa
   - titulo: Tribunal Superior confirma el cierre de los casos Panama Papers y Lava Jato
     url: https://www.prensa.com/judiciales/tribunal-superior-confirma-el-cierre-de-los-casos-panama-papers-y-lava-jato/
+    url_archivo: https://web.archive.org/web/20260818074106/https://www.prensa.com/judiciales/tribunal-superior-confirma-el-cierre-de-los-casos-panama-papers-y-lava-jato/
     medio: La Prensa
     fecha: "2026-08-17"
     tipo: prensa
-fecha_revision: "2026-12-18"
+  - titulo: Estas son las razones del juzgado para condenar a ASSA a pagar $32 millones a Mossack Fonseca
+    url: https://www.prensa.com/judiciales/estas-son-las-razones-del-juzgado-para-condenar-a-assa-a-pagar-32-millones-a-mossack-fonseca/
+    medio: La Prensa
+    fecha: "2026-12-02"
+    tipo: prensa
+  - titulo: Tribunal condena a ASSA a pagar $32 millones por caso Mossack Fonseca
+    url: https://www.laestrella.com.pa/panama/nacional/tribunal-condena-a-assa-a-pagar-32-millones-por-caso-mossack-fonseca-BH27750472
+    url_archivo: https://web.archive.org/web/20261204004252/https://www.laestrella.com.pa/panama/nacional/tribunal-condena-a-assa-a-pagar-32-millones-por-caso-mossack-fonseca-BH27750472
+    medio: La Estrella de Panamá
+    fecha: "2026-12-03"
+    tipo: prensa
+  - titulo: "ICIJ Offshore Leaks Database: Panama Papers (filtro por Panamá)"
+    url: https://offshoreleaks.icij.org/investigations/panama-papers?c=PAN
+    medio: ICIJ
+    fecha: "2026-12-29"
+    tipo: investigacion
+fecha_revision: "2026-12-29"
+correcciones:
+  - fecha: "2026-12-29"
+    descripcion: Se incorporaron la vista fiscal del 31 de octubre de 2016 (sobreseimiento provisional al no hallar delito informático), la sentencia civil N.° 157 de primera instancia del 24 de noviembre de 2026 contra ASSA y AIG Seguros Panamá, las cifras vinculadas con Panamá en la base Offshore Leaks del ICIJ y copias archivadas de dos fuentes previas.

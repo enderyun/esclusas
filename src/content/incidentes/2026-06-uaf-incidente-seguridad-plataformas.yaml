@@ -30,6 +30,7 @@ fuentes:
     tipo: oficial
   - titulo: La UAF suspende sus plataformas, luego que un hacker exhibiera documentos obtenidos en un presunto ciberataque
     url: https://www.prensa.com/judiciales/la-uaf-suspende-sus-plataformas-luego-que-un-hacker-exhibiera-documentos-obtenidos-en-un-presunto-ciberataque/
+    url_archivo: https://web.archive.org/web/20260630202825/https://www.prensa.com/judiciales/la-uaf-suspende-sus-plataformas-luego-que-un-hacker-exhibiera-documentos-obtenidos-en-un-presunto-ciberataque/
     medio: La Prensa
     fecha: 2026-06-30
     tipo: prensa
@@ -62,7 +63,7 @@ fuentes:
     medio: ECO TV
     fecha: 2026-07-08
     tipo: prensa
-fecha_revision: 2026-12-23
+fecha_revision: 2026-12-29
 correcciones:
   - fecha: 2026-12-23
     descripcion: Se añadió la declaración del administrador de la AIG publicada por ECO TV el 8 de julio de 2026 sobre credenciales de usuarios externos de la plataforma de reportes y se sumó la categoría credenciales en datos expuestos.

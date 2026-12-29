@@ -49,7 +49,8 @@ fuentes:
     tipo: prensa
   - titulo: Comunicado al País sobre la publicación periodística del ICIJ (Papeles de Pandora)
     url: https://ministeriopublico.gob.pa/comunicados/comunicado-al-pais/
+    url_archivo: https://web.archive.org/web/20240623134110/https://ministeriopublico.gob.pa/comunicados/comunicado-al-pais/
     medio: Ministerio Público
     fecha: "2021-10-04"
     tipo: oficial
-fecha_revision: "2026-12-18"
+fecha_revision: "2026-12-29"

@@ -46,7 +46,8 @@ fuentes:
     tipo: prensa
   - titulo: Hackean sistemas de ministerio que otorga ayuda a los más pobres en Panamá
     url: https://www.diaadia.com.pa/el-pais/hackean-sistemas-de-ministerio-que-otorga-ayuda-los-mas-pobres-en-panama-729628
+    url_archivo: https://web.archive.org/web/20250916112008/https://www.diaadia.com.pa/el-pais/hackean-sistemas-de-ministerio-que-otorga-ayuda-los-mas-pobres-en-panama-729628
     medio: Día a Día (EFE)
     fecha: 2021-01-11
     tipo: prensa
-fecha_revision: 2026-12-18
+fecha_revision: 2026-12-29
