@@ -1,0 +1,33 @@
+id: 2026-12-universidad-de-panama-presunta-filtracion-admision-2027
+entidad_id: universidad-de-panama
+estado: reportado_sin_confirmar
+tipo_incidente: filtracion
+fecha_publicacion: "2026-12-29"
+riesgo: medio
+personas_afectadas: "Sin cifra oficial. El autor de la publicación afirma tener 20,712 registros de aspirantes, cifra que no ha sido verificada."
+titulo: Presunta filtración de datos de aspirantes a la Universidad de Panamá
+resumen: Una alerta de la plataforma de monitoreo de amenazas Vecert reportó la presunta filtración de datos personales y documentos de aspirantes al año académico 2027 de la Universidad de Panamá. El caso no tiene confirmación oficial ni verificación técnica independiente, según La Estrella de Panamá.
+hechos: |
+  El 29 de diciembre de 2026, La Estrella de Panamá informó que la plataforma de monitoreo de amenazas Vecert publicó una alerta preventiva en X sobre la presunta filtración de datos personales y documentos de admisión de entre 20,000 y 21,000 aspirantes de la Universidad de Panamá (UP). La alerta lleva fecha del 29 de diciembre y señala que se procesó a las 12:53 a.m. en hora de Venezuela (11:53 p.m. del 28 de diciembre en Panamá). Según la alerta, la publicación original ofrece datos vinculados al portal de la universidad y a su Sistema de Información Universitaria.
+  El autor de esa publicación, cuyo perfil fue creado en diciembre de 2026 y no registra reputación previa, afirmó tener un archivo con 20,712 registros de aspirantes al año académico 2027. También dijo tener 21,000 archivos de cédulas o carnés estudiantiles, 21,000 de historiales o certificados de secundaria, 20,669 fotografías de perfil, 20,000 recibos de pago y 378 documentos de la Secretaría General.
+  Vecert indicó que no inspeccionó los archivos y que la única muestra recibida es un registro con los datos personales ocultos. Según La Estrella de Panamá, la estructura de ese registro aporta "una plausibilidad preliminar" respecto al funcionamiento del sistema de admisiones. La alerta advierte que faltan el conjunto completo de datos, los elementos para comprobar su autenticidad, los rastros de cómo habría ocurrido la intrusión y una declaración oficial, por lo que clasifica el incidente como presunto y no confirmado.
+  Esta ficha se apoya en la cobertura de un solo medio (La Estrella de Panamá), que parte de la alerta de Vecert y no constituye una confirmación independiente. No se localizaron otras notas de prensa ni un comunicado de la universidad sobre el caso.
+datos_expuestos:
+  - cedula
+  - contacto
+  - otros
+datos_expuestos_detalle: Según la publicación citada por Vecert, archivos de cédulas o carnés estudiantiles, historiales o certificados de secundaria, fotografías de perfil, recibos de pago y documentos de la Secretaría General. La muestra contiene campos como identificadores personales, número de solicitud, fecha de nacimiento, nacionalidad, correo electrónico personal, teléfono y lugar de residencia (provincia, distrito, corregimiento y barrio). Ninguna autoridad ha verificado la autenticidad de esos archivos.
+respuesta_entidad: |
+  Hasta el 29 de diciembre de 2026 no se localizó un pronunciamiento público de la Universidad de Panamá sobre el caso. La Estrella de Panamá indicó ese día que se aguardaba un pronunciamiento de las autoridades correspondientes.
+recomendaciones: |
+  - Si es aspirante a la Universidad de Panamá, desconfíe de llamadas, mensajes o correos que mencionen su solicitud de admisión o sus recibos para pedirle pagos, contraseñas o códigos de verificación.
+  - Verifique cualquier cobro o cambio en su trámite de admisión en los canales oficiales de la universidad.
+  - Esté atento a solicitudes de crédito, contratos o servicios a su nombre que no haya autorizado.
+  - Si sospecha que sus datos personales se usan sin autorización, puede presentar una denuncia ante la Autoridad Nacional de Transparencia y Acceso a la Información (ANTAI).
+fuentes:
+  - titulo: Alertan de presunta filtración de datos en la Universidad de Panamá
+    url: https://www.laestrella.com.pa/panama/nacional/alertan-de-presunta-filtracion-de-datos-en-la-universidad-de-panama-BM28240001
+    medio: La Estrella de Panamá
+    fecha: "2026-12-29"
+    tipo: prensa
+fecha_revision: "2026-12-29"
