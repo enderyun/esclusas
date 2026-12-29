@@ -513,7 +513,8 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .facts dt {
+    /* Match the specificity of the divider rule above: the line goes under the value, not under its label. */
+    .facts dt:not(:last-of-type) {
       padding-block-end: 0;
       border-block-end: 0;
     }
