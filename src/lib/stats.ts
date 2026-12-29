@@ -46,6 +46,9 @@ const groupBy = <Value extends string>(
     .map((group) => ({ ...group, risks: countRisks(incidents.filter((incident) => has(incident, group.value))) }))
     .toSorted((a, b) => b.count - a.count);
 
+/** Categories that name no specific data, so they are reported apart instead of drawn. */
+const UNDRAWN_CATEGORIES = ['otros', 'por_confirmar'] as const satisfies readonly Incidente['datos_expuestos'][number][];
+
 export function summarizeIncidents(incidents: readonly CountableIncident[]) {
   const byYear = Map.groupBy(incidents, publicationYear);
   const yearNumbers = [...byYear.keys()].map(Number);
@@ -62,12 +65,13 @@ export function summarizeIncidents(incidents: readonly CountableIncident[]) {
       return { value: year, count: items.length, risks: countRisks(items) };
     }),
     entityTypes: groupBy(incidents, ENTITY_TYPES, ({ entidad }, value) => entidad.tipo === value),
-    // "otros" says nothing about what was exposed, so it is reported apart.
     exposedData: groupBy(
       incidents,
-      EXPOSED_DATA_CATEGORIES.filter((category) => category !== 'otros'),
+      EXPOSED_DATA_CATEGORIES.filter((category) => !UNDRAWN_CATEGORIES.some((undrawn) => undrawn === category)),
       ({ datos_expuestos }, value) => datos_expuestos.includes(value),
     ),
-    onlyOtherData: incidents.filter(({ datos_expuestos }) => datos_expuestos.every((category) => category === 'otros')).length,
+    undrawnData: countBy(incidents, UNDRAWN_CATEGORIES, ({ datos_expuestos }, value) =>
+      datos_expuestos.every((category) => category === value),
+    ),
   };
 }

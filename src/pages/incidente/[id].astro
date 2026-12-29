@@ -105,6 +105,14 @@ const correcciones = incidente.correcciones ?? [];
                     align="start"
                   />
                 )}
+                {dato === 'por_confirmar' && (
+                  <HelpTip
+                    id="tip-alcance-por-confirmar"
+                    term="Alcance por confirmar"
+                    text="Todavía no se sabe si hubo datos personales afectados o cuáles fueron. El nivel de riesgo es provisional."
+                    align="start"
+                  />
+                )}
               </li>
             ))
           }

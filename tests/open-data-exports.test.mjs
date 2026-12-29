@@ -593,7 +593,7 @@ const HOSTILE_INCIDENT = {
 // their date with a sibling, so the feed is cut inside a date tie.
 const FILLER_INCIDENTS = Array.from({ length: 30 }, (_, index) => {
   const number = String(index + 1).padStart(2, '0');
-  const fecha = `2023-01-${10 + Math.floor((index + 1) / 2)}`;
+  const fecha = `2023-01-${10 + Math.floor(index / 2)}`;
   return {
     id: `2023-01-municipio-rio-claro-relleno-${number}`,
     entidad_id: 'municipio-rio-claro',

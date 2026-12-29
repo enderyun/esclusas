@@ -26,6 +26,8 @@ export const EXPOSED_DATA_CATEGORIES = [
   'biometricos',
   'contacto',
   'otros',
+  // The sources do not say whether personal data was affected, or which: always alone.
+  'por_confirmar',
 ] as const;
 export const SOURCE_TYPES = ['oficial', 'prensa', 'resolucion', 'investigacion'] as const;
 
@@ -240,7 +242,13 @@ export const incidenteSchema = z.strictObject({
   titulo: shortText(),
   resumen: text(),
   hechos: text(),
-  datos_expuestos: z.array(z.enum(EXPOSED_DATA_CATEGORIES)).min(1),
+  datos_expuestos: z
+    .array(z.enum(EXPOSED_DATA_CATEGORIES))
+    .min(1)
+    .refine(
+      (categories) => categories.length === 1 || !categories.includes('por_confirmar'),
+      '"por_confirmar" cannot be combined with other categories',
+    ),
   datos_expuestos_detalle: text().optional(),
   alcance_panama: text().optional(),
   respuesta_entidad: text(),

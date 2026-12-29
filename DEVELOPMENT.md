@@ -130,7 +130,7 @@ Campos adicionales opcionales en `src/lib/schemas.ts`:
   - `estado`: `confirmado`, `reportado_sin_confirmar`, `desmentido`.
   - `tipo_incidente`: `filtracion`, `ransomware`, `acceso_no_autorizado`, `exposicion_configuracion`, `otro`.
   - `riesgo`: `critico`, `alto`, `medio`, `bajo`.
-  - `datos_expuestos`: `cedula`, `salud`, `financieros`, `credenciales`, `biometricos`, `contacto`, `otros`.
+  - `datos_expuestos`: `cedula`, `salud`, `financieros`, `credenciales`, `biometricos`, `contacto`, `otros`, `por_confirmar`.
   - `fuentes[].tipo`: `oficial`, `prensa`, `resolucion`, `investigacion`.
 
 ### Reglas editoriales y técnicas clave
@@ -140,6 +140,8 @@ Campos adicionales opcionales en `src/lib/schemas.ts`:
 - **Unicidad de nombres de entidad:** `nombre`, `siglas` y `nombres_anteriores` deben ser únicos en todo el catálogo sin distinguir mayúsculas ni tildes.
 - **Coherencia de fechas:** todas las fechas usan formato ISO `YYYY-MM-DD` y deben cumplir `fecha_incidente <= fecha_publicacion <= fecha_revision <= hoy`. Las fechas de `fuentes` no pueden ser futuras, y las entradas de `correcciones` deben estar en orden cronológico dentro del rango `[fecha_publicacion, fecha_revision]`.
 - **Requisito para multinacionales:** si la entidad tiene `tipo: multinacional`, el campo `alcance_panama` es obligatorio y debe documentar el impacto concreto sobre personas en Panamá.
+- **Riesgo según el tipo de dato:** asigne el nivel con la escala de [`/criterios/`](https://esclusas.org/criterios/), que depende del tipo de dato expuesto y no de la cantidad de personas afectadas.
+- **Alcance por confirmar:** si las fuentes no aclaran si hubo datos personales afectados o cuáles fueron, use solo `por_confirmar` en `datos_expuestos` (el esquema no permite combinarlo con otra categoría) y `riesgo: medio` de forma provisional. Si los datos se conocen pero no encajan en ninguna categoría, use `otros`.
 - **Respaldo de fuentes (`url_archivo`):** se recomienda incluir una instantánea inmutable por HTTPS en un archivo aprobado (`web.archive.org`, `archive.ph`, `archive.today`, `archive.is`, `perma.cc` o `ghostarchive.org`). En Wayback Machine debe usar el formato de 14 dígitos (`https://web.archive.org/web/<14 dígitos>/<URL original>`) y el dominio archivado debe coincidir con `url`.
 - **Higiene estricta de datos:** jamás incluya datos personales filtrados (cédulas, correos electrónicos personales, contraseñas), cadenas hexadecimales de 32 o más caracteres, prefijos `bcrypt` ni enlaces a foros o repositorios de filtraciones. Para excepciones legítimas y revisadas (como el buzón institucional `contacto@esclusas.org` en `src/pages/criterios.astro`), utilice `config/hygiene-allowlist.txt` con el formato `ruta|literal|motivo`. Los proveedores de correo de consumo nunca pueden incluirse en la lista de excepciones.
 - **Slugs inmutables:** no renombre ni elimine un archivo `.yaml` ya publicado por correcciones o desmentidos, porque su `id` forma la URL permanente del registro; toda corrección posterior se edita sobre el mismo archivo y se documenta en `correcciones`. La única excepción es la retirada documentada de una ficha cuando una revisión editorial determina que no cumple los criterios de inclusión: en ese caso se retira la ficha (y la entidad y su logotipo si queda sin incidentes) con la justificación explícita en el commit.

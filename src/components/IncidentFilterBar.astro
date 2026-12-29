@@ -40,7 +40,7 @@ if (current) {
       lockedValue = slug.replaceAll('-', '_');
     } else if (dim === 'dato') {
       lockedDim = 'dato';
-      lockedValue = slug;
+      lockedValue = slug.replaceAll('-', '_');
     }
   }
 }

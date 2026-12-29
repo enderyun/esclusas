@@ -300,6 +300,7 @@ describe('schemas: strict per-record data contract', () => {
       assertRejectedAt(incidenteSchema, withChange(validIncidente, (v) => (v.fuentes[0].fecha = date)), 'fuentes.0.fecha', String(date));
     }
     assertRejectedAt(incidenteSchema, withChange(validIncidente, (v) => (v.datos_expuestos = [])), 'datos_expuestos', 'empty datos_expuestos');
+    assertRejectedAt(incidenteSchema, withChange(validIncidente, (v) => (v.datos_expuestos = ['cedula', 'por_confirmar'])), 'datos_expuestos', 'por_confirmar beside a known category');
     assertRejectedAt(incidenteSchema, withChange(validIncidente, (v) => (v.fuentes = [])), 'fuentes', 'empty fuentes');
     assertRejectedAt(incidenteSchema, withChange(validIncidente, (v) => (v.riesgo = 'extremo')), 'riesgo', 'unknown riesgo');
   });
@@ -1280,8 +1281,8 @@ describe('validate CLI and astro build enforce the same data contract', () => {
 
       const validation = await runValidate(dir);
       assert.equal(validation.status, 0, `Expected the fixtures to validate:\n${validation.output}`);
-      assert.match(validation.stdout, /4 entidades, 5 incidentes/);
-      assert.match(validation.stdout, /2 of 5 incidentes .*url_archivo/);
+      assert.match(validation.stdout, /4 entidades, 6 incidentes/);
+      assert.match(validation.stdout, /3 of 6 incidentes .*url_archivo/);
       assert.equal(validation.stderr, '');
 
       const build = await runAstroBuild(dir);
@@ -1289,7 +1290,7 @@ describe('validate CLI and astro build enforce the same data contract', () => {
       const assets = join(dir, '.cloudflare/output/v1/workers/default/assets');
       const indexHtml = readFileSync(join(assets, 'index.html'), 'utf-8');
       assert.match(indexHtml, /Ver todas<span class="visually-hidden"[^>]*> las entidades<\/span>\s*<span class="section-link-total"[^>]*>\(4\)<\/span>/);
-      assert.match(indexHtml, /Ver todos<span class="visually-hidden"[^>]*> los incidentes<\/span>\s*<span class="section-link-total"[^>]*>\(5\)<\/span>/);
+      assert.match(indexHtml, /Ver todos<span class="visually-hidden"[^>]*> los incidentes<\/span>\s*<span class="section-link-total"[^>]*>\(6\)<\/span>/);
       assert.match(readFileSync(join(assets, 'memo-probe/index.html'), 'utf-8'), /same-catalog/);
     } finally {
       rmSync(dir, { recursive: true, force: true });

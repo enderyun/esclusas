@@ -44,6 +44,7 @@ export const DATOS_EXPUESTOS_LABELS: Record<Incidente['datos_expuestos'][number]
   biometricos: 'datos biométricos',
   contacto: 'datos de contacto',
   otros: 'otros datos',
+  por_confirmar: 'alcance por confirmar',
 };
 
 export const TIPO_FUENTE_LABELS: Record<Incidente['fuentes'][number]['tipo'], string> = {

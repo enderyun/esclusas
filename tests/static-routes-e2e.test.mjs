@@ -81,6 +81,7 @@ const DATO_TEXT = {
   biometricos: 'Datos biométricos',
   contacto: 'Datos de contacto',
   otros: 'Otros datos',
+  por_confirmar: 'Alcance por confirmar',
 };
 
 const STATIC_ROUTES = ['/', '/incidentes/', '/entidades/', '/declaracion/', '/criterios/', '/datos/'];
@@ -201,7 +202,7 @@ function loadOracle() {
       matches: (incidente) => entidadOf(incidente).tipo === tipo,
     })),
     ...Object.keys(DATO_TEXT).map((dato) => ({
-      path: `/incidentes/dato/${dato}/`,
+      path: `/incidentes/dato/${filterSlug(dato)}/`,
       matches: (incidente) => incidente.datos_expuestos.includes(dato),
     })),
   ];
@@ -237,7 +238,7 @@ function loadOracle() {
 const ENUM_FILTER_ROUTES = [
   ...Object.keys(RIESGO_TEXT).map((riesgo) => `/incidentes/riesgo/${riesgo}/`),
   ...Object.keys(TIPO_ENTIDAD_TEXT).map((tipo) => `/incidentes/tipo-entidad/${filterSlug(tipo)}/`),
-  ...Object.keys(DATO_TEXT).map((dato) => `/incidentes/dato/${dato}/`),
+  ...Object.keys(DATO_TEXT).map((dato) => `/incidentes/dato/${filterSlug(dato)}/`),
 ];
 
 const sorted = (list) => [...list].sort();
@@ -893,6 +894,9 @@ test('the built site serves every static route without JavaScript, under a stric
           assert.ok((await textOf(page.locator('main'))).includes('Ningún incidente'), `${filter.path}: expected an empty state`);
         }
       }
+      // Nothing says that data was exposed when the scope is unknown, so its page must not claim it.
+      await open(page, '/incidentes/dato/por-confirmar/');
+      assert.match(await textOf(page.locator('h1')), /^Incidentes con alcance por confirmar/);
       assert.deepEqual(empty, ['/incidentes/dato/biometricos/'], 'The fixtures leave exactly this filter without incidents');
     });
 
@@ -923,7 +927,7 @@ test('the built site serves every static route without JavaScript, under a stric
         }
         assert.equal(text.includes('Alcance en Panamá'), Boolean(incidente.alcance_panama), `${route}: alcance_panama`);
         for (const dato of incidente.datos_expuestos) {
-          assert.equal(await main.locator(`a[href="/incidentes/dato/${dato}/"]`).count(), 1, `${route}: link to ${dato}`);
+          assert.equal(await main.locator(`a[href="/incidentes/dato/${filterSlug(dato)}/"]`).count(), 1, `${route}: link to ${dato}`);
         }
 
         // In the long texts, each line is a paragraph and each run of "- " lines is one real list.
@@ -988,14 +992,16 @@ test('the built site serves every static route without JavaScript, under a stric
           assert.ok(historySection.includes(correccion.descripcion), `${route}: expected the correction "${correccion.descripcion}" in Historial de la ficha`);
           assert.ok((await main.locator(`time[datetime="${correccion.fecha}"]`).count()) >= 1, `${route}: correction date`);
         }
-        // Help tooltips accompany archived copy links and the "Otros datos" category.
+        // Help tooltips accompany archived copy links and the categories that name no specific data.
         const archiveCount = incidente.fuentes.filter((fuente) => Boolean(fuente.url_archivo)).length;
         assert.equal(await main.locator('button[aria-label="¿Qué significa Copia archivada?"]').count(), archiveCount, `${route}: archive tooltips`);
-        assert.equal(
-          await main.locator('button[aria-label="¿Qué significa Otros datos?"]').count(),
-          incidente.datos_expuestos.includes('otros') ? 1 : 0,
-          `${route}: otros datos tooltip`,
-        );
+        for (const dato of ['otros', 'por_confirmar']) {
+          assert.equal(
+            await main.locator(`button[aria-label="¿Qué significa ${DATO_TEXT[dato]}?"]`).count(),
+            incidente.datos_expuestos.includes(dato) ? 1 : 0,
+            `${route}: ${dato} tooltip`,
+          );
+        }
       }
 
       // Literal expectations for values that the page formats.
@@ -1029,8 +1035,8 @@ test('the built site serves every static route without JavaScript, under a stric
         }
         assert.equal(spoken.includes('Reincidente'), substantiated > 1, `${entidad.id}: repeat marker`);
       }
-      // A refuted rumor ("desmentido") must never turn an entity into a repeat offender.
-      assert.deepEqual(oracle.reincidentes, []);
+      // A refuted rumor ("desmentido") must never turn an entity into a repeat offender: the authority has one.
+      assert.deepEqual(oracle.reincidentes.map(({ id }) => id), ['clinica-bahia-azul']);
 
       for (const entidad of oracle.entidades) {
         const route = entityPath(entidad);
@@ -1054,7 +1060,7 @@ test('the built site serves every static route without JavaScript, under a stric
       await open(page, '/criterios/');
       const main = page.locator('main');
       const text = (await textOf(main)).toLowerCase();
-      for (const label of [...Object.values(ESTADO_TEXT), ...Object.values(RIESGO_TEXT), 'Multinacional']) {
+      for (const label of [...Object.values(ESTADO_TEXT), ...Object.values(RIESGO_TEXT), DATO_TEXT.por_confirmar, 'Multinacional']) {
         assert.ok(text.includes(label.toLowerCase()), `Expected /criterios/ to explain "${label}"`);
       }
       const mailbox = main.locator(`a[href="mailto:${CONTACT_MAILBOX}"]`);
@@ -1300,6 +1306,7 @@ test('the built site serves every static route without JavaScript, under a stric
           '/incidente/2024-06-autoridad-tramites-expedientes/',
           '/incidente/2025-02-clinica-bahia-azul-ransomware/',
           '/incidente/2025-11-globex-datos-acceso/',
+          '/incidente/2025-09-clinica-bahia-azul-incidente/',
           '/incidente/2026-05-autoridad-tramites-rumor/',
           '/incidente/2026-03-municipio-rio-claro-exposicion/',
         ],
@@ -1460,7 +1467,7 @@ test('the built site serves every static route without JavaScript, under a stric
       const repeatCheck = entForm.locator('[data-filter-checkbox="reincidente"]');
       assert.equal(await repeatCheck.getAttribute('type'), 'checkbox');
       await repeatCheck.check();
-      assert.equal(await textOf(strict.locator('[data-filter-count]')), '0');
+      assert.equal(await textOf(strict.locator('[data-filter-count]')), '1');
       await repeatCheck.uncheck();
       assert.equal(await textOf(strict.locator('[data-filter-count]')), String(oracle.entidades.length));
 
@@ -1865,8 +1872,8 @@ test('the built site serves every static route without JavaScript, under a stric
       assert.equal(await visibleRow.count(), 1);
       assert.equal((await boxOfRail(visibleRow.locator('.tl-rail'))).display, 'none', 'A single flat row must not draw a rail');
       await incidentForm.locator('[data-filter-select="anio"]').selectOption('2025');
-      assert.equal(await visibleRow.count(), 2);
-      assert.equal((await boxOfRail(visibleRow.first().locator('.tl-rail'))).display, 'block', 'Two flat rows stay connected by the rail');
+      assert.equal(await visibleRow.count(), 3);
+      assert.equal((await boxOfRail(visibleRow.first().locator('.tl-rail'))).display, 'block', 'Several flat rows stay connected by the rail');
 
       // Every sort change must produce a distinct announcement, even when the visible count stays the same.
       const announced = [];
@@ -1875,10 +1882,10 @@ test('the built site serves every static route without JavaScript, under a stric
         announced.push(await textOf(incidentStatus));
       }
       assert.deepEqual(announced, [
-        '2 incidentes visibles. Orden: Entidad (A-Z).',
-        '2 incidentes visibles. Orden: Entidad (Z-A).',
-        '2 incidentes visibles. Orden: Más antiguos.',
-        '2 incidentes visibles. Orden: Más recientes.',
+        '3 incidentes visibles. Orden: Entidad (A-Z).',
+        '3 incidentes visibles. Orden: Entidad (Z-A).',
+        '3 incidentes visibles. Orden: Más antiguos.',
+        '3 incidentes visibles. Orden: Más recientes.',
       ]);
       await incidentForm.locator('[data-filter-select="anio"]').selectOption('2024');
       assert.equal(await textOf(incidentStatus), '1 incidente visible.', 'The default sort is not repeated on filter changes');
@@ -1896,7 +1903,7 @@ test('the built site serves every static route without JavaScript, under a stric
 
       assert.equal(
         await textOf(charts.locator('[data-chart-summary]')),
-        '3 confirmados, 1 reportado sin confirmar y 1 desmentido.',
+        '4 confirmados, 1 reportado sin confirmar y 1 desmentido.',
       );
 
       // Every figure equals the number of incidents that its link lists.
@@ -1904,7 +1911,7 @@ test('the built site serves every static route without JavaScript, under a stric
         links.map((link) => ({ href: link.getAttribute('href'), count: Number(link.dataset.count), text: link.textContent.replace(/\s+/g, ' ').trim() })),
       );
       const expected = oracle.filters
-        .filter(({ path }) => path !== '/incidentes/dato/otros/')
+        .filter(({ path }) => !['/incidentes/dato/otros/', '/incidentes/dato/por-confirmar/'].includes(path))
         .map(({ path, matches }) => ({ href: path, count: countWhere(matches) }))
         .filter(({ count }) => count > 0);
       assert.deepEqual(
@@ -1954,10 +1961,10 @@ test('the built site serves every static route without JavaScript, under a stric
         );
       }
 
-      // "Otros datos" is explained instead of drawn.
+      // The categories that name no specific data are explained instead of drawn.
       const foot = charts.locator('[data-charts-foot]');
-      assert.ok((await textOf(foot)).includes('No aparece 1 incidente porque solo registra la categoría Otros datos.'));
-      assert.equal(await textOf(foot.locator('strong')), 'Otros datos');
+      assert.ok((await textOf(foot)).includes('No aparecen los que solo registran Otros datos (1) o Alcance por confirmar (1).'));
+      assert.deepEqual(await foot.locator('strong').allTextContents(), ['Otros datos', 'Alcance por confirmar']);
       assert.ok((await textOf(foot)).includes('No son todos los que ocurrieron.'));
 
       // The same figures in one table, without color or pointer.
@@ -2002,7 +2009,7 @@ test('the built site serves every static route without JavaScript, under a stric
           assert.equal(await ui.locator('[data-chart-tip]:visible').count(), 0);
           for (const [name, breakdown] of [
             ['2024', '1 Crítico'],
-            ['2025', '1 Alto 1 Medio'],
+            ['2025', '1 Alto 2 Medio'],
             ['2026', '2 Bajo'],
             ['Pública', '1 Crítico 2 Bajo'],
             ['Credenciales', '1 Medio'],
@@ -2056,7 +2063,8 @@ test('the built site serves every static route without JavaScript, under a stric
         await ui.setViewportSize({ width, height: 900 });
         for (const path of ['/', '/incidentes/']) {
           await open(ui, path);
-          assert.deepEqual(await logosOf(), oracle.incidentes.map((incidente) => logoOf(oracle.entidadOf(incidente))), path);
+          const listed = path === '/' ? oracle.incidentes.slice(0, HOME_LATEST_LIMIT) : oracle.incidentes;
+          assert.deepEqual(await logosOf(), listed.map((incidente) => logoOf(oracle.entidadOf(incidente))), path);
           const gaps = await ui.locator('[data-incident-row]').evaluateAll((rows) =>
             rows.map((row) => row.querySelector('.tl-entity').getBoundingClientRect().left - row.querySelector('.entity-logo').getBoundingClientRect().right),
           );
@@ -2085,28 +2093,33 @@ test('the built site serves every static route without JavaScript, under a stric
       const closedTextOf = (name) => ui.locator(`[data-filter-select="${name}"]`).evaluate((select) => select.querySelector('selectedcontent').textContent.trim());
 
       await open(ui, '/incidentes/');
-      assert.deepEqual(await optionsOf('anio'), ['Todos', '2026 (2)', '2025 (2)', '2024 (1)']);
+      assert.deepEqual(await optionsOf('anio'), ['Todos', '2026 (2)', '2025 (3)', '2024 (1)']);
       assert.equal(await closedTextOf('anio'), 'Todos', 'The label above already names the filter');
       const gaps = await ui.locator('.filter-select-wrap').evaluateAll((wraps) => wraps.map((wrap) => wrap.offsetWidth - wrap.querySelector('select').offsetWidth));
       assert.deepEqual(new Set(gaps), new Set([0]), 'The chevron sits on the edge of the wrapper, so the wrapper must fit its control');
       await pick('riesgo', 'alto');
       assert.deepEqual(await optionsOf('anio'), ['Todos', 'x 2026 (0)', '2025 (1)', 'x 2024 (0)']);
-      assert.deepEqual(await optionsOf('riesgo'), ['Todos', 'Crítico (1)', 'Alto (1)', 'Medio (1)', 'Bajo (2)'], 'A filter ignores its own value');
+      assert.deepEqual(await optionsOf('riesgo'), ['Todos', 'Crítico (1)', 'Alto (1)', 'Medio (2)', 'Bajo (2)'], 'A filter ignores its own value');
       await pick('riesgo', 'bajo');
       assert.equal(await closedTextOf('riesgo'), 'Bajo (2)');
       await pick('dato', 'contacto');
       assert.equal(await textOf(ui.locator('[data-filter-count]')), '1');
       assert.equal(await closedTextOf('riesgo'), 'Bajo (1)', 'The closed control must agree with the list');
       await ui.locator('[data-filter-reset]').click();
-      assert.deepEqual(await optionsOf('anio'), ['Todos', '2026 (2)', '2025 (2)', '2024 (1)']);
+      assert.deepEqual(await optionsOf('anio'), ['Todos', '2026 (2)', '2025 (3)', '2024 (1)']);
       assert.equal(await closedTextOf('riesgo'), 'Todos');
 
       // A static filter page holds only its own rows: it cannot count the other values of its dimension under more filters.
       await open(ui, '/incidentes/anio/2025/');
-      assert.deepEqual(await optionsOf('riesgo'), ['Todos', 'x Crítico (0)', 'Alto (1)', 'Medio (1)', 'x Bajo (0)']);
-      assert.deepEqual(await optionsOf('anio'), ['Todos', '2026 (2)', '2025 (2)', '2024 (1)']);
+      assert.deepEqual(await optionsOf('riesgo'), ['Todos', 'x Crítico (0)', 'Alto (1)', 'Medio (2)', 'x Bajo (0)']);
+      assert.deepEqual(await optionsOf('anio'), ['Todos', '2026 (2)', '2025 (3)', '2024 (1)']);
       await pick('riesgo', 'alto');
       assert.deepEqual(await optionsOf('anio'), ['Todos', '2026', '2025', '2024']);
+
+      // The control names the open page also when the address writes its value with hyphens.
+      await open(ui, '/incidentes/dato/por-confirmar/');
+      assert.equal(await closedTextOf('dato'), 'Alcance por confirmar (1)');
+      assert.equal(await textOf(ui.locator('[data-filter-count]')), '1');
 
       await open(ui, '/entidades/');
       await pick('tipo', 'publica');

@@ -40,29 +40,44 @@ const CONTACT_MAILBOX = 'contacto@esclusas.org';
   <section class="section">
     <h2>Niveles de riesgo</h2>
     <p>
-      El nivel de riesgo estima el daño posible para las personas afectadas. No mide la gravedad técnica del ataque ni
-      la reputación de la entidad.
+      El nivel de riesgo estima el daño posible para una persona afectada según el tipo de datos expuestos. No mide la
+      gravedad técnica del ataque, la cantidad de personas afectadas ni la reputación de la entidad. Si se expusieron
+      varios tipos de datos, se usa el nivel más alto.
+    </p>
+    <p>
+      Es una valoración editorial de Esclusas. No es una calificación oficial ni atribuye responsabilidad legal. Puede
+      cambiar cuando se conoce nueva información.
     </p>
     <dl class="definitions">
       <dt><RiskBadge riesgo="critico" /></dt>
       <dd>
-        Datos que permiten suplantar la identidad o causar un daño difícil de revertir, expuestos a gran escala. Por
-        ejemplo, números de cédula junto con datos financieros, expedientes clínicos, datos biométricos o credenciales
-        en uso.
+        Datos de salud, datos biométricos o información de tarjetas de pago que permite hacer compras fraudulentas.
       </dd>
       <dt><RiskBadge riesgo="alto" /></dt>
       <dd>
-        Datos sensibles de un grupo amplio de personas, o una combinación de datos que facilita fraudes dirigidos,
-        aunque no haya evidencia de uso malicioso.
+        Documentos de identidad (como la cédula o el pasaporte), datos bancarios o financieros y contraseñas u otras
+        credenciales. Estos datos facilitan suplantar a una persona o entrar en sus cuentas.
       </dd>
       <dt><RiskBadge riesgo="medio" /></dt>
-      <dd>Datos personales de alcance limitado, o un acceso a datos sensibles que no se ha confirmado.</dd>
+      <dd>
+        Datos de contacto o de perfil que facilitan engaños dirigidos. También se usa de forma provisional cuando no se
+        sabe qué datos se expusieron o cuando no está confirmada la exposición de datos más sensibles.
+      </dd>
       <dt><RiskBadge riesgo="bajo" /></dt>
       <dd>
-        Datos de contacto o información de bajo impacto, una exposición breve que ya fue corregida, o un reporte
-        desmentido.
+        Solo la dirección de correo electrónico, sin nombre ni otros datos. También se usa cuando consta que no hubo
+        datos personales afectados o cuando se desmintió el reporte.
       </dd>
     </dl>
+  </section>
+
+  <section class="section">
+    <h2>Alcance por confirmar</h2>
+    <p>
+      Una ficha muestra esta indicación en lugar de los datos expuestos cuando las fuentes no aclaran si hubo datos
+      personales afectados o cuáles fueron. En ese caso, el nivel de riesgo es provisional. La ficha se actualiza cuando
+      se conoce el alcance. Esta indicación no se usa si solo falta la cantidad de personas afectadas.
+    </p>
   </section>
 
   <section class="section">
@@ -76,9 +91,30 @@ const CONTACT_MAILBOX = 'contacto@esclusas.org';
       apartado <strong>Alcance en Panamá</strong>.
     </p>
     <p>
+      Por ahora no se incluyen los casos de fraude interno. Son aquellos en los que las fuentes atribuyen el uso
+      indebido de los datos a personal que tenía acceso a ellos por su trabajo.
+    </p>
+    <p>
+      El registro es parcial: reúne los incidentes que Esclusas ha podido documentar. Que una entidad no aparezca no
+      significa que no haya tenido incidentes.
+    </p>
+    <p>
       Una entidad figura como reincidente cuando acumula más de un incidente confirmado o reportado sin confirmar; los
       reportes desmentidos no cuentan para reincidencia. El{' '}
       <a href={ROUTES.entities}>directorio de entidades</a> muestra el historial de cada una.
+    </p>
+  </section>
+
+  <section class="section">
+    <h2>Fechas y conteo de incidentes</h2>
+    <p>
+      La fecha principal de cada ficha es la del aviso público o la del primer reporte citado. Si se conoce la fecha del
+      incidente, también se indica en la ficha.
+    </p>
+    <p>
+      Las novedades de un mismo caso se agregan a su ficha. Los hechos distintos tienen fichas separadas, aunque afecten
+      a la misma entidad. Cuando las fuentes no permiten saber si se trata del mismo caso, se publican por separado y la
+      ficha lo indica.
     </p>
   </section>
 

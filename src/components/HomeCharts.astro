@@ -25,7 +25,7 @@ interface Props {
   incidentes: readonly ExportedIncident[];
 }
 
-const { statuses, risks, years, entityTypes, exposedData, onlyOtherData } = summarizeIncidents(Astro.props.incidentes);
+const { statuses, risks, years, entityTypes, exposedData, undrawnData } = summarizeIncidents(Astro.props.incidentes);
 
 const STATUS_NAMES: Record<Incidente['estado'], [singular: string, plural: string]> = {
   confirmado: ['confirmado', 'confirmados'],
@@ -185,8 +185,14 @@ const tableGroups = [
   {exposedData.length > 0 && (
     <p>
       En la gráfica de datos expuestos, un incidente se cuenta en cada tipo de dato que expuso.
-      {onlyOtherData === 1 && <Fragment> No aparece 1 incidente porque solo registra la categoría <strong>Otros datos</strong>.</Fragment>}
-      {onlyOtherData > 1 && <Fragment> No aparecen {formatNumber(onlyOtherData)} incidentes porque solo registran la categoría <strong>Otros datos</strong>.</Fragment>}
+      {undrawnData.length > 0 && (
+        <Fragment>
+          {' '}No aparecen los que solo registran{' '}
+          {undrawnData.map(({ value, count }, index) => (
+            <Fragment>{index > 0 && ' o '}<strong>{capitalize(DATOS_EXPUESTOS_LABELS[value])}</strong> ({formatNumber(count)})</Fragment>
+          ))}.
+        </Fragment>
+      )}
     </p>
   )}
   <details class="chart-data">

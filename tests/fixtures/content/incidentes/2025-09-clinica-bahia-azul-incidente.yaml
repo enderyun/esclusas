@@ -1,0 +1,25 @@
+# Synthetic test fixture. The entity, the incident, and every source are invented.
+id: 2025-09-clinica-bahia-azul-incidente
+entidad_id: clinica-bahia-azul
+estado: confirmado
+tipo_incidente: otro
+fecha_publicacion: 2025-09-10
+riesgo: medio
+titulo: Incidente de seguridad sin alcance divulgado en la clínica Bahía Azul
+resumen: La clínica ficticia confirmó un incidente de seguridad y no informó si hubo acceso a datos.
+hechos: |
+  La clínica ficticia confirmó que atendía un incidente de seguridad en sus sistemas.
+datos_expuestos:
+  - por_confirmar
+datos_expuestos_detalle: La clínica no ha informado qué sistemas o datos resultaron afectados.
+respuesta_entidad: |
+  La clínica activó sus protocolos y anunció que informaría cualquier novedad.
+recomendaciones: |
+  - Desconfíe de mensajes que pidan datos en nombre de la clínica.
+fuentes:
+  - titulo: Clínica Bahía Azul confirma un incidente de seguridad
+    url: https://noticias.example.net/2025/09/clinica-bahia-azul-incidente
+    medio: Diario de Prueba
+    fecha: 2025-09-10
+    tipo: prensa
+fecha_revision: 2025-09-12
