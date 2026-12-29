@@ -335,7 +335,7 @@ const datasetJsonLd = buildDatasetJsonLd({ site: Astro.site, actualizado });
       flex-wrap: wrap;
       gap: 0.25rem 1.75rem;
       margin: 0.875rem 0 0;
-      font-size: 0.875rem;
+      font-size: var(--text-sm);
     }
 
     .totals > div {
@@ -384,7 +384,7 @@ const datasetJsonLd = buildDatasetJsonLd({ site: Astro.site, actualizado });
       background: var(--paper);
       color: var(--navy);
       font-family: var(--font-ui);
-      font-size: 0.8125rem;
+      font-size: var(--text-xs);
       font-weight: 600;
       line-height: 1;
       cursor: pointer;
@@ -411,7 +411,7 @@ const datasetJsonLd = buildDatasetJsonLd({ site: Astro.site, actualizado });
     .copy-tip {
       color: var(--ink-soft);
       font-family: var(--font-ui);
-      font-size: 0.8125rem;
+      font-size: var(--text-xs);
       font-weight: 500;
       opacity: 0;
       transition: opacity 0.15s ease;

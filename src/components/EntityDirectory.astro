@@ -195,7 +195,7 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
       border-collapse: separate;
       border-spacing: 0;
       table-layout: fixed;
-      font-size: 0.9375rem;
+      font-size: var(--text-md);
       line-height: 1.4;
     }
 
@@ -223,7 +223,7 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
       padding: 0 1rem 0.625rem;
       border: 0;
       color: var(--ink-soft);
-      font-size: 0.8125rem;
+      font-size: var(--text-xs);
       font-weight: 500;
       text-align: start;
     }
@@ -282,7 +282,7 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
 
     .dir-name {
       margin: 0;
-      font-size: 0.9375rem;
+      font-size: var(--text-md);
       font-weight: 600;
       line-height: 1.35;
     }
@@ -304,7 +304,7 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
       display: block;
       margin-block-start: 0.125rem;
       color: var(--ink-soft);
-      font-size: 0.78125rem;
+      font-size: var(--text-xs);
     }
 
     .ent-sector-inline,
@@ -344,7 +344,7 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
       border-radius: 999px;
       background: var(--paper);
       color: var(--navy);
-      font-size: 0.8125rem;
+      font-size: var(--text-xs);
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
@@ -354,7 +354,7 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
       align-items: center;
       gap: 0.5rem;
       color: var(--risk-ink, var(--ink-soft));
-      font-size: 0.875rem;
+      font-size: var(--text-sm);
       font-weight: 600;
       white-space: nowrap;
     }
@@ -426,7 +426,7 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
         clip-path: none;
         margin-inline-start: 0.375rem;
         color: var(--ink-soft);
-        font-size: 0.875rem;
+        font-size: var(--text-sm);
       }
 
       .directory tbody .dir-count {
@@ -436,7 +436,7 @@ const Heading = headingLevel === 2 ? 'h2' : 'h3';
 
       .directory tbody .dir-last {
         grid-area: last;
-        font-size: 0.875rem;
+        font-size: var(--text-sm);
         text-align: end;
         white-space: normal;
       }
