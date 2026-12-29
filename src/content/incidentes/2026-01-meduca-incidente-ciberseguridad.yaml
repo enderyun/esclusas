@@ -1,0 +1,35 @@
+id: 2026-01-meduca-incidente-ciberseguridad
+entidad_id: ministerio-de-educacion
+estado: confirmado
+tipo_incidente: otro
+fecha_publicacion: "2026-01-30"
+riesgo: bajo
+titulo: Incidente de ciberseguridad afecta servicios digitales del MEDUCA
+resumen: La AIG informó el 30 de enero de 2026 que el Ministerio de Educación (MEDUCA) registró un incidente de ciberseguridad con servicios afectados, atendido junto con el CSIRT Nacional. Las fuentes no precisan el tipo de ataque ni si hubo exposición de datos personales.
+hechos: |
+  El 30 de enero de 2026, la Autoridad Nacional para la Innovación Gubernamental (AIG) informó mediante un comunicado oficial que el Ministerio de Educación (MEDUCA) había registrado un incidente de ciberseguridad, sin precisar la fecha de inicio ni el tipo de ataque.
+  Según el comunicado de la AIG, se activaron los protocolos correspondientes en coordinación con los equipos técnicos del MEDUCA y el CSIRT Nacional para contener el incidente, proteger la información institucional y restablecer los servicios afectados.
+  El 2 de febrero de 2026, Crítica reportó que diversas plataformas digitales del ministerio permanecían parcialmente fuera de operación, lo que interrumpió trámites vinculados con el inicio del año escolar 2026.
+  Las fuentes revisadas no detallan la causa técnica del incidente ni informan si hubo acceso no autorizado o extracción de datos personales de estudiantes, docentes o personal administrativo.
+datos_expuestos:
+  - otros
+datos_expuestos_detalle: Ni la AIG ni el MEDUCA han informado si hubo acceso no autorizado o extracción de datos personales o institucionales. Esta ficha se actualizará si las autoridades divulgan el alcance técnico del incidente.
+respuesta_entidad: |
+  La AIG informó que desde el primer momento se activaron los protocolos de respuesta en coordinación con los equipos técnicos del MEDUCA y el CSIRT Nacional, y que se ejecutaban acciones técnicas para restablecer los servicios afectados priorizando la seguridad, la integridad y la continuidad de las operaciones.
+recomendaciones: |
+  - Desconfíe de correos, mensajes o enlaces no oficiales que ofrezcan agilizar trámites del año escolar o pidan contraseñas, números de cédula o pagos aprovechando la interrupción de las plataformas.
+  - Verifique el restablecimiento de los servicios y cualquier aviso únicamente en los canales oficiales del MEDUCA y de la AIG.
+fuentes:
+  - titulo: Comunicado oficial de la AIG sobre incidente de ciberseguridad en el MEDUCA
+    url: https://aig.gob.pa/meduca-ciberseguridad/
+    url_archivo: https://web.archive.org/web/20260515185117/https://aig.gob.pa/meduca-ciberseguridad/
+    medio: Autoridad Nacional para la Innovación Gubernamental (AIG)
+    fecha: "2026-01-30"
+    tipo: oficial
+  - titulo: Se cae el sistema del MEDUCA y deja en el aire trámites del año escolar 2026
+    url: https://www.critica.com.pa/nacional/se-cae-el-sistema-del-meduca-y-deja-en-el-aire-tramites-del-ano-escolar-2026-503928
+    url_archivo: https://web.archive.org/web/20260203012326/https://www.critica.com.pa/nacional/se-cae-el-sistema-del-meduca-y-deja-en-el-aire-tramites-del-ano-escolar-2026-503928
+    medio: Crítica
+    fecha: "2026-02-02"
+    tipo: prensa
+fecha_revision: "2026-12-29"

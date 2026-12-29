@@ -1,0 +1,46 @@
+id: 2018-06-mossack-fonseca-segunda-filtracion-papeles-de-panama
+entidad_id: mossack-fonseca
+estado: confirmado
+tipo_incidente: filtracion
+fecha_publicacion: "2018-06-20"
+riesgo: alto
+personas_afectadas: "No determinado. El Consorcio Internacional de Periodistas de Investigación (ICIJ) informó que la segunda filtración reúne 1.2 millones de documentos, sin precisar cuántas personas figuran en ellos."
+titulo: Segunda filtración de 1.2 millones de documentos de Mossack Fonseca
+resumen: En junio de 2018, el Consorcio Internacional de Periodistas de Investigación (ICIJ), Süddeutsche Zeitung y medios aliados publicaron una segunda filtración de 1.2 millones de documentos internos de la firma panameña Mossack Fonseca, fechados entre inicios de 2016 y diciembre de 2017. Las fuentes no establecen cómo salieron estos archivos ni cuántas personas aparecen en ellos.
+hechos: |
+  El 20 de junio de 2018, el Consorcio Internacional de Periodistas de Investigación (ICIJ), el diario alemán Süddeutsche Zeitung y medios aliados publicaron una nueva investigación basada en una segunda filtración de 1.2 millones de documentos internos de la firma panameña Mossack Fonseca.
+  Según el ICIJ, los archivos abarcan desde pocos meses antes de la publicación inicial de abril de 2016 hasta diciembre de 2017, y fueron filtrados al diario Süddeutsche Zeitung, que los compartió con el consorcio y sus socios periodísticos.
+  Los documentos incluyen correos electrónicos internos (entre ellos comunicaciones de la sede central de Mossack Fonseca en Panamá y su oficina en Uruguay), copias escaneadas de pasaportes, estados de cuenta y expedientes corporativos sobre clientes, intermediarios y la operación interna de la firma tras el estallido de los Papeles de Panamá.
+  Según los registros revisados por el ICIJ, tras la primera filtración la firma descubrió que desconocía la identidad de los beneficiarios finales del 75 % de sus 10,500 sociedades activas en Panamá (así como de más del 70 % de 28,500 sociedades activas en las Islas Vírgenes Británicas), y los archivos documentan sus gestiones con bancos, abogados y contadores para recabar esa información y responder a requerimientos de reguladores antes del cierre de la firma en 2018.
+  Las fuentes revisadas no determinan cómo salieron estos 1.2 millones de documentos de la firma ni informan el número total de personas identificadas.
+datos_expuestos:
+  - financieros
+  - contacto
+  - otros
+datos_expuestos_detalle: Correos electrónicos internos, copias escaneadas de pasaportes, estados de cuenta y expedientes corporativos de clientes, intermediarios y empleados de la firma entre inicios de 2016 y diciembre de 2017, según el ICIJ.
+respuesta_entidad: |
+  Según el ICIJ, la abogada de Mossack Fonseca declaró en junio de 2018 a socios del consorcio que la firma definía como clientes a los abogados, banqueros y contadores intermediarios y sostuvo que siempre supo lo que la normativa le exigía. La firma había anunciado en marzo de 2018 el cierre de sus operaciones; en las fuentes revisadas no consta notificación a las personas cuyos datos figuran en esta segunda filtración.
+recomendaciones: |
+  - Si mantuvo gestiones, correos o expedientes con Mossack Fonseca o con sociedades administradas por la firma entre 2016 y 2017, verifique con su asesor legal qué documentación fue remitida y quién conserva acceso a ella.
+  - Desconfíe de correos, llamadas o mensajes en nombre de la firma, de periodistas o de autoridades que soliciten documentos, claves o pagos.
+  - Si sus datos figuran en publicaciones periodísticas derivadas de estos archivos, consulte asesoría legal sobre sus derechos en materia de datos personales.
+fuentes:
+  - titulo: "New Panama Papers Leak Includes Offshore Links To World Cup Star Lionel Messi, Cartier, Argentine Leader"
+    url: https://www.icij.org/investigations/panama-papers/new-panama-papers-leak-includes-offshore-links-lionel-messi-cartier-argentine-leader/
+    url_archivo: https://web.archive.org/web/20180620193149/https://www.icij.org/investigations/panama-papers/new-panama-papers-leak-includes-offshore-links-lionel-messi-cartier-argentine-leader/
+    medio: ICIJ
+    fecha: "2018-06-20"
+    tipo: investigacion
+  - titulo: "New Leak Reveals Chaotic Aftermath Of Panama Papers"
+    url: https://www.icij.org/investigations/panama-papers/new-panama-papers-leak-reveals-mossack-fonsecas-chaotic-scramble/
+    url_archivo: https://web.archive.org/web/20180620212100/https://www.icij.org/investigations/panama-papers/new-panama-papers-leak-reveals-mossack-fonsecas-chaotic-scramble/
+    medio: ICIJ
+    fecha: "2018-06-20"
+    tipo: investigacion
+  - titulo: "¡Vuelven los Panama Papers! Estos son los primeros hallazgos para Colombia"
+    url: https://www.elespectador.com/investigacion/vuelven-los-panama-papers-estos-son-los-primeros-hallazgos-para-colombia-article-795413/
+    url_archivo: https://web.archive.org/web/20210623040541/https://www.elespectador.com/investigacion/vuelven-los-panama-papers-estos-son-los-primeros-hallazgos-para-colombia-article-795413/
+    medio: El Espectador
+    fecha: "2018-06-20"
+    tipo: prensa
+fecha_revision: "2026-12-29"
