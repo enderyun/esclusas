@@ -55,6 +55,7 @@ Esclusas nació inspirado en [brechas.es](https://brechas.es) ([`midudev/brechas
 
 - **Código fuente:** [LICENSE](LICENSE) (MIT, Esclusas y colaboradores).
 - **Catálogo (`src/content/**`) y datos abiertos (`/datos/*`, `/rss.xml`):** [DATA-LICENSE](DATA-LICENSE) (CC BY 4.0).
+- **Tipografía (`src/fonts/`):** [Radio Canada](https://github.com/cbcrc/radiocanadafonts), de The Radio-Canada Project Authors, [SIL Open Font License 1.1](src/fonts/radio-canada-OFL.txt).
 
 ### Marcas de terceros y atribuciones de logotipos
 

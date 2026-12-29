@@ -4,7 +4,8 @@
  * Component and page-specific styles live in scoped <style> blocks inside their
  * .astro files (using @layer layout / @layer components), while Astro compiles
  * everything into external /_astro/*.css bundles (build.inlineStylesheets: 'never')
- * to satisfy the strict style-src 'self' CSP without fonts, images, or data: URIs.
+ * to satisfy the strict style-src 'self' CSP without images or data: URIs. The one
+ * file they load is the self-hosted typeface, so every visitor sees the same text.
  *
  * The palette pairs paper surfaces with neutral ink, hairline rules, and the
  * colors of the flag of Panama, adapting automatically to light and dark system
@@ -12,6 +13,34 @@
  */
 
 @layer reset, base, layout, components, utilities;
+
+@font-face {
+  font-family: 'Radio Canada';
+  src: url('../fonts/radio-canada-latin.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+/* Arial with the measures of Radio Canada: the text keeps its place when the typeface arrives. */
+@font-face {
+  font-family: 'Radio Canada Fallback';
+  src: local('Arial'), local('Liberation Sans');
+  font-weight: 300 500;
+  size-adjust: 102.7%;
+  ascent-override: 92.5%;
+  descent-override: 25.3%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Radio Canada Fallback';
+  src: local('Arial Bold'), local('Liberation Sans Bold');
+  font-weight: 600 700;
+  size-adjust: 98.5%;
+  ascent-override: 96.4%;
+  descent-override: 26.4%;
+  line-gap-override: 0%;
+}
 
 @view-transition {
   navigation: auto;
@@ -80,8 +109,7 @@
   --scroll-shadow: light-dark(rgba(7, 35, 87, 0.14), rgba(0, 0, 0, 0.5));
   --focus-halo: light-dark(rgba(0, 82, 147, 0.14), rgba(124, 196, 250, 0.24));
 
-  --font-ui: Inter, 'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', 'Noto Sans', Arial, sans-serif;
-  --font-read: Charter, 'Bitstream Charter', 'Sitka Text', Cambria, 'Noto Serif', Georgia, serif;
+  --font-ui: 'Radio Canada', 'Radio Canada Fallback', system-ui, sans-serif;
   --font-code: ui-monospace, 'Cascadia Mono', 'SF Mono', Menlo, Consolas, monospace;
 
   /* Type scale: every fixed size is one of these. Page and section titles are fluid. */
@@ -295,7 +323,6 @@
   .frame-read > p:not([class]),
   .frame-read .section > :where(p, ul, ol):not([class]),
   .frame-read .subsection > :where(p, ul):not([class]) {
-    font-family: var(--font-read);
     font-size: var(--text-lg);
     line-height: 1.7;
     text-wrap: pretty;

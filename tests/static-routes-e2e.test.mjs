@@ -473,6 +473,7 @@ test('the built site serves every static route without JavaScript, under a stric
     await t.test('the stylesheets and scripts under /_astro/ are immutable and load nothing from elsewhere', async () => {
       assert.ok(stylesheets.size > 0, 'Expected at least one stylesheet');
       let combinedCss = '';
+      const fonts = new Set();
       for (const href of stylesheets) {
         const { response, text: css } = await probe(href);
         assert.equal(response.status, 200, href);
@@ -483,12 +484,24 @@ test('the built site serves every static route without JavaScript, under a stric
         assertSecurityHeaders(response, href);
         assert.ok(css.length > 0, `${href}: expected a non-empty stylesheet`);
         assert.ok(!/@import/i.test(css), `${href}: unexpected @import`);
-        assert.ok(!/url\(/i.test(css), `${href}: unexpected url() reference (fonts, images, or data: URIs)`);
+        for (const [, url] of css.matchAll(/url\(\s*["']?([^"')]*)/gi)) {
+          assert.match(url, /^\/_astro\/[\w.-]+\.woff2$/, `${href}: only the self-hosted typeface may be loaded (${url})`);
+          fonts.add(url);
+        }
         combinedCss += `\n${css}`;
       }
       assert.match(combinedCss, /@media\s*\(forced-colors:\s*active\)/, 'Expected forced-colors support in built CSS');
       assert.match(combinedCss, /@media\s*\(pointer:\s*coarse\)/, 'Expected coarse-pointer touch target sizing in built CSS');
       assert.match(combinedCss, /content:\s*["']\/["']\s*\/\s*["']["']/, 'Expected empty alt text on breadcrumb slash separator');
+      assert.equal(fonts.size, 1, 'Expected one self-hosted typeface file');
+      for (const href of fonts) {
+        const { response } = await probe(href);
+        assert.equal(response.status, 200, href);
+        assert.equal(response.headers.get('content-type'), 'font/woff2', href);
+        assert.equal(response.headers.get('cache-control'), 'public, max-age=31536000, immutable', href);
+        assert.equal(response.headers.get('access-control-allow-origin'), null, `${href}: unexpected CORS header`);
+        assertSecurityHeaders(response, href);
+      }
       assert.ok(scripts.size > 0, 'Expected at least one external search script');
       for (const src of scripts) {
         const { response, text: js } = await probe(src);
@@ -758,6 +771,35 @@ test('the built site serves every static route without JavaScript, under a stric
         assert.ok(linked.has(file), `Expected a link to ${file}`);
       }
       assert.ok(externalLinks > 0, 'Expected the crawl to meet the external source links and leave them alone');
+    });
+
+    await t.test('every visitor reads the site in its own typeface, not in a font of the device', async () => {
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send('DOM.enable');
+      await cdp.send('CSS.enable');
+      for (const route of ['/', '/entidades/', incidentPath(oracle.incidentes[0]), '/criterios/', '/datos/']) {
+        await open(page, route);
+        const preloads = await page.locator('head link[rel="preload"][as="font"]').evaluateAll((links) => links.map((link) => link.href));
+        await page.evaluate(() => document.fonts.ready);
+        const { root } = await cdp.send('DOM.getDocument');
+        const { nodeIds } = await cdp.send('DOM.querySelectorAll', {
+          nodeId: root.nodeId,
+          selector: ':is(header, main, footer) :is(h1, h2, h3, p, li, dt, dd, th, td, summary):not(:has(code))',
+        });
+        const used = new Set();
+        for (const nodeId of nodeIds) {
+          const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
+          for (const { familyName, isCustomFont } of fonts) used.add(isCustomFont ? familyName : `${familyName} (device)`);
+        }
+        assert.deepEqual([...used], ['Radio Canada'], `${route}: typefaces in use`);
+        // The preloaded file must be the one that the stylesheet asks for, or the browser downloads two.
+        const downloads = await page.evaluate(() =>
+          performance.getEntriesByType('resource').map(({ name }) => name).filter((name) => name.endsWith('.woff2')),
+        );
+        assert.equal(preloads.length, 1, `${route}: expected one font preload`);
+        assert.deepEqual([...new Set(downloads)], preloads, `${route}: font downloads`);
+      }
+      await cdp.detach();
     });
 
     await t.test('without JavaScript, the home page hides the search form and shows the latest incidents before the riskiest entities', async () => {

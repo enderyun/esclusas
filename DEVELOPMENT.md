@@ -60,6 +60,7 @@ pnpm exec cf deploy --prebuilt --dry-run
 | `src/pages/` | Rutas estáticas del sitio, páginas editoriales (`/declaracion`, `/criterios`), filtros estáticos (`/incidentes/<dimension>/<valor>/`) y endpoints de datos abiertos (`/datos/`, `/rss.xml`). |
 | `src/components/` | Componentes reutilizables de interfaz en Astro (logotipos, medidor de riesgo, barras de filtro, migas de pan, tooltips, gráficos de la página de inicio) con bloques `<style>` locales ordenados mediante `@layer`. |
 | `src/scripts/` | Mejora progresiva en cliente: búsqueda global (`search.ts`), filtros combinables, ordenamiento y búsqueda de entidades (`filters.ts`), copia de citas CC BY 4.0 (`copy.ts`), selector claro/oscuro (`theme.ts`) y arranque sincrónico del tema (`theme-init.js`). |
+| `src/fonts/` | Tipografía propia del sitio (Radio Canada, subconjunto latino) y su licencia. Si la reemplaza, recalcule las medidas de `Radio Canada Fallback` en `global.css`. |
 | `src/styles/` | Hojas externas de estilo: `global.css` (tokens semánticos `light-dark()`, base y orden de cascada `@layer`), `filter-bar.css` (barra compacta de filtros) y `no-js.css` (reglas sin capas cargadas vía `<noscript>`). |
 | `public/logos/` | Logotipos propios de entidades y los tres SVG genéricos por tipo de entidad. |
 | `public/og-image.png` | Imagen estática propia (`1200x630` PNG) para vistas previas Open Graph y Twitter Card. |

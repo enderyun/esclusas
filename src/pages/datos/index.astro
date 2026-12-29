@@ -1,4 +1,5 @@
 ---
+import typefaceLicenseUrl from '../../fonts/radio-canada-OFL.txt?url';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { loadValidatedCatalog } from '../../lib/catalog';
 import { buildJsonExport, plainRecords, RSS_ITEM_LIMIT } from '../../lib/export';
@@ -72,7 +73,8 @@ const datasetJsonLd = buildDatasetJsonLd({ site: Astro.site, actualizado });
       incluso comercial, siempre que cite la fuente e indique si hizo cambios. El código fuente y las fichas
       originales en YAML están disponibles en el{' '}
       <a href={REPO_URL} rel="noopener noreferrer">repositorio en GitHub</a>, con el código publicado aparte bajo la
-      licencia MIT.
+      licencia MIT. La tipografía del sitio es Radio Canada, bajo la{' '}
+      <a href={typefaceLicenseUrl} rel="license">SIL Open Font License 1.1</a>.
     </p>
     <p>Para citar la fuente, copie esta línea:</p>
     <p class="citation-line">

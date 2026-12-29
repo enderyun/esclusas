@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import typefaceUrl from '../fonts/radio-canada-latin.woff2?url';
 import noJsStylesUrl from '../styles/no-js.css?url';
 import themeInitUrl from '../scripts/theme-init.js?url';
 import { REPO_URL, ROUTES } from '../lib/routes';
@@ -102,6 +103,7 @@ const isSectionActive = (prefixes: readonly string[]) => prefixes.some((prefix) 
     <link rel="alternate" type="application/rss+xml" title="Esclusas: filtraciones de datos en Panamá" href={ROUTES.rss} />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={typefaceUrl} as="font" type="font/woff2" crossorigin />
     <noscript><link rel="stylesheet" href={noJsStylesUrl} /></noscript>
     {structuredData.map((entry) => <script is:inline type="application/ld+json" set:html={serializeJsonLd(entry)} />)}
     <script is:inline src={themeInitUrl}></script>
