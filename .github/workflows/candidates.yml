@@ -1,12 +1,13 @@
 name: candidates
 
 # Looks for news that may describe an incident missing from the register, once
-# a week. It only adds links to one tracking issue for a person to review: it
-# never writes a record, opens a pull request, or publishes anything.
+# a day, because some feeds hold only the last day. It only adds links to one
+# tracking issue for a person to review: it never writes a record, opens a pull
+# request, or publishes anything.
 on:
   schedule:
-    # Mondays at 12:23 UTC (07:23 in Panama).
-    - cron: '23 12 * * 1'
+    # Every day at 12:23 UTC (07:23 in Panama).
+    - cron: '23 12 * * *'
   workflow_dispatch:
 
 permissions:

@@ -71,7 +71,7 @@ pnpm exec cf deploy --prebuilt --dry-run
 | `public/_headers` | Cabeceras HTTP de seguridad, CSP con Trusted Types, COOP/CORP, `Speculation-Rules`, `Cache-Control` de activos y reglas CORS para Cloudflare Workers Static Assets. |
 | `scripts/` | Herramientas ejecutables en Node: validador (`validate.ts`), verificador en vivo (`check-live.ts`), comprobador de enlaces (`check-links.ts`), buscador de noticias candidatas (`find-candidates.ts`) y generador de imágenes sociales (`generate-og.ts`). |
 | `tests/` | Pruebas automatizadas unitarias, de contratos de exportación y E2E con Playwright y axe. |
-| `.github/workflows/` | Flujos de CI (`validate.yml`), despliegue a producción (`deploy.yml`) monitoreo semanal de enlaces (`links.yml`) y búsqueda semanal de noticias candidatas (`candidates.yml`). |
+| `.github/workflows/` | Flujos de CI (`validate.yml`), despliegue a producción (`deploy.yml`) monitoreo semanal de enlaces (`links.yml`) y búsqueda diaria de noticias candidatas (`candidates.yml`). |
 
 ## 4. Cómo añadir una entidad o un incidente
 

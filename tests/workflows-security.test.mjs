@@ -128,7 +128,7 @@ test('deploy.yml deploys main only, from a build job without secrets to the prod
   assert.doesNotMatch(text, ACCOUNT_ID, 'The Cloudflare account ID belongs in a secret, not in the workflow');
 });
 
-for (const file of ['links.yml', 'candidates.yml']) test(`${file} runs weekly, reads the code, writes issues only, scopes issue lookup to github-actions, and reads no secret`, () => {
+for (const file of ['links.yml', 'candidates.yml']) test(`${file} runs on a schedule, reads the code, writes issues only, scopes issue lookup to github-actions, and reads no secret`, () => {
   const { workflow } = load(file);
   assert.deepEqual(workflow.permissions, { contents: 'read', issues: 'write' });
   assert.deepEqual(sorted(triggersOf(workflow)), ['schedule', 'workflow_dispatch']);
