@@ -85,7 +85,18 @@ const DATO_TEXT = {
 
 const STATIC_ROUTES = ['/', '/incidentes/', '/entidades/', '/declaracion/', '/criterios/', '/datos/'];
 const MAIN_SECTIONS = ['/incidentes/', '/entidades/', '/datos/', '/criterios/', '/declaracion/'];
-const FOOTER_LINKS = ['/datos/', '/declaracion/', '/criterios/', '/rss.xml', REPO_URL];
+// The registers of other countries: brechas.es and the ones it lists. Each one shows its flag.
+const SISTER_REGISTERS = [
+  'https://brechasar.com/',
+  'https://brechas.co/',
+  'https://filtraciones.ec/',
+  'https://brechas.es/',
+  'https://donneesexposees.fr/',
+  'https://brechasmexico.com/',
+  'https://datenlecks.ch/',
+  'https://brechasuy.com/',
+];
+const FOOTER_LINKS = ['/datos/', '/declaracion/', '/criterios/', '/rss.xml', REPO_URL, ...SISTER_REGISTERS];
 const DATA_FILES = ['/datos/incidentes.json', '/datos/incidentes.csv', '/rss.xml'];
 const HOME_LATEST_LIMIT = 5;
 
@@ -708,6 +719,7 @@ test('the built site serves every static route without JavaScript, under a stric
         const footer = page.locator('body > footer');
         const footerLinks = await hrefsOf(footer.locator('a'));
         for (const link of FOOTER_LINKS) assert.ok(footerLinks.includes(link), `${route}: expected ${link} in the footer`);
+        assert.deepEqual(sorted(await hrefsOf(footer.locator('a:has(svg[aria-hidden="true"] path)'))), sorted(SISTER_REGISTERS), `${route}: expected a flag on every sister register`);
         const footerText = await textOf(footer);
         for (const license of ['MIT', 'CC BY 4.0']) assert.ok(footerText.includes(license), `${route}: expected ${license} in the footer`);
 

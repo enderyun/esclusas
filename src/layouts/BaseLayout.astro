@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import typefaceUrl from '../fonts/radio-canada-latin.woff2?url';
+import CountryFlag from '../components/CountryFlag.astro';
 import noJsStylesUrl from '../styles/no-js.css?url';
 import themeInitUrl from '../scripts/theme-init.js?url';
 import { REPO_URL, ROUTES } from '../lib/routes';
@@ -42,6 +43,17 @@ const REFERENCE_SECTIONS = [
   { href: ROUTES.criteria, label: 'Criterios', prefixes: ['/criterios/'] },
   { href: ROUTES.declaration, label: 'Declaración', prefixes: ['/declaracion/'] },
 ];
+/** Registers of other countries (brechas.es and the ones it lists), in alphabetical order. */
+const SISTER_REGISTERS = [
+  { country: 'Argentina', href: 'https://brechasar.com/' },
+  { country: 'Colombia', href: 'https://brechas.co/' },
+  { country: 'Ecuador', href: 'https://filtraciones.ec/' },
+  { country: 'España', href: 'https://brechas.es/' },
+  { country: 'Francia', href: 'https://donneesexposees.fr/' },
+  { country: 'México', href: 'https://brechasmexico.com/' },
+  { country: 'Suiza', href: 'https://datenlecks.ch/' },
+  { country: 'Uruguay', href: 'https://brechasuy.com/' },
+] as const;
 
 const {
   title,
@@ -219,6 +231,18 @@ const isSectionActive = (prefixes: readonly string[]) => prefixes.some((prefix) 
             <li><a href={ROUTES.criteria}>Criterios</a></li>
             <li><a href={ROUTES.rss}>Canal RSS</a></li>
             <li><a href={REPO_URL} rel="noopener noreferrer">Código en GitHub</a></li>
+          </ul>
+        </nav>
+        <nav aria-labelledby="registros-otros-paises">
+          <p id="registros-otros-paises">Registros en otros países</p>
+          <ul>
+            {
+              SISTER_REGISTERS.map(({ country, href }) => (
+                <li>
+                  <a href={href} rel="noopener noreferrer"><CountryFlag country={country} />{country}</a>
+                </li>
+              ))
+            }
           </ul>
         </nav>
         <p>Código bajo licencia MIT. Datos de Esclusas y colaboradores bajo licencia CC BY 4.0.</p>
