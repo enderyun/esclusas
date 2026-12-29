@@ -227,15 +227,14 @@ const correcciones = incidente.correcciones ?? [];
 
     /* What an affected person can do: the one block of a record that is set apart. */
     :global(.frame-read) > .callout {
-      padding: 1.75rem 1.75rem 1.75rem 1.5rem;
+      padding: 1.5rem;
       border-block-start: 0;
-      border-inline-start: 3px solid var(--blue);
-      border-start-end-radius: 0.5rem;
-      border-end-end-radius: 0.5rem;
+      border-radius: 0.625rem;
       background: var(--tint);
     }
 
     :global(.frame-read) > .callout + .section {
+      padding-block-start: 0;
       border-block-start: 0;
     }
 

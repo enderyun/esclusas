@@ -284,6 +284,8 @@ const statusClassOf = (estado: ExportedIncident['estado']) => {
       padding: 0.8125rem 1rem 0 0;
       color: var(--ink-soft);
       font-size: var(--text-sm);
+      /* Same line box as the entity name beside it. */
+      line-height: calc(var(--text-md) * 1.4);
       white-space: nowrap;
     }
 
@@ -291,7 +293,7 @@ const statusClassOf = (estado: ExportedIncident['estado']) => {
       position: relative;
       width: 0.625rem;
       height: 0.3125rem;
-      margin-block-start: 1.28rem;
+      margin-block-start: 1.35rem;
       border-radius: 1.5px;
       background: var(--risk-mark);
       box-shadow: 0 0 0 3px var(--paper);
@@ -368,7 +370,10 @@ const statusClassOf = (estado: ExportedIncident['estado']) => {
       white-space: nowrap;
     }
 
+    /* A label as wide as the longest level keeps the meters of every row in one column. */
     .tl-risk > span:not(:global(.lock-meter)) {
+      align-self: baseline;
+      min-inline-size: 3.25em;
       line-height: 1;
       text-box: trim-both cap alphabetic;
     }
@@ -379,14 +384,14 @@ const statusClassOf = (estado: ExportedIncident['estado']) => {
 
     .tl-sin-confirmar .tl-level {
       height: 0.375rem;
-      margin-block-start: 1.25rem;
+      margin-block-start: 1.3125rem;
       border: 1.5px solid var(--risk-mark);
       background: var(--paper);
     }
 
     .tl-desmentido .tl-level {
       height: 0.375rem;
-      margin-block-start: 1.25rem;
+      margin-block-start: 1.3125rem;
       border: 1.5px solid var(--rule-tick);
       background: var(--paper);
     }
