@@ -51,7 +51,10 @@ const groupBy = <Value extends string>(
     .toSorted((a, b) => b.count - a.count);
 
 /** Categories that name no specific data, so they are reported apart instead of drawn. */
-const UNDRAWN_CATEGORIES = ['otros', 'por_confirmar'] as const satisfies readonly Incidente['datos_expuestos'][number][];
+const UNDRAWN_CATEGORIES = [
+  'otros',
+  'por_confirmar',
+] as const satisfies readonly Incidente['datos_expuestos'][number][];
 
 export function summarizeIncidents(incidents: readonly CountableIncident[]) {
   const byYear = Map.groupBy(incidents, publicationYear);
@@ -106,9 +109,9 @@ export function summarizeFollowUp(incidents: readonly Pick<Incidente, 'seguimien
 }
 
 /** Entities with more than one incident that was not refuted, most incidents first. */
-export function repeatEntities<Incident extends Pick<Incidente, 'estado'> & { entidad: { id: string; nombre: string } }>(
-  incidents: readonly Incident[],
-): { entidad: Incident['entidad']; count: number }[] {
+export function repeatEntities<
+  Incident extends Pick<Incidente, 'estado'> & { entidad: { id: string; nombre: string } },
+>(incidents: readonly Incident[]): { entidad: Incident['entidad']; count: number }[] {
   const active = incidents.filter(({ estado }) => estado !== 'desmentido');
   return [...Map.groupBy(active, ({ entidad }) => entidad.id).values()]
     .flatMap((items) => (items[0] && items.length > 1 ? [{ entidad: items[0].entidad, count: items.length }] : []))

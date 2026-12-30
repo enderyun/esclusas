@@ -175,10 +175,7 @@ function issuesOf(schema, value) {
 
 function assertRejectedAt(schema, value, path, label) {
   const paths = issuesOf(schema, value).map((issue) => issue.path.join('.'));
-  assert.ok(
-    paths.includes(path),
-    `${label}: expected an issue at "${path}", got ${JSON.stringify(paths)}`,
-  );
+  assert.ok(paths.includes(path), `${label}: expected an issue at "${path}", got ${JSON.stringify(paths)}`);
 }
 
 describe('schemas: strict per-record data contract', () => {
@@ -222,17 +219,47 @@ describe('schemas: strict per-record data contract', () => {
     assert.equal(parsed.fuentes[0].medio, 'Medio');
 
     for (const field of ['titulo', 'resumen', 'hechos', 'respuesta_entidad', 'recomendaciones']) {
-      assertRejectedAt(incidenteSchema, withChange(validIncidente, (v) => (v[field] = ' \n ')), field, field);
+      assertRejectedAt(
+        incidenteSchema,
+        withChange(validIncidente, (v) => (v[field] = ' \n ')),
+        field,
+        field,
+      );
     }
     for (const field of ['datos_expuestos_detalle', 'alcance_panama', 'personas_afectadas']) {
-      assertRejectedAt(incidenteSchema, withChange(validIncidente, (v) => (v[field] = '   ')), field, field);
+      assertRejectedAt(
+        incidenteSchema,
+        withChange(validIncidente, (v) => (v[field] = '   ')),
+        field,
+        field,
+      );
     }
-    assertRejectedAt(incidenteSchema, withChange(validIncidente, (v) => (v.fuentes[0].titulo = ' ')), 'fuentes.0.titulo', 'fuente titulo');
-    assertRejectedAt(incidenteSchema, withChange(validIncidente, (v) => (v.correcciones[0].descripcion = ' ')), 'correcciones.0.descripcion', 'descripcion');
+    assertRejectedAt(
+      incidenteSchema,
+      withChange(validIncidente, (v) => (v.fuentes[0].titulo = ' ')),
+      'fuentes.0.titulo',
+      'fuente titulo',
+    );
+    assertRejectedAt(
+      incidenteSchema,
+      withChange(validIncidente, (v) => (v.correcciones[0].descripcion = ' ')),
+      'correcciones.0.descripcion',
+      'descripcion',
+    );
     for (const field of ['nombre', 'siglas', 'sector']) {
-      assertRejectedAt(entidadSchema, withChange(validEntidad, (v) => (v[field] = '  ')), field, field);
+      assertRejectedAt(
+        entidadSchema,
+        withChange(validEntidad, (v) => (v[field] = '  ')),
+        field,
+        field,
+      );
     }
-    assertRejectedAt(entidadSchema, withChange(validEntidad, (v) => (v.nombres_anteriores = ['  '])), 'nombres_anteriores.0', 'nombres_anteriores');
+    assertRejectedAt(
+      entidadSchema,
+      withChange(validEntidad, (v) => (v.nombres_anteriores = ['  '])),
+      'nombres_anteriores.0',
+      'nombres_anteriores',
+    );
   });
 
   it('rejects text that is not NFC or carries control, zero-width, or bidi characters', () => {
@@ -249,11 +276,24 @@ describe('schemas: strict per-record data contract', () => {
       'byte order mark': 'uno\uFEFFdos',
     };
     for (const [label, text] of Object.entries(badTexts)) {
-      assertRejectedAt(incidenteSchema, withChange(validIncidente, (v) => (v.hechos = text)), 'hechos', label);
-      assertRejectedAt(entidadSchema, withChange(validEntidad, (v) => (v.nombre = text)), 'nombre', label);
+      assertRejectedAt(
+        incidenteSchema,
+        withChange(validIncidente, (v) => (v.hechos = text)),
+        'hechos',
+        label,
+      );
+      assertRejectedAt(
+        entidadSchema,
+        withChange(validEntidad, (v) => (v.nombre = text)),
+        'nombre',
+        label,
+      );
     }
     assert.deepEqual(
-      issuesOf(incidenteSchema, withChange(validIncidente, (v) => (v.hechos = 'Panamá.\nSegunda línea.'))),
+      issuesOf(
+        incidenteSchema,
+        withChange(validIncidente, (v) => (v.hechos = 'Panamá.\nSegunda línea.')),
+      ),
       [],
     );
   });
@@ -261,14 +301,49 @@ describe('schemas: strict per-record data contract', () => {
   it('rejects spreadsheet formula triggers at the start of short fields only', () => {
     for (const trigger of ['=', '+', '-', '@']) {
       const text = `${trigger}SUMA(A1)`;
-      assertRejectedAt(incidenteSchema, withChange(validIncidente, (v) => (v.titulo = text)), 'titulo', `titulo ${trigger}`);
-      assertRejectedAt(incidenteSchema, withChange(validIncidente, (v) => (v.fuentes[0].titulo = text)), 'fuentes.0.titulo', `fuente titulo ${trigger}`);
-      assertRejectedAt(incidenteSchema, withChange(validIncidente, (v) => (v.fuentes[0].medio = text)), 'fuentes.0.medio', `medio ${trigger}`);
-      assertRejectedAt(entidadSchema, withChange(validEntidad, (v) => (v.nombre = text)), 'nombre', `nombre ${trigger}`);
-      assertRejectedAt(entidadSchema, withChange(validEntidad, (v) => (v.siglas = text)), 'siglas', `siglas ${trigger}`);
-      assertRejectedAt(entidadSchema, withChange(validEntidad, (v) => (v.sector = text)), 'sector', `sector ${trigger}`);
+      assertRejectedAt(
+        incidenteSchema,
+        withChange(validIncidente, (v) => (v.titulo = text)),
+        'titulo',
+        `titulo ${trigger}`,
+      );
+      assertRejectedAt(
+        incidenteSchema,
+        withChange(validIncidente, (v) => (v.fuentes[0].titulo = text)),
+        'fuentes.0.titulo',
+        `fuente titulo ${trigger}`,
+      );
+      assertRejectedAt(
+        incidenteSchema,
+        withChange(validIncidente, (v) => (v.fuentes[0].medio = text)),
+        'fuentes.0.medio',
+        `medio ${trigger}`,
+      );
+      assertRejectedAt(
+        entidadSchema,
+        withChange(validEntidad, (v) => (v.nombre = text)),
+        'nombre',
+        `nombre ${trigger}`,
+      );
+      assertRejectedAt(
+        entidadSchema,
+        withChange(validEntidad, (v) => (v.siglas = text)),
+        'siglas',
+        `siglas ${trigger}`,
+      );
+      assertRejectedAt(
+        entidadSchema,
+        withChange(validEntidad, (v) => (v.sector = text)),
+        'sector',
+        `sector ${trigger}`,
+      );
     }
-    assertRejectedAt(incidenteSchema, withChange(validIncidente, (v) => (v.titulo = '  =SUMA(A1)')), 'titulo', 'trigger after leading spaces');
+    assertRejectedAt(
+      incidenteSchema,
+      withChange(validIncidente, (v) => (v.titulo = '  =SUMA(A1)')),
+      'titulo',
+      'trigger after leading spaces',
+    );
 
     const allowed = withChange(validIncidente, (v) => {
       v.personas_afectadas = '+12000 pacientes';
@@ -280,29 +355,93 @@ describe('schemas: strict per-record data contract', () => {
 
   it('accepts personas_afectadas as text or as a non-negative integer only', () => {
     for (const value of [0, 340, '+12000 pacientes', 'Más de 5000']) {
-      assert.deepEqual(issuesOf(incidenteSchema, withChange(validIncidente, (v) => (v.personas_afectadas = value))), []);
+      assert.deepEqual(
+        issuesOf(
+          incidenteSchema,
+          withChange(validIncidente, (v) => (v.personas_afectadas = value)),
+        ),
+        [],
+      );
     }
     for (const value of [-1, 1.5, '', true]) {
-      assertRejectedAt(incidenteSchema, withChange(validIncidente, (v) => (v.personas_afectadas = value)), 'personas_afectadas', String(value));
+      assertRejectedAt(
+        incidenteSchema,
+        withChange(validIncidente, (v) => (v.personas_afectadas = value)),
+        'personas_afectadas',
+        String(value),
+      );
     }
   });
 
   it('requires slugs, an incident id that starts with YYYY-MM-, and real calendar dates', () => {
     for (const id of ['Entidad', 'entidad_de_prueba', 'entidad--prueba', '-entidad', 'entidad ']) {
-      assertRejectedAt(entidadSchema, withChange(validEntidad, (v) => (v.id = id)), 'id', id);
+      assertRejectedAt(
+        entidadSchema,
+        withChange(validEntidad, (v) => (v.id = id)),
+        'id',
+        id,
+      );
     }
-    for (const id of ['entidad-de-prueba', '26-03-entidad', '2026-13-entidad', '2026-00-entidad', '2026-3-entidad', '2026-03', '2026-03-Entidad']) {
-      assertRejectedAt(incidenteSchema, withChange(validIncidente, (v) => (v.id = id)), 'id', id);
+    for (const id of [
+      'entidad-de-prueba',
+      '26-03-entidad',
+      '2026-13-entidad',
+      '2026-00-entidad',
+      '2026-3-entidad',
+      '2026-03',
+      '2026-03-Entidad',
+    ]) {
+      assertRejectedAt(
+        incidenteSchema,
+        withChange(validIncidente, (v) => (v.id = id)),
+        'id',
+        id,
+      );
     }
-    assertRejectedAt(incidenteSchema, withChange(validIncidente, (v) => (v.entidad_id = 'Entidad De Prueba')), 'entidad_id', 'entidad_id slug');
+    assertRejectedAt(
+      incidenteSchema,
+      withChange(validIncidente, (v) => (v.entidad_id = 'Entidad De Prueba')),
+      'entidad_id',
+      'entidad_id slug',
+    );
     for (const date of ['2026-02-30', '2026-02-29', '2026-99-99', '15-03-2026', '2026-3-5', 20260315]) {
-      assertRejectedAt(incidenteSchema, withChange(validIncidente, (v) => (v.fecha_publicacion = date)), 'fecha_publicacion', String(date));
-      assertRejectedAt(incidenteSchema, withChange(validIncidente, (v) => (v.fuentes[0].fecha = date)), 'fuentes.0.fecha', String(date));
+      assertRejectedAt(
+        incidenteSchema,
+        withChange(validIncidente, (v) => (v.fecha_publicacion = date)),
+        'fecha_publicacion',
+        String(date),
+      );
+      assertRejectedAt(
+        incidenteSchema,
+        withChange(validIncidente, (v) => (v.fuentes[0].fecha = date)),
+        'fuentes.0.fecha',
+        String(date),
+      );
     }
-    assertRejectedAt(incidenteSchema, withChange(validIncidente, (v) => (v.datos_expuestos = [])), 'datos_expuestos', 'empty datos_expuestos');
-    assertRejectedAt(incidenteSchema, withChange(validIncidente, (v) => (v.datos_expuestos = ['cedula', 'por_confirmar'])), 'datos_expuestos', 'por_confirmar beside a known category');
-    assertRejectedAt(incidenteSchema, withChange(validIncidente, (v) => (v.fuentes = [])), 'fuentes', 'empty fuentes');
-    assertRejectedAt(incidenteSchema, withChange(validIncidente, (v) => (v.riesgo = 'extremo')), 'riesgo', 'unknown riesgo');
+    assertRejectedAt(
+      incidenteSchema,
+      withChange(validIncidente, (v) => (v.datos_expuestos = [])),
+      'datos_expuestos',
+      'empty datos_expuestos',
+    );
+    assertRejectedAt(
+      incidenteSchema,
+      withChange(validIncidente, (v) => (v.datos_expuestos = ['cedula', 'por_confirmar'])),
+      'datos_expuestos',
+      'por_confirmar beside a known category',
+    );
+    assertRejectedAt(
+      incidenteSchema,
+      withChange(validIncidente, (v) => (v.fuentes = [])),
+      'fuentes',
+      'empty fuentes',
+    );
+    assertRejectedAt(
+      incidenteSchema,
+      withChange(validIncidente, (v) => (v.riesgo = 'extremo')),
+      'riesgo',
+      'unknown riesgo',
+    );
   });
 
   it('accepts only canonical public http(s) source URLs', () => {
@@ -393,7 +532,8 @@ describe('schemas: strict per-record data contract', () => {
       'Wayback without a snapshot path': 'https://web.archive.org/',
       'Wayback save endpoint': 'https://web.archive.org/save/https://example.org/comunicado',
       'Wayback snapshot of another host': 'https://web.archive.org/web/20260315120000/https://otro.example/comunicado',
-      'Wayback snapshot of a subdomain': 'https://web.archive.org/web/20260315120000/https://www.example.org/comunicado',
+      'Wayback snapshot of a subdomain':
+        'https://web.archive.org/web/20260315120000/https://www.example.org/comunicado',
       'Wayback snapshot of a leak forum': 'https://web.archive.org/web/20260315120000/https://breachforums.st/Thread-1',
       'archive.ph snapshot of a leak forum': 'https://archive.ph/2026.03.15-120000/https://breachforums.st/Thread-1',
       'archive host with credentials': 'https://user:pass@archive.ph/AbCdE',
@@ -423,8 +563,10 @@ describe('schemas: strict per-record data contract', () => {
       'Wayback impossible date': 'https://web.archive.org/web/99999999999999/https://example.org/comunicado',
       'bare archive.ph homepage': 'https://archive.ph/',
       'archive.ph uppercase scheme blocked host': 'https://archive.ph/2026.03.15-000000/HTTPS://pastebin.com/raw/abc',
-      'archive.ph uppercase scheme + percent-encoded blocked host': 'https://archive.ph/2026.03.15-000000/HTTPS://%70astebin.com/raw/abc',
-      'Wayback embedded uppercase + percent-encoded blocked host': 'https://web.archive.org/web/20260315120000/https://example.org/a?next=HTTPS://%70astebin.com/raw/abc',
+      'archive.ph uppercase scheme + percent-encoded blocked host':
+        'https://archive.ph/2026.03.15-000000/HTTPS://%70astebin.com/raw/abc',
+      'Wayback embedded uppercase + percent-encoded blocked host':
+        'https://web.archive.org/web/20260315120000/https://example.org/a?next=HTTPS://%70astebin.com/raw/abc',
       'two-level ccTLD blocked host': 'https://archive.ph/2026.03.15-000000/https://breachforums.co.uk/thread-1',
     })) {
       assertRejectedAt(incidenteSchema, archiveWith(urlArchivo), 'fuentes.0.url_archivo', label);
@@ -469,16 +611,30 @@ describe('rules: cross-record catalog checks', () => {
     const entidades = [entityRecord('alfa'), entityRecord('beta', { tipo: 'multinacional' })];
     const incidentes = [
       incidentRecord('2026-03-alfa-uno', {
-        correcciones: [{ fecha: '2026-03-15' }, { fecha: '2026-03-18' }, { fecha: '2026-03-18' }, { fecha: '2026-03-20' }],
+        correcciones: [
+          { fecha: '2026-03-15' },
+          { fecha: '2026-03-18' },
+          { fecha: '2026-03-18' },
+          { fecha: '2026-03-20' },
+        ],
       }),
       incidentRecord('2026-03-beta-uno', { entidad_id: 'beta', alcance_panama: 'Clientes en Panamá.' }),
-      incidentRecord('2026-12-alfa-hoy', { fecha_incidente: undefined, fecha_publicacion: TODAY, fecha_revision: TODAY, fuentes: [{ url: 'https://example.org/b', fecha: TODAY }] }),
+      incidentRecord('2026-12-alfa-hoy', {
+        fecha_incidente: undefined,
+        fecha_publicacion: TODAY,
+        fecha_revision: TODAY,
+        fuentes: [{ url: 'https://example.org/b', fecha: TODAY }],
+      }),
     ];
     assert.deepEqual(checkCatalog(entidades, incidentes, { today: TODAY }), []);
   });
 
   it('reports the file, rule, and field of every issue', () => {
-    const issues = checkCatalog([entityRecord('alfa')], [incidentRecord('2026-03-alfa-uno', { fecha_revision: '2026-03-01' })], { today: TODAY });
+    const issues = checkCatalog(
+      [entityRecord('alfa')],
+      [incidentRecord('2026-03-alfa-uno', { fecha_revision: '2026-03-01' })],
+      { today: TODAY },
+    );
     assert.equal(issues.length, 1);
     assert.equal(issues[0].file, 'src/content/incidentes/2026-03-alfa-uno.yaml');
     assert.equal(issues[0].rule, 'date-coherence');
@@ -495,34 +651,60 @@ describe('rules: cross-record catalog checks', () => {
   });
 
   it('requires entidad_id to reference an existing entity', () => {
-    const issues = checkCatalog([entityRecord('alfa')], [incidentRecord('2026-03-x', { entidad_id: 'entidad-inexistente' })], { today: TODAY });
-    assert.deepEqual(issues.map((issue) => issue.rule), ['entidad-exists']);
+    const issues = checkCatalog(
+      [entityRecord('alfa')],
+      [incidentRecord('2026-03-x', { entidad_id: 'entidad-inexistente' })],
+      { today: TODAY },
+    );
+    assert.deepEqual(
+      issues.map((issue) => issue.rule),
+      ['entidad-exists'],
+    );
     assert.match(issues[0].message, /entidad-inexistente/);
   });
 
   it('requires a non-empty alcance_panama only for multinational entities', () => {
     const entidades = [entityRecord('alfa'), entityRecord('beta', { tipo: 'multinacional' })];
-    assert.deepEqual(rulesFor(entidades, [incidentRecord('2026-03-beta', { entidad_id: 'beta' })]), ['alcance-panama-required']);
-    assert.deepEqual(rulesFor(entidades, [incidentRecord('2026-03-beta', { entidad_id: 'beta', alcance_panama: '  ' })]), ['alcance-panama-required']);
+    assert.deepEqual(rulesFor(entidades, [incidentRecord('2026-03-beta', { entidad_id: 'beta' })]), [
+      'alcance-panama-required',
+    ]);
+    assert.deepEqual(
+      rulesFor(entidades, [incidentRecord('2026-03-beta', { entidad_id: 'beta', alcance_panama: '  ' })]),
+      ['alcance-panama-required'],
+    );
     assert.deepEqual(rulesFor(entidades, [incidentRecord('2026-03-alfa')]), []);
   });
 
   it('keeps nombre, siglas, and nombres_anteriores unique across entities after normalization', () => {
     const collisions = [
       [{ nombre: 'Autoridad Marítima' }, { nombre: 'autoridad  maritima' }],
-      [{ nombre: 'Acme', siglas: 'ACM' }, { nombre: 'Otra', siglas: 'acm' }],
+      [
+        { nombre: 'Acme', siglas: 'ACM' },
+        { nombre: 'Otra', siglas: 'acm' },
+      ],
       [{ nombre: 'Acme' }, { nombre: 'Otra', siglas: 'ACME' }],
       [{ nombre: 'Instituto Nuevo', nombres_anteriores: ['Instituto Viejo'] }, { nombre: 'Instituto  viejo' }],
-      [{ nombre: 'Uno', nombres_anteriores: ['Dirección Antigua'] }, { nombre: 'Dos', nombres_anteriores: ['Direccion antigua'] }],
+      [
+        { nombre: 'Uno', nombres_anteriores: ['Dirección Antigua'] },
+        { nombre: 'Dos', nombres_anteriores: ['Direccion antigua'] },
+      ],
     ];
     for (const [first, second] of collisions) {
       const issues = checkCatalog([entityRecord('alfa', first), entityRecord('beta', second)], [], { today: TODAY });
-      assert.deepEqual(issues.map((issue) => issue.rule), ['entity-name-unique'], JSON.stringify([first, second]));
+      assert.deepEqual(
+        issues.map((issue) => issue.rule),
+        ['entity-name-unique'],
+        JSON.stringify([first, second]),
+      );
       assert.equal(issues[0].file, 'src/content/entidades/beta.yaml');
     }
     const distinct = [
       entityRecord('alfa', { nombre: 'Autoridad Marítima', siglas: 'AMP' }),
-      entityRecord('beta', { nombre: 'Autoridad Portuaria', siglas: 'APP', nombres_anteriores: ['Dirección de Puertos'] }),
+      entityRecord('beta', {
+        nombre: 'Autoridad Portuaria',
+        siglas: 'APP',
+        nombres_anteriores: ['Dirección de Puertos'],
+      }),
     ];
     assert.deepEqual(rulesFor(distinct, []), []);
   });
@@ -544,11 +726,15 @@ describe('rules: cross-record catalog checks', () => {
   it('rejects source dates in the future but allows sources older than the publication', () => {
     const entidades = [entityRecord('alfa')];
     assert.deepEqual(
-      rulesFor(entidades, [incidentRecord('2026-03-alfa', { fuentes: [{ url: 'https://example.org/a', fecha: '2026-12-16' }] })]),
+      rulesFor(entidades, [
+        incidentRecord('2026-03-alfa', { fuentes: [{ url: 'https://example.org/a', fecha: '2026-12-16' }] }),
+      ]),
       ['date-coherence'],
     );
     assert.deepEqual(
-      rulesFor(entidades, [incidentRecord('2026-03-alfa', { fuentes: [{ url: 'https://example.org/a', fecha: '2025-01-01' }] })]),
+      rulesFor(entidades, [
+        incidentRecord('2026-03-alfa', { fuentes: [{ url: 'https://example.org/a', fecha: '2025-01-01' }] }),
+      ]),
       [],
     );
   });
@@ -557,12 +743,33 @@ describe('rules: cross-record catalog checks', () => {
     const entidades = [entityRecord('alfa')];
     const fuente = 'https://example.org/a';
     const rulesOf = (overrides) =>
-      checkCatalog(entidades, [incidentRecord('2026-03-alfa', { fuentes: [{ url: fuente }], ...overrides })], { today: TODAY }).map((issue) => issue.rule);
+      checkCatalog(entidades, [incidentRecord('2026-03-alfa', { fuentes: [{ url: fuente }], ...overrides })], {
+        today: TODAY,
+      }).map((issue) => issue.rule);
     const base = incidentRecord('2026-03-alfa').data;
     const { fecha_publicacion: start, fecha_revision: end } = base;
-    assert.deepEqual(rulesOf({ eventos: [{ fecha: start, fuente }, { fecha: end, fuente }], seguimiento: { ultima_novedad: end } }), []);
-    assert.deepEqual(rulesOf({ eventos: [{ fecha: start, fuente: 'https://example.org/otra' }] }), ['event-source-exists']);
-    assert.deepEqual(rulesOf({ eventos: [{ fecha: end, fuente }, { fecha: '2020-01-01', fuente }] }), ['date-coherence']);
+    assert.deepEqual(
+      rulesOf({
+        eventos: [
+          { fecha: start, fuente },
+          { fecha: end, fuente },
+        ],
+        seguimiento: { ultima_novedad: end },
+      }),
+      [],
+    );
+    assert.deepEqual(rulesOf({ eventos: [{ fecha: start, fuente: 'https://example.org/otra' }] }), [
+      'event-source-exists',
+    ]);
+    assert.deepEqual(
+      rulesOf({
+        eventos: [
+          { fecha: end, fuente },
+          { fecha: '2020-01-01', fuente },
+        ],
+      }),
+      ['date-coherence'],
+    );
     assert.deepEqual(rulesOf({ eventos: [{ fecha: '2099-01-01', fuente }] }), ['date-coherence']);
     assert.deepEqual(rulesOf({ seguimiento: { ultima_novedad: '2099-01-01' } }), ['date-coherence']);
   });
@@ -576,7 +783,11 @@ describe('rules: cross-record catalog checks', () => {
     ];
     for (const correcciones of broken) {
       const issues = checkCatalog(entidades, [incidentRecord('2026-03-alfa', { correcciones })], { today: TODAY });
-      assert.deepEqual(issues.map((issue) => issue.rule), ['date-coherence'], JSON.stringify(correcciones));
+      assert.deepEqual(
+        issues.map((issue) => issue.rule),
+        ['date-coherence'],
+        JSON.stringify(correcciones),
+      );
       assert.equal(issues[0].path[0], 'correcciones');
     }
   });
@@ -584,8 +795,13 @@ describe('rules: cross-record catalog checks', () => {
   it('rejects a source URL repeated inside one incident but allows it across incidents', () => {
     const entidades = [entityRecord('alfa')];
     const source = { url: 'https://example.org/a', fecha: '2026-03-15' };
-    const issues = checkCatalog(entidades, [incidentRecord('2026-03-alfa', { fuentes: [source, { ...source }] })], { today: TODAY });
-    assert.deepEqual(issues.map((issue) => issue.rule), ['source-url-unique']);
+    const issues = checkCatalog(entidades, [incidentRecord('2026-03-alfa', { fuentes: [source, { ...source }] })], {
+      today: TODAY,
+    });
+    assert.deepEqual(
+      issues.map((issue) => issue.rule),
+      ['source-url-unique'],
+    );
     assert.deepEqual(issues[0].path, ['fuentes', 1, 'url']);
     assert.deepEqual(rulesFor(entidades, [incidentRecord('2026-03-alfa-uno'), incidentRecord('2026-03-alfa-dos')]), []);
   });
@@ -666,7 +882,8 @@ describe('hygiene: text scanner for leaked personal data', () => {
   });
 
   const FILE = 'src/content/incidentes/2026-03-prueba.yaml';
-  const rulesIn = (content, allowlist = [], file = FILE) => scanText(file, content, allowlist).map((finding) => finding.rule);
+  const rulesIn = (content, allowlist = [], file = FILE) =>
+    scanText(file, content, allowlist).map((finding) => finding.rule);
 
   it('detects every positive cedula sample', () => {
     for (const sample of [...CEDULA_POSITIVES, ...CEDULA_EXTRA_POSITIVES]) {
@@ -723,7 +940,12 @@ describe('hygiene: text scanner for leaked personal data', () => {
     ]) {
       assert.deepEqual(rulesIn(sample), ['email'], JSON.stringify(sample));
     }
-    for (const sample of ['https://medium.com/@usuario/post', "import cloudflare from '@astrojs/cloudflare';", '@media (min-width: 40em)', 'precio @ 3 por unidad']) {
+    for (const sample of [
+      'https://medium.com/@usuario/post',
+      "import cloudflare from '@astrojs/cloudflare';",
+      '@media (min-width: 40em)',
+      'precio @ 3 por unidad',
+    ]) {
       assert.deepEqual(rulesIn(sample), [], JSON.stringify(sample));
     }
   });
@@ -755,7 +977,10 @@ describe('hygiene: text scanner for leaked personal data', () => {
       'juan@mail.gmail.com',
       'JUAN@GMAIL.COM',
     ]) {
-      const allowlist = [{ path: FILE, literal: address, reason: 'Attempted exception' }, { path: FILE, literal: address.toLowerCase(), reason: 'Attempted exception' }];
+      const allowlist = [
+        { path: FILE, literal: address, reason: 'Attempted exception' },
+        { path: FILE, literal: address.toLowerCase(), reason: 'Attempted exception' },
+      ];
       assert.deepEqual(rulesIn(`contacto ${address}`, allowlist), ['email'], address);
     }
   });
@@ -786,7 +1011,14 @@ describe('hygiene: text scanner for leaked personal data', () => {
 
   it('flags hash dump traces: long hex strings and bcrypt prefixes', () => {
     const hex32 = '0123456789abcdef'.repeat(2);
-    for (const sample of [hex32, hex32.toUpperCase(), '0123456789abcdef0123'.repeat(2), hex32.repeat(2), hex32.repeat(4), `hash:${hex32};`]) {
+    for (const sample of [
+      hex32,
+      hex32.toUpperCase(),
+      '0123456789abcdef0123'.repeat(2),
+      hex32.repeat(2),
+      hex32.repeat(4),
+      `hash:${hex32};`,
+    ]) {
       assert.deepEqual(rulesIn(sample), ['hex-string'], `${sample.length} characters`);
     }
     for (const sample of [hex32.slice(1), '20260315120000', 'deadbeef', '123e4567-e89b-12d3-a456-426614174000']) {
@@ -822,10 +1054,19 @@ describe('hygiene: text scanner for leaked personal data', () => {
       );
       assert.deepEqual(loadAllowlist(file), [
         { path: 'src/pages/criterios.astro', literal: 'buzon@entidad.example', reason: 'Institutional mailbox' },
-        { path: 'src/content/incidentes/2026-03-x.yaml', literal: '8-12-2026', reason: 'Date quoted from the source | with a pipe' },
+        {
+          path: 'src/content/incidentes/2026-03-x.yaml',
+          literal: '8-12-2026',
+          reason: 'Date quoted from the source | with a pipe',
+        },
       ]);
 
-      for (const badLine of ['src/pages/criterios.astro|buzon@entidad.example', 'src/pages/criterios.astro|buzon@entidad.example|  ', '|literal|reason', 'path||reason']) {
+      for (const badLine of [
+        'src/pages/criterios.astro|buzon@entidad.example',
+        'src/pages/criterios.astro|buzon@entidad.example|  ',
+        '|literal|reason',
+        'path||reason',
+      ]) {
         writeFileSync(file, `# header\n${badLine}\n`);
         assert.throws(() => loadAllowlist(file), /allowlist\.txt:2/, badLine);
       }
@@ -861,7 +1102,9 @@ function createLoaderHarness() {
       return data;
     },
     generateDigest: (data) =>
-      createHash('sha256').update(typeof data === 'string' ? data : JSON.stringify(data)).digest('hex'),
+      createHash('sha256')
+        .update(typeof data === 'string' ? data : JSON.stringify(data))
+        .digest('hex'),
     watcher: { add() {}, on: (event, handler) => (handlers[event] = handler) },
     logger: { error: (message) => logged.push(String(message)), warn() {}, info() {} },
   };
@@ -895,7 +1138,7 @@ describe('yaml-loader: strict YAML 1.2 collection loader', () => {
       'minsa.yml': (base) => writeFileSync(join(base, 'minsa.yml'), 'id: minsa\n'),
       'mef.json': (base) => writeFileSync(join(base, 'mef.json'), '{"id":"mef"}\n'),
       'LEEME.md': (base) => writeFileSync(join(base, 'LEEME.md'), 'notas\n'),
-      'anidado': (base) => {
+      anidado: (base) => {
         mkdirSync(join(base, 'anidado'));
         writeFileSync(join(base, 'anidado', 'beta.yaml'), 'id: beta\n');
       },
@@ -1039,7 +1282,9 @@ function editYaml(dir, relPath, mutate) {
 
 const lineCount = (dir, relPath) => readFileSync(join(dir, relPath), 'utf-8').trimEnd().split('\n').length;
 const lineOfText = (dir, relPath, text) =>
-  readFileSync(join(dir, relPath), 'utf-8').split('\n').findIndex((line) => line.includes(text)) + 1;
+  readFileSync(join(dir, relPath), 'utf-8')
+    .split('\n')
+    .findIndex((line) => line.includes(text)) + 1;
 const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const errorLine = (file, rule, line = '\\d+') => new RegExp(`^${escapeRegExp(file)}:${line}: \\[${rule}\\] `, 'm');
 
@@ -1072,7 +1317,11 @@ const FAILURE_CASES = [
     rule: 'schema',
     build: true,
     apply: (dir) =>
-      editYaml(dir, INCIDENT, (data) => (data.fuentes[0].url = 'https://usuario:clave@rioclaro.example.org/resoluciones/2026-014')),
+      editYaml(
+        dir,
+        INCIDENT,
+        (data) => (data.fuentes[0].url = 'https://usuario:clave@rioclaro.example.org/resoluciones/2026-014'),
+      ),
     line: (dir) => lineOfText(dir, INCIDENT, 'url: https://usuario'),
   },
   {
@@ -1080,7 +1329,13 @@ const FAILURE_CASES = [
     file: INCIDENT,
     rule: 'schema',
     apply: (dir) =>
-      editYaml(dir, INCIDENT, (data) => (data.fuentes[0].url_archivo = 'https://web.archive.org/web/20260309/https://rioclaro.example.org/resoluciones/2026-014')),
+      editYaml(
+        dir,
+        INCIDENT,
+        (data) =>
+          (data.fuentes[0].url_archivo =
+            'https://web.archive.org/web/20260309/https://rioclaro.example.org/resoluciones/2026-014'),
+      ),
     line: (dir) => lineOfText(dir, INCIDENT, 'url_archivo:'),
   },
   {
@@ -1139,7 +1394,11 @@ const FAILURE_CASES = [
     name: 'filename that differs from the YAML id',
     file: 'src/content/entidades/otro-nombre.yaml',
     rule: 'id-matches-filename',
-    apply: (dir) => cpSync(join(dir, 'src/content/entidades/clinica-bahia-azul.yaml'), join(dir, 'src/content/entidades/otro-nombre.yaml')),
+    apply: (dir) =>
+      cpSync(
+        join(dir, 'src/content/entidades/clinica-bahia-azul.yaml'),
+        join(dir, 'src/content/entidades/otro-nombre.yaml'),
+      ),
   },
   {
     name: 'entity names that differ only by accents',
@@ -1157,7 +1416,11 @@ const FAILURE_CASES = [
     file: 'src/content/entidades/minsa.yml',
     rule: 'content-layout',
     build: true,
-    apply: (dir) => writeFileSync(join(dir, 'src/content/entidades/minsa.yml'), 'id: minsa\nnombre: Entidad\ntipo: publica\nsector: salud\n'),
+    apply: (dir) =>
+      writeFileSync(
+        join(dir, 'src/content/entidades/minsa.yml'),
+        'id: minsa\nnombre: Entidad\ntipo: publica\nsector: salud\n',
+      ),
   },
   {
     name: 'subdirectory inside a collection',
@@ -1166,7 +1429,10 @@ const FAILURE_CASES = [
     build: true,
     apply: (dir) => {
       mkdirSync(join(dir, 'src/content/incidentes/archivo-2026'));
-      cpSync(join(dir, INCIDENT), join(dir, 'src/content/incidentes/archivo-2026/2026-03-municipio-rio-claro-exposicion.yaml'));
+      cpSync(
+        join(dir, INCIDENT),
+        join(dir, 'src/content/incidentes/archivo-2026/2026-03-municipio-rio-claro-exposicion.yaml'),
+      );
     },
   },
   {
@@ -1180,7 +1446,11 @@ const FAILURE_CASES = [
     file: ENTITY,
     rule: 'yaml',
     build: true,
-    apply: (dir) => writeFileSync(join(dir, ENTITY), 'id: municipio-rio-claro\nnombre: "sin cerrar\ntipo: publica\nsector: gobierno local\n'),
+    apply: (dir) =>
+      writeFileSync(
+        join(dir, ENTITY),
+        'id: municipio-rio-claro\nnombre: "sin cerrar\ntipo: publica\nsector: gobierno local\n',
+      ),
   },
   {
     name: 'duplicate YAML key',
@@ -1207,7 +1477,8 @@ const FAILURE_CASES = [
     name: 'link to a paste site in prose',
     file: INCIDENT,
     rule: 'blocked-domain',
-    apply: (dir) => editYaml(dir, INCIDENT, (data) => (data.hechos += 'La muestra se publicó en https://pastebin.com/raw/abc\n')),
+    apply: (dir) =>
+      editYaml(dir, INCIDENT, (data) => (data.hechos += 'La muestra se publicó en https://pastebin.com/raw/abc\n')),
   },
   {
     name: 'hash dump trace',
@@ -1231,7 +1502,11 @@ const FAILURE_CASES = [
     name: 'cedula in a page',
     file: 'src/pages/prueba.astro',
     rule: 'cedula',
-    apply: (dir) => writeFileSync(join(dir, 'src/pages/prueba.astro'), '---\n---\n<html lang="es-PA"><body>\n<p>Cédula: 8 123 4567</p>\n</body></html>\n'),
+    apply: (dir) =>
+      writeFileSync(
+        join(dir, 'src/pages/prueba.astro'),
+        '---\n---\n<html lang="es-PA"><body>\n<p>Cédula: 8 123 4567</p>\n</body></html>\n',
+      ),
     line: () => 4,
   },
   {
@@ -1265,7 +1540,8 @@ const FAILURE_CASES = [
       editYaml(
         dir,
         INCIDENT,
-        (data) => (data.fuentes[0].url_archivo = 'https://web.archive.org/web/20260309180000/https://evil.example:99999/leak'),
+        (data) =>
+          (data.fuentes[0].url_archivo = 'https://web.archive.org/web/20260309180000/https://evil.example:99999/leak'),
       ),
   },
   {
@@ -1303,8 +1579,14 @@ describe('validate CLI and astro build enforce the same data contract', () => {
       assert.equal(build.status, 0, `Expected the fixtures to build:\n${build.output}`);
       const assets = join(dir, '.cloudflare/output/v1/workers/default/assets');
       const indexHtml = readFileSync(join(assets, 'index.html'), 'utf-8');
-      assert.match(indexHtml, /Ver todas<\/span><span class="visually-hidden"[^>]*> las entidades<\/span>\s*<span class="section-link-total"[^>]*>\(4\)<\/span>/);
-      assert.match(indexHtml, /Ver todos<\/span><span class="visually-hidden"[^>]*> los incidentes<\/span>\s*<span class="section-link-total"[^>]*>\(6\)<\/span>/);
+      assert.match(
+        indexHtml,
+        /Ver todas<\/span><span class="visually-hidden"[^>]*> las entidades<\/span>\s*<span class="section-link-total"[^>]*>\(4\)<\/span>/,
+      );
+      assert.match(
+        indexHtml,
+        /Ver todos<\/span><span class="visually-hidden"[^>]*> los incidentes<\/span>\s*<span class="section-link-total"[^>]*>\(6\)<\/span>/,
+      );
       assert.match(readFileSync(join(assets, 'memo-probe/index.html'), 'utf-8'), /same-catalog/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
@@ -1332,7 +1614,10 @@ describe('validate CLI and astro build enforce the same data contract', () => {
         failure.apply(dir);
         const build = await runAstroBuild(dir);
         assert.notEqual(build.status, 0, `Expected astro build to fail:\n${build.output}`);
-        assert.ok(build.output.includes(failure.file), `Expected the build output to name ${failure.file}:\n${build.output}`);
+        assert.ok(
+          build.output.includes(failure.file),
+          `Expected the build output to name ${failure.file}:\n${build.output}`,
+        );
       } finally {
         rmSync(dir, { recursive: true, force: true });
       }

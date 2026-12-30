@@ -118,7 +118,11 @@ function scanBuiltOutput(): never {
 
   const allowlist = loadAllowlist(join(ROOT, 'config/hygiene-allowlist.txt'));
   const findings = files.flatMap((file) =>
-    scanText(file, readFileSync(join(ROOT, file), 'utf-8'), allowlist.map((entry) => ({ ...entry, path: file }))),
+    scanText(
+      file,
+      readFileSync(join(ROOT, file), 'utf-8'),
+      allowlist.map((entry) => ({ ...entry, path: file })),
+    ),
   );
   for (const finding of findings) {
     console.error(`${finding.file}:${finding.line}: [${finding.rule}] ${finding.message}`);
@@ -144,7 +148,12 @@ if (args.includes('--dist')) scanBuiltOutput();
 if (existsSync(join(ROOT, CONTENT_DIR))) {
   for (const entry of readdirSync(join(ROOT, CONTENT_DIR)).sort()) {
     if (!COLLECTIONS.includes(entry)) {
-      report(`${CONTENT_DIR}/${entry}`, 1, 'content-layout', `${CONTENT_DIR} accepts only the collections: ${COLLECTIONS.join(', ')}`);
+      report(
+        `${CONTENT_DIR}/${entry}`,
+        1,
+        'content-layout',
+        `${CONTENT_DIR} accepts only the collections: ${COLLECTIONS.join(', ')}`,
+      );
     }
   }
 }
@@ -183,7 +192,12 @@ for (const file of listFiles('src')) {
     const line = cleaned.slice(0, match.index).split('\n').length;
     if (reportedLines.has(line)) continue;
     reportedLines.add(line);
-    report(file, line, 'astro-content-import', 'import loadValidatedCatalog() from src/lib/catalog.ts instead of astro:content');
+    report(
+      file,
+      line,
+      'astro-content-import',
+      'import loadValidatedCatalog() from src/lib/catalog.ts instead of astro:content',
+    );
   }
 }
 
@@ -201,7 +215,9 @@ const withoutImage = incidentes.filter(({ data }) => {
   return entidad && !existsSync(join(ROOT, 'public', 'og', ogImageFile({ ...data, entidad })));
 });
 if (recordsAreValid && withoutImage.length > 0) {
-  console.log(`validate: note: ${withoutImage.length} of ${incidentes.length} incidentes have no up-to-date social image (run bun run og)`);
+  console.log(
+    `validate: note: ${withoutImage.length} of ${incidentes.length} incidentes have no up-to-date social image (run bun run og)`,
+  );
 }
 
 if (problems.length > 0) {

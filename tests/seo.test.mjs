@@ -245,8 +245,18 @@ describe('SEO helpers: JSON-LD serialization, Schema.org builders, and sitemap l
     assert.deepEqual(crumbs.itemListElement, [
       { '@type': 'ListItem', position: 1, name: 'Inicio', item: 'https://esclusas.org/' },
       { '@type': 'ListItem', position: 2, name: 'Incidentes', item: 'https://esclusas.org/incidentes/' },
-      { '@type': 'ListItem', position: 3, name: 'Autoridad Alpha', item: 'https://esclusas.org/entidad/entidad-alpha/' },
-      { '@type': 'ListItem', position: 4, name: 'May 2025', item: 'https://esclusas.org/incidente/2025-05-alpha-portal/' },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: 'Autoridad Alpha',
+        item: 'https://esclusas.org/entidad/entidad-alpha/',
+      },
+      {
+        '@type': 'ListItem',
+        position: 4,
+        name: 'May 2025',
+        item: 'https://esclusas.org/incidente/2025-05-alpha-portal/',
+      },
     ]);
   });
 
@@ -273,8 +283,15 @@ describe('SEO helpers: JSON-LD serialization, Schema.org builders, and sitemap l
     assert.equal(mapA.has('https://esclusas.org/sectores/salud/'), false);
     // A year with too few incidents has no annual report.
     assert.equal(mapA.has('https://esclusas.org/informe/2026/'), false);
-    const busyYear = Array.from({ length: 5 }, (_, index) => ({ ...plainIncidents[1], id: `2026-02-n${index}`, fecha_revision: `2026-04-0${index + 1}` }));
-    assert.equal(buildSitemapLastmodMap([ENTIDAD_A], busyYear, SITE).get('https://esclusas.org/informe/2026/'), '2026-04-05');
+    const busyYear = Array.from({ length: 5 }, (_, index) => ({
+      ...plainIncidents[1],
+      id: `2026-02-n${index}`,
+      fecha_revision: `2026-04-0${index + 1}`,
+    }));
+    assert.equal(
+      buildSitemapLastmodMap([ENTIDAD_A], busyYear, SITE).get('https://esclusas.org/informe/2026/'),
+      '2026-04-05',
+    );
     // Incident pages use their exact fecha_revision.
     assert.equal(mapA.get('https://esclusas.org/incidente/2025-05-alpha-portal/'), '2025-06-01');
     assert.equal(mapA.get('https://esclusas.org/incidente/2026-02-alpha-correo/'), '2026-03-20');

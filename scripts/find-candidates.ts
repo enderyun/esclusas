@@ -55,7 +55,10 @@ const results = await Promise.all(
   FEEDS.map(async (feed) => {
     try {
       const response = await fetch(feed.url, {
-        headers: { 'user-agent': 'esclusas-feed-reader (+https://esclusas.org)', accept: 'application/rss+xml, application/xml, text/xml' },
+        headers: {
+          'user-agent': 'esclusas-feed-reader (+https://esclusas.org)',
+          accept: 'application/rss+xml, application/xml, text/xml',
+        },
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -81,4 +84,6 @@ const report = formatCandidates(candidates, failures);
 if (options.output === undefined) process.stdout.write(report);
 else writeFileSync(options.output, report);
 if (options['count-output'] !== undefined) writeFileSync(options['count-output'], `${candidates.length}\n`);
-console.error(`find:candidates: ${candidates.length} candidates from ${FEEDS.length - failures.length} of ${FEEDS.length} feeds`);
+console.error(
+  `find:candidates: ${candidates.length} candidates from ${FEEDS.length - failures.length} of ${FEEDS.length} feeds`,
+);

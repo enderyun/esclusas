@@ -185,7 +185,8 @@ export async function collectLinks(dir: string): Promise<{ targets: LinkTarget[]
   const problems = strays.map((stray) => `${stray}: only flat *.yaml records are allowed`);
   const references = new Map<string, LinkReference[]>();
   const missingArchive: MissingArchive[] = [];
-  const cite = (url: string, reference: LinkReference) => references.set(url, [...(references.get(url) ?? []), reference]);
+  const cite = (url: string, reference: LinkReference) =>
+    references.set(url, [...(references.get(url) ?? []), reference]);
 
   for (const file of files) {
     const parsed = parseRecord(readFileSync(file, 'utf-8'));
@@ -195,7 +196,9 @@ export async function collectLinks(dir: string): Promise<{ targets: LinkTarget[]
     }
     const record = incidenteSchema.safeParse(parsed.data);
     if (!record.success) {
-      problems.push(...record.error.issues.map((issue) => `${file}: ${issue.path.map(String).join('.')}: ${issue.message}`));
+      problems.push(
+        ...record.error.issues.map((issue) => `${file}: ${issue.path.map(String).join('.')}: ${issue.message}`),
+      );
       continue;
     }
     const { id, fuentes } = record.data;
@@ -356,7 +359,13 @@ function redirectTarget(location: string | null, base: URL, allowPrivateTargets:
 }
 
 function errorCodeOf(error: unknown): string | undefined {
-  if (error !== null && typeof error === 'object' && 'code' in error && typeof error.code === 'string' && error.code !== '') {
+  if (
+    error !== null &&
+    typeof error === 'object' &&
+    'code' in error &&
+    typeof error.code === 'string' &&
+    error.code !== ''
+  ) {
     return error.code;
   }
   if (error instanceof AggregateError) {
@@ -366,7 +375,13 @@ function errorCodeOf(error: unknown): string | undefined {
     }
   }
   const cause = error instanceof Error ? error.cause : undefined;
-  if (cause !== null && typeof cause === 'object' && 'code' in cause && typeof cause.code === 'string' && cause.code !== '') {
+  if (
+    cause !== null &&
+    typeof cause === 'object' &&
+    'code' in cause &&
+    typeof cause.code === 'string' &&
+    cause.code !== ''
+  ) {
     return cause.code;
   }
   return undefined;
@@ -384,7 +399,8 @@ function failureReason(error: unknown, timeoutMs: number): string {
   const code = errorCodeOf(error);
   if (code === NON_PUBLIC_IP_CODE) return 'non-public resolved address';
   const cause = error instanceof Error ? error.cause : undefined;
-  const detail = code ?? (cause instanceof Error ? cause.message : error instanceof Error ? error.message : String(error));
+  const detail =
+    code ?? (cause instanceof Error ? cause.message : error instanceof Error ? error.message : String(error));
   return `network error (${detail})`;
 }
 

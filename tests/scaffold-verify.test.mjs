@@ -20,14 +20,7 @@ const ASTRO_BIN = join(REPO_ROOT, 'node_modules', '.bin', 'astro');
 
 function createScratchWorkspace() {
   const dir = mkdtempSync(join(tmpdir(), 'esclusas-verify-'));
-  for (const entry of [
-    'package.json',
-    'tsconfig.json',
-    'astro.config.mjs',
-    'cloudflare.config.ts',
-    'public',
-    'src',
-  ]) {
+  for (const entry of ['package.json', 'tsconfig.json', 'astro.config.mjs', 'cloudflare.config.ts', 'public', 'src']) {
     cpSync(join(REPO_ROOT, entry), join(dir, entry), { recursive: true });
   }
   rmSync(join(dir, 'src/content'), { recursive: true, force: true });
@@ -100,10 +93,7 @@ describe('Esclusas scaffold, static assets output, and YAML catalog validation',
     const dir = createScratchWorkspace();
     try {
       writeFileSync(join(dir, 'src/content/entidades/css.yaml'), VALID_ENTITY_YAML);
-      writeFileSync(
-        join(dir, 'src/content/incidentes/2026-03-css-prueba.yaml'),
-        makeIncidentYaml(),
-      );
+      writeFileSync(join(dir, 'src/content/incidentes/2026-03-css-prueba.yaml'), makeIncidentYaml());
 
       const res = runAstroBuild(dir);
       assert.equal(res.status, 0, `Expected build to succeed:\n${res.stdout}\n${res.stderr}`);
@@ -112,9 +102,7 @@ describe('Esclusas scaffold, static assets output, and YAML catalog validation',
       const entries = readdirSync(defaultWorkerDir).sort();
       assert.deepEqual(entries, ['assets', 'worker.config.json']);
 
-      const workerConfig = JSON.parse(
-        readFileSync(join(defaultWorkerDir, 'worker.config.json'), 'utf-8'),
-      );
+      const workerConfig = JSON.parse(readFileSync(join(defaultWorkerDir, 'worker.config.json'), 'utf-8'));
       assert.equal(workerConfig.entrypoint, undefined);
       assert.equal(workerConfig.assets.runWorkerFirst, false);
       assert.equal(workerConfig.assets.notFoundHandling, '404-page');
@@ -126,8 +114,14 @@ describe('Esclusas scaffold, static assets output, and YAML catalog validation',
       assert.match(indexHtml, /<link rel="stylesheet" href="\/_astro\/[\w.-]+\.css">/);
       assert.doesNotMatch(indexHtml, /<style\b/i);
       assert.match(indexHtml, /<script type="module" src="\/_astro\/[\w.-]+\.js"><\/script>/);
-      assert.match(indexHtml, /Ver todas<\/span><span class="visually-hidden"[^>]*> las entidades<\/span>\s*<span class="section-link-total"[^>]*>\(1\)<\/span>/);
-      assert.match(indexHtml, /Ver todos<\/span><span class="visually-hidden"[^>]*> los incidentes<\/span>\s*<span class="section-link-total"[^>]*>\(1\)<\/span>/);
+      assert.match(
+        indexHtml,
+        /Ver todas<\/span><span class="visually-hidden"[^>]*> las entidades<\/span>\s*<span class="section-link-total"[^>]*>\(1\)<\/span>/,
+      );
+      assert.match(
+        indexHtml,
+        /Ver todos<\/span><span class="visually-hidden"[^>]*> los incidentes<\/span>\s*<span class="section-link-total"[^>]*>\(1\)<\/span>/,
+      );
 
       assert.equal(existsSync(join(defaultWorkerDir, 'assets/404.html')), true);
       const headers = readFileSync(join(defaultWorkerDir, 'assets/_headers'), 'utf-8');
@@ -183,11 +177,7 @@ describe('Esclusas scaffold, static assets output, and YAML catalog validation',
         );
 
         const res = runAstroBuild(dir);
-        assert.notEqual(
-          res.status,
-          0,
-          `Expected invalid calendar date (${label}: ${fechaPublicacion}) to fail build`,
-        );
+        assert.notEqual(res.status, 0, `Expected invalid calendar date (${label}: ${fechaPublicacion}) to fail build`);
       } finally {
         rmSync(dir, { recursive: true, force: true });
       }

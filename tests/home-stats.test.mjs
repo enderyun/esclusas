@@ -12,7 +12,14 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { repeatEntities, reportYears, summarizeFollowUp, summarizeIncidents } from '../src/lib/stats.ts';
 
-const incident = (fecha_publicacion, riesgo, tipo, datos_expuestos, estado = 'confirmado', tipo_incidente = 'ransomware') => ({
+const incident = (
+  fecha_publicacion,
+  riesgo,
+  tipo,
+  datos_expuestos,
+  estado = 'confirmado',
+  tipo_incidente = 'ransomware',
+) => ({
   fecha_publicacion,
   tipo_incidente,
   riesgo,
@@ -32,24 +39,60 @@ const CATALOG = [
 describe('summarizeIncidents', () => {
   it('keeps the years without incidents between the first and the last one', () => {
     const { years } = summarizeIncidents(CATALOG);
-    assert.deepEqual(years.map(({ value, count }) => [value, count]), [['2020', 2], ['2021', 0], ['2022', 0], ['2023', 3]]);
-    assert.deepEqual(years.at(-1).risks, [{ value: 'critico', count: 1 }, { value: 'medio', count: 2 }]);
+    assert.deepEqual(
+      years.map(({ value, count }) => [value, count]),
+      [
+        ['2020', 2],
+        ['2021', 0],
+        ['2022', 0],
+        ['2023', 3],
+      ],
+    );
+    assert.deepEqual(years.at(-1).risks, [
+      { value: 'critico', count: 1 },
+      { value: 'medio', count: 2 },
+    ]);
     assert.deepEqual(years[1].risks, []);
   });
 
   it('counts each incident once in each of its specific categories', () => {
     const summary = summarizeIncidents(CATALOG);
     assert.deepEqual(summary.exposedData, [
-      { value: 'contacto', count: 2, risks: [{ value: 'critico', count: 1 }, { value: 'medio', count: 1 }] },
+      {
+        value: 'contacto',
+        count: 2,
+        risks: [
+          { value: 'critico', count: 1 },
+          { value: 'medio', count: 1 },
+        ],
+      },
       { value: 'salud', count: 1, risks: [{ value: 'critico', count: 1 }] },
     ]);
-    assert.deepEqual(summary.undrawnData, [{ value: 'otros', count: 2 }, { value: 'por_confirmar', count: 1 }]);
+    assert.deepEqual(summary.undrawnData, [
+      { value: 'otros', count: 2 },
+      { value: 'por_confirmar', count: 1 },
+    ]);
     assert.deepEqual(summary.entityTypes, [
-      { value: 'publica', count: 4, risks: [{ value: 'critico', count: 1 }, { value: 'medio', count: 2 }, { value: 'bajo', count: 1 }] },
+      {
+        value: 'publica',
+        count: 4,
+        risks: [
+          { value: 'critico', count: 1 },
+          { value: 'medio', count: 2 },
+          { value: 'bajo', count: 1 },
+        ],
+      },
       { value: 'multinacional', count: 1, risks: [{ value: 'medio', count: 1 }] },
     ]);
-    assert.deepEqual(summary.statuses, [{ value: 'confirmado', count: 4 }, { value: 'reportado_sin_confirmar', count: 1 }]);
-    assert.deepEqual(summary.risks, [{ value: 'critico', count: 1 }, { value: 'medio', count: 3 }, { value: 'bajo', count: 1 }]);
+    assert.deepEqual(summary.statuses, [
+      { value: 'confirmado', count: 4 },
+      { value: 'reportado_sin_confirmar', count: 1 },
+    ]);
+    assert.deepEqual(summary.risks, [
+      { value: 'critico', count: 1 },
+      { value: 'medio', count: 3 },
+      { value: 'bajo', count: 1 },
+    ]);
   });
 
   it('does not depend on the order of the catalog', () => {
@@ -77,7 +120,12 @@ describe('annual report totals', () => {
   });
 
   it('counts an incident without follow-up apart, never as "sin constancia"', () => {
-    const seguimiento = { investigacion: 'abierta', sancion: 'sin_constancia', aviso_afectados: 'realizado', ultima_novedad: '2026-01-01' };
+    const seguimiento = {
+      investigacion: 'abierta',
+      sancion: 'sin_constancia',
+      aviso_afectados: 'realizado',
+      ultima_novedad: '2026-01-01',
+    };
     assert.deepEqual(summarizeFollowUp([{ seguimiento }, {}]), {
       total: 1,
       missing: 1,
@@ -90,6 +138,12 @@ describe('annual report totals', () => {
   it('ignores refuted incidents when it looks for repeated entities', () => {
     const of = (id, estado = 'confirmado') => ({ estado, entidad: { id, nombre: id } });
     const result = repeatEntities([of('b'), of('b'), of('a'), of('a'), of('a'), of('c'), of('c', 'desmentido')]);
-    assert.deepEqual(result.map(({ entidad, count }) => [entidad.id, count]), [['a', 3], ['b', 2]]);
+    assert.deepEqual(
+      result.map(({ entidad, count }) => [entidad.id, count]),
+      [
+        ['a', 3],
+        ['b', 2],
+      ],
+    );
   });
 });

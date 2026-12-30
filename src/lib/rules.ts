@@ -14,9 +14,7 @@ export interface CatalogRecord<T> {
   data: T;
 }
 
-export type EntityRecord = CatalogRecord<
-  Pick<Entidad, 'id' | 'nombre' | 'siglas' | 'nombres_anteriores' | 'tipo'>
->;
+export type EntityRecord = CatalogRecord<Pick<Entidad, 'id' | 'nombre' | 'siglas' | 'nombres_anteriores' | 'tipo'>>;
 
 export type IncidentRecord = CatalogRecord<
   Pick<
@@ -79,9 +77,10 @@ export function checkCatalog(
     const labels: [CatalogIssue['path'], string | undefined][] = [
       [['nombre'], entity.data.nombre],
       [['siglas'], entity.data.siglas],
-      ...(entity.data.nombres_anteriores ?? []).map(
-        (name, index): [CatalogIssue['path'], string] => [['nombres_anteriores', index], name],
-      ),
+      ...(entity.data.nombres_anteriores ?? []).map((name, index): [CatalogIssue['path'], string] => [
+        ['nombres_anteriores', index],
+        name,
+      ]),
     ];
     for (const [path, label] of labels) {
       if (label === undefined) continue;
@@ -168,7 +167,11 @@ export function checkCatalog(
         );
       }
       if (!seenUrls.has(evento.fuente)) {
-        add('event-source-exists', ['eventos', index, 'fuente'], `eventos[${index}].fuente is not the url of any of the fuentes`);
+        add(
+          'event-source-exists',
+          ['eventos', index, 'fuente'],
+          `eventos[${index}].fuente is not the url of any of the fuentes`,
+        );
       }
     });
 

@@ -50,7 +50,9 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .filter-select-wrap::after {
-      transition: transform 0.14s ease, border-color 0.14s ease;
+      transition:
+        transform 0.14s ease,
+        border-color 0.14s ease;
     }
   }
 
@@ -159,7 +161,10 @@
     @media (prefers-reduced-motion: no-preference) {
       .filter-select-wrap select::picker(select) {
         opacity: 0;
-        transition: opacity 0.14s ease, display 0.14s ease, overlay 0.14s ease;
+        transition:
+          opacity 0.14s ease,
+          display 0.14s ease,
+          overlay 0.14s ease;
         transition-behavior: allow-discrete;
       }
 
@@ -186,7 +191,9 @@
       font-weight: 400;
       line-height: 1.35;
       cursor: pointer;
-      transition: background-color 0.1s ease, color 0.1s ease;
+      transition:
+        background-color 0.1s ease,
+        color 0.1s ease;
     }
 
     @media (hover: hover) {

@@ -111,11 +111,7 @@ export function compareEntityItems(a: SortableEntityItem, b: SortableEntityItem,
     return compareDatesAsc(a.lastDate, b.lastDate) || compareNamesAsc(a.name, b.name);
   }
   if (sort === 'incidentes') {
-    return (
-      b.incidents - a.incidents ||
-      compareDatesDesc(a.lastDate, b.lastDate) ||
-      compareNamesAsc(a.name, b.name)
-    );
+    return b.incidents - a.incidents || compareDatesDesc(a.lastDate, b.lastDate) || compareNamesAsc(a.name, b.name);
   }
   // sort === 'riesgo'
   return (
@@ -151,13 +147,7 @@ export const SUGGESTIONS_NOTE = 'Estas son las que tienen más incidentes.';
 
 export function buildEntitySearchHaystack(input: EntitySearchInput): string {
   return normalizeText(
-    [
-      input.nombre,
-      input.siglas,
-      ...(input.nombres_anteriores ?? []),
-      input.sector,
-      input.tipoLabel,
-    ]
+    [input.nombre, input.siglas, ...(input.nombres_anteriores ?? []), input.sector, input.tipoLabel]
       .filter(Boolean)
       .join(' '),
   );

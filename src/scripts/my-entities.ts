@@ -45,7 +45,20 @@ function initMyEntities(): void {
   const status = root?.querySelector<HTMLElement>('[data-my-status]');
   const exposed = root?.querySelector<HTMLElement>('[data-my-exposed]');
   const results = root?.querySelector<HTMLElement>('[data-my-results]');
-  if (!root || !form || !search || !found || !options || !chosenSection || !list || !clear || !status || !exposed || !results) return;
+  if (
+    !root ||
+    !form ||
+    !search ||
+    !found ||
+    !options ||
+    !chosenSection ||
+    !list ||
+    !clear ||
+    !status ||
+    !exposed ||
+    !results
+  )
+    return;
 
   const chips = [...options.querySelectorAll<HTMLElement>('[data-entity]')];
   const rows = [...results.querySelectorAll<HTMLElement>('[data-incident-row]')];
@@ -101,14 +114,20 @@ function initMyEntities(): void {
       chosen.length === 0
         ? ''
         : `${count(chosen.length, 'entidad en su lista', 'entidades en su lista')}, ${
-            incidents.size === 0 ? 'sin incidentes documentados' : count(incidents.size, 'incidente documentado', 'incidentes documentados')
+            incidents.size === 0
+              ? 'sin incidentes documentados'
+              : count(incidents.size, 'incidente documentado', 'incidentes documentados')
           }.`;
   };
 
   const place = (chip: HTMLElement, isChosen: boolean): void => {
     if (isChosen) list.append(chip);
     // Back to its place among the options, which keep the order of the page.
-    else options.insertBefore(chip, chips.slice(chips.indexOf(chip) + 1).find((next) => next.parentElement === options) ?? null);
+    else
+      options.insertBefore(
+        chip,
+        chips.slice(chips.indexOf(chip) + 1).find((next) => next.parentElement === options) ?? null,
+      );
     chip.hidden = false;
     const action = chip.querySelector('[data-chip-action]');
     if (action) action.textContent = isChosen ? 'Quitar ' : 'Agregar ';
@@ -156,7 +175,8 @@ function initMyEntities(): void {
     if (first) add(first);
   });
   root.addEventListener('click', (event) => {
-    const chip = event.target instanceof Element ? event.target.closest('button')?.closest<HTMLElement>('[data-entity]') : null;
+    const chip =
+      event.target instanceof Element ? event.target.closest('button')?.closest<HTMLElement>('[data-entity]') : null;
     if (!chip) return;
     if (chip.parentElement === options) {
       add(chip);

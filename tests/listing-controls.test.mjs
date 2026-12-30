@@ -23,7 +23,12 @@ const INCIDENTS = [
   { id: '2026-03-municipio-exposicion', date: '2026-03-09', risk: 'bajo', entityName: 'Municipio de Río Claro' },
   { id: '2025-11-globex-acceso', date: '2025-11-04', risk: 'medio', entityName: 'Globex Datos Internacional' },
   { id: '2025-02-clinica-ransomware', date: '2025-02-20', risk: 'alto', entityName: 'Clínica Bahía Azul' },
-  { id: '2024-06-autoridad-expedientes', date: '2024-06-12', risk: 'critico', entityName: 'Autoridad Nacional de Trámites' },
+  {
+    id: '2024-06-autoridad-expedientes',
+    date: '2024-06-12',
+    risk: 'critico',
+    entityName: 'Autoridad Nacional de Trámites',
+  },
 ];
 
 describe('listing sort options', () => {
@@ -46,8 +51,7 @@ describe('listing sort options', () => {
 });
 
 describe('compareEntityItems', () => {
-  const namesFor = (sort) =>
-    [...ENTITIES].sort((a, b) => compareEntityItems(a, b, sort)).map((item) => item.name);
+  const namesFor = (sort) => [...ENTITIES].sort((a, b) => compareEntityItems(a, b, sort)).map((item) => item.name);
 
   it('sorts alphabetically ascending and descending using Spanish collation', () => {
     assert.deepEqual(namesFor('nombre-asc'), [
@@ -105,8 +109,7 @@ describe('compareEntityItems', () => {
 });
 
 describe('compareIncidentItems', () => {
-  const idsFor = (sort) =>
-    [...INCIDENTS].sort((a, b) => compareIncidentItems(a, b, sort)).map((item) => item.id);
+  const idsFor = (sort) => [...INCIDENTS].sort((a, b) => compareIncidentItems(a, b, sort)).map((item) => item.id);
 
   it('preserves newest-first default ordering and supports oldest-first', () => {
     assert.deepEqual(idsFor('reciente'), [

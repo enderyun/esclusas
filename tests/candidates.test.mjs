@@ -14,7 +14,9 @@ const item = (title, link = 'https://diario.example.net/nota', published = '2026
   summary,
   published: new Date(published),
 });
-const batch = (items, feed = {}) => [{ feed: { name: 'Diario', url: 'https://diario.example.net/rss', ...feed }, items }];
+const batch = (items, feed = {}) => [
+  { feed: { name: 'Diario', url: 'https://diario.example.net/rss', ...feed }, items },
+];
 const select = (batches, known = '') => selectCandidates(batches, { since: new Date('2026-06-05T00:00:00Z'), known });
 
 describe('parseFeed', () => {
@@ -81,7 +83,10 @@ describe('selectCandidates', () => {
       ]),
       '    url: https://diario.example.net/conocido\n',
     );
-    assert.deepEqual(found.map(({ title }) => title), ['Hackeo B', 'Hackeo A']);
+    assert.deepEqual(
+      found.map(({ title }) => title),
+      ['Hackeo B', 'Hackeo A'],
+    );
   });
 
   it('never repeats what a previous report lists', () => {
@@ -92,7 +97,10 @@ describe('selectCandidates', () => {
 
 describe('formatCandidates', () => {
   it('shows an untrusted title as plain text', () => {
-    const report = formatCandidates(select(batch([item('Hackeo [clic](https://mal.example) @alguien <img src=x> `a`')])), ['Canal *caído*']);
+    const report = formatCandidates(
+      select(batch([item('Hackeo [clic](https://mal.example) @alguien <img src=x> `a`')])),
+      ['Canal *caído*'],
+    );
     const line = report.split('\n').find((text) => text.startsWith('- [ ]'));
     assert.ok(line.includes('\\[clic\\]\\('));
     assert.ok(line.includes('\\<img'));

@@ -62,7 +62,10 @@ function fieldOf(item: string, tag: string): string {
   return (cdata?.[1] ?? decodeEntities(raw)).trim();
 }
 
-const plainText = (html: string) => decodeEntities(html.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+const plainText = (html: string) =>
+  decodeEntities(html.replace(/<[^>]*>/g, ' '))
+    .replace(/\s+/g, ' ')
+    .trim();
 
 /** Items of an RSS 2.0 feed. An item without a title, a public link, or a valid date is left out. */
 export function parseFeed(xml: string): FeedItem[] {

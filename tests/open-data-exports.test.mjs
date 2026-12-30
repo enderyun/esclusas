@@ -43,7 +43,18 @@ const CSV_HEADER =
   'seguimiento_ultima_novedad';
 const CSV_COLUMNS = CSV_HEADER.split(',');
 const FORMULA_TRIGGERS = ['=', '+', '-', '@', '\t', '\r'];
-const RSS_ELEMENTS = ['channel', 'description', 'guid', 'item', 'language', 'lastBuildDate', 'link', 'pubDate', 'rss', 'title'];
+const RSS_ELEMENTS = [
+  'channel',
+  'description',
+  'guid',
+  'item',
+  'language',
+  'lastBuildDate',
+  'link',
+  'pubDate',
+  'rss',
+  'title',
+];
 
 // ---------------------------------------------------------------------------
 // Independent readers for the published formats
@@ -76,7 +87,8 @@ function parseCsv(text) {
       }
     } else {
       while (i < text.length && text[i] !== ',' && text[i] !== '\r') {
-        if (text[i] === '"' || text[i] === '\n') throw new Error(`Quote or line feed in an unquoted field at offset ${i}`);
+        if (text[i] === '"' || text[i] === '\n')
+          throw new Error(`Quote or line feed in an unquoted field at offset ${i}`);
         value += text[i++];
       }
     }
@@ -117,10 +129,7 @@ function readCsv(text) {
  */
 function assertWellFormedXml(xml) {
   const name = String.raw`[A-Za-z_][\w.:-]*`;
-  const token = new RegExp(
-    String.raw`<\?xml [^?<>]*\?>|<(/?)(${name})((?:\s+${name}="[^"<]*")*)\s*(/?)>|([^<]+)`,
-    'y',
-  );
+  const token = new RegExp(String.raw`<\?xml [^?<>]*\?>|<(/?)(${name})((?:\s+${name}="[^"<]*")*)\s*(/?)>|([^<]+)`, 'y');
   const open = [];
   const elements = [];
   let roots = 0;
@@ -235,7 +244,11 @@ function omit(record, ...keys) {
 
 /** An incident published and reviewed on `fecha`, without optional dates. */
 const datedIncidente = (id, fecha, overrides = {}) =>
-  omit(sampleIncidente({ id, fecha_publicacion: fecha, fecha_revision: fecha, ...overrides }), 'fecha_incidente', 'correcciones');
+  omit(
+    sampleIncidente({ id, fecha_publicacion: fecha, fecha_revision: fecha, ...overrides }),
+    'fecha_incidente',
+    'correcciones',
+  );
 
 function deepFreeze(value) {
   if (value !== null && typeof value === 'object') {
@@ -256,22 +269,31 @@ describe('export: pure builders for the open data files', () => {
 
   const builders = () => [buildJsonExport, buildCsvExport, buildRssData, buildUpdatesRssData];
   const csvRows = (entidades, incidentes) => readCsv(buildCsvExport(entidades, incidentes, { site: SITE }));
-  const renderFeed = async (entidades, incidentes) => (await rss(buildRssData(entidades, incidentes, { site: SITE }))).text();
+  const renderFeed = async (entidades, incidentes) =>
+    (await rss(buildRssData(entidades, incidentes, { site: SITE }))).text();
 
   describe('every builder', () => {
     it('leaves its inputs untouched', () => {
       const entidades = deepFreeze([sampleEntidad()]);
-      const incidentes = deepFreeze([datedIncidente('2024-01-viejo', '2024-01-10'), datedIncidente('2026-03-nuevo', '2026-03-15')]);
+      const incidentes = deepFreeze([
+        datedIncidente('2024-01-viejo', '2024-01-10'),
+        datedIncidente('2026-03-nuevo', '2026-03-15'),
+      ]);
       // Sorting in place would throw on the frozen array and reorder a catalog that other pages share.
       for (const build of builders()) build(entidades, incidentes, { site: SITE });
-      assert.deepEqual(incidentes.map((incidente) => incidente.id), ['2024-01-viejo', '2026-03-nuevo']);
+      assert.deepEqual(
+        incidentes.map((incidente) => incidente.id),
+        ['2024-01-viejo', '2026-03-nuevo'],
+      );
     });
 
     it('never reads the clock: the output is identical at any build time', (t) => {
       const entidades = [sampleEntidad()];
       const incidentes = [sampleIncidente(), datedIncidente('2025-11-otro', '2025-11-04')];
       const snapshot = () =>
-        JSON.stringify([[], incidentes].map((list) => builders().map((build) => build(entidades, list, { site: SITE }))));
+        JSON.stringify(
+          [[], incidentes].map((list) => builders().map((build) => build(entidades, list, { site: SITE }))),
+        );
 
       t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2020, 0, 1) });
       const early = snapshot();
@@ -288,7 +310,11 @@ describe('export: pure builders for the open data files', () => {
   });
 
   describe('buildJsonExport', () => {
-    const ENVELOPE = { esquema: 'esclusas/incidentes@1', licencia: 'CC-BY-4.0', atribucion: 'Esclusas (https://esclusas.org)' };
+    const ENVELOPE = {
+      esquema: 'esclusas/incidentes@1',
+      licencia: 'CC-BY-4.0',
+      atribucion: 'Esclusas (https://esclusas.org)',
+    };
 
     it('exports an empty catalog with total 0, no incidents, and a null actualizado', () => {
       const expected = { ...ENVELOPE, actualizado: null, total: 0, incidentes: [] };
@@ -305,7 +331,9 @@ describe('export: pure builders for the open data files', () => {
         ...ENVELOPE,
         actualizado: '2026-03-20',
         total: 1,
-        incidentes: [{ ...fields, url: 'https://esclusas.org/incidente/2026-03-autoridad-ficticia-filtracion/', entidad }],
+        incidentes: [
+          { ...fields, url: 'https://esclusas.org/incidente/2026-03-autoridad-ficticia-filtracion/', entidad },
+        ],
       });
       assert.ok(!JSON.stringify(exported).includes('entidad_id'));
     });
@@ -397,7 +425,10 @@ describe('export: pure builders for the open data files', () => {
         [sampleEntidad({ nombre })],
         [sampleIncidente({ titulo, resumen }), datedIncidente('2025-01-otro', '2025-01-02')],
       );
-      assert.deepEqual(rows.map((row) => row.id.value), ['2026-03-autoridad-ficticia-filtracion', '2025-01-otro']);
+      assert.deepEqual(
+        rows.map((row) => row.id.value),
+        ['2026-03-autoridad-ficticia-filtracion', '2025-01-otro'],
+      );
       assert.deepEqual(rows[0].entidad_nombre, { value: nombre, quoted: true });
       assert.deepEqual(rows[0].titulo, { value: titulo, quoted: true });
       assert.deepEqual(rows[0].resumen, { value: resumen, quoted: true });
@@ -407,10 +438,27 @@ describe('export: pure builders for the open data files', () => {
       for (const trigger of FORMULA_TRIGGERS) {
         const payload = `${trigger}cmd|' /C calc'!A0`;
         const entidad = sampleEntidad({ nombre: payload, siglas: payload, sector: payload });
-        const incidente = sampleIncidente({ titulo: payload, resumen: payload, alcance_panama: payload, personas_afectadas: payload });
+        const incidente = sampleIncidente({
+          titulo: payload,
+          resumen: payload,
+          alcance_panama: payload,
+          personas_afectadas: payload,
+        });
         const [row] = csvRows([entidad], [incidente]);
-        for (const column of ['entidad_nombre', 'entidad_siglas', 'entidad_sector', 'titulo', 'resumen', 'alcance_panama', 'personas_afectadas']) {
-          assert.deepEqual(row[column], { value: `'${payload}`, quoted: true }, `${JSON.stringify(trigger)} in ${column}`);
+        for (const column of [
+          'entidad_nombre',
+          'entidad_siglas',
+          'entidad_sector',
+          'titulo',
+          'resumen',
+          'alcance_panama',
+          'personas_afectadas',
+        ]) {
+          assert.deepEqual(
+            row[column],
+            { value: `'${payload}`, quoted: true },
+            `${JSON.stringify(trigger)} in ${column}`,
+          );
         }
       }
     });
@@ -430,12 +478,21 @@ describe('export: pure builders for the open data files', () => {
   });
 
   describe('buildUpdatesRssData', () => {
-    const evento = (fecha, descripcion = 'La fiscalía abre una investigación.') => ({ fecha, descripcion, fuente: 'https://diario.example.net/nota' });
+    const evento = (fecha, descripcion = 'La fiscalía abre una investigación.') => ({
+      fecha,
+      descripcion,
+      fuente: 'https://diario.example.net/nota',
+    });
 
     it('merges developments and corrections, newest first, with a stable link to each one', () => {
-      const incidente = sampleIncidente({ eventos: [evento('2026-03-16'), evento('2026-03-18', 'Primera <b>'), evento('2026-03-18', 'Segunda')] });
+      const incidente = sampleIncidente({
+        eventos: [evento('2026-03-16'), evento('2026-03-18', 'Primera <b>'), evento('2026-03-18', 'Segunda')],
+      });
       const { items } = buildUpdatesRssData([sampleEntidad()], [incidente], { site: SITE });
-      assert.deepEqual(items.map(({ link }) => link.split('#')[1]), ['correccion-2026-03-20', 'evento-2026-03-18', 'evento-2026-03-18-2', 'evento-2026-03-16']);
+      assert.deepEqual(
+        items.map(({ link }) => link.split('#')[1]),
+        ['correccion-2026-03-20', 'evento-2026-03-18', 'evento-2026-03-18-2', 'evento-2026-03-16'],
+      );
       assert.equal(items[0].title, 'Corrección en AFD: Filtración de expedientes');
       assert.equal(items[1].title, 'Novedad en AFD: Filtración de expedientes');
       assert.equal(items[1].description, 'Primera &lt;b&gt;');
@@ -443,12 +500,17 @@ describe('export: pure builders for the open data files', () => {
     });
 
     it('keeps the 50 newest entries and is empty for a catalog without updates', () => {
-      const eventos = Array.from({ length: 60 }, (_, index) => evento(new Date(Date.UTC(2026, 0, 1 + index)).toISOString().slice(0, 10)));
+      const eventos = Array.from({ length: 60 }, (_, index) =>
+        evento(new Date(Date.UTC(2026, 0, 1 + index)).toISOString().slice(0, 10)),
+      );
       const incidente = omit(sampleIncidente({ eventos }), 'correcciones');
       const { items } = buildUpdatesRssData([sampleEntidad()], [incidente], { site: SITE });
       assert.equal(items.length, 50);
       assert.ok(items[0].link.endsWith('#evento-2026-03-01'));
-      assert.deepEqual(buildUpdatesRssData([sampleEntidad()], [omit(sampleIncidente(), 'correcciones')], { site: SITE }).items, []);
+      assert.deepEqual(
+        buildUpdatesRssData([sampleEntidad()], [omit(sampleIncidente(), 'correcciones')], { site: SITE }).items,
+        [],
+      );
     });
   });
 
@@ -460,7 +522,14 @@ describe('export: pure builders for the open data files', () => {
       assert.deepEqual(data.items, []);
 
       const xml = await renderFeed([], []);
-      assert.deepEqual([...new Set(assertWellFormedXml(xml))].sort(), ['channel', 'description', 'language', 'link', 'rss', 'title']);
+      assert.deepEqual([...new Set(assertWellFormedXml(xml))].sort(), [
+        'channel',
+        'description',
+        'language',
+        'link',
+        'rss',
+        'title',
+      ]);
       assert.match(xml, /<rss version="2\.0">/);
       assert.match(xml, /<link>https:\/\/esclusas\.org\/<\/link>/);
       assert.match(xml, /<language>es-PA<\/language>/);
@@ -486,7 +555,9 @@ describe('export: pure builders for the open data files', () => {
       assert.equal(withSiglas.title, 'AFD: Filtración de expedientes');
       assert.equal(withSiglas.link, 'https://esclusas.org/incidente/2026-03-autoridad-ficticia-filtracion/');
 
-      const [withoutSiglas] = buildRssData([omit(sampleEntidad(), 'siglas')], [sampleIncidente()], { site: SITE }).items;
+      const [withoutSiglas] = buildRssData([omit(sampleEntidad(), 'siglas')], [sampleIncidente()], {
+        site: SITE,
+      }).items;
       assert.equal(withoutSiglas.title, 'Autoridad Ficticia de Datos: Filtración de expedientes');
     });
 
@@ -596,7 +667,8 @@ const HOSTILE_INCIDENT = {
   riesgo: 'critico',
   personas_afectadas: '-5 (cifra en disputa)',
   titulo: 'Aviso con <script>alert("x")</script> & "comillas" y ]]> en el título',
-  resumen: '=HYPERLINK("https://example.org/","clic"), con comas, "comillas" y <b>etiquetas</b> & más.\nSegunda línea del resumen.',
+  resumen:
+    '=HYPERLINK("https://example.org/","clic"), con comas, "comillas" y <b>etiquetas</b> & más.\nSegunda línea del resumen.',
   hechos: 'Texto con <script>alert(1)</script> en los hechos.\nSegunda línea de los hechos.',
   datos_expuestos: ['otros'],
   alcance_panama: '@SUM(1+1) afecta a personas en Panamá',
@@ -648,7 +720,15 @@ const FILLER_INCIDENTS = Array.from({ length: 30 }, (_, index) => {
 const EXTRA_INCIDENTS = [HOSTILE_INCIDENT, ...FILLER_INCIDENTS];
 
 function populateWorkspace(dir) {
-  for (const entry of ['package.json', 'tsconfig.json', 'astro.config.mjs', 'cloudflare.config.ts', 'public', 'src', 'config']) {
+  for (const entry of [
+    'package.json',
+    'tsconfig.json',
+    'astro.config.mjs',
+    'cloudflare.config.ts',
+    'public',
+    'src',
+    'config',
+  ]) {
     cpSync(join(REPO_ROOT, entry), join(dir, entry), { recursive: true });
   }
   rmSync(join(dir, 'src/content'), { recursive: true, force: true });
@@ -682,7 +762,9 @@ function loadOracle() {
   const read = (collection) =>
     readdirSync(join(FIXTURES_DIR, collection))
       .filter((file) => file.endsWith('.yaml'))
-      .map((file) => trimDeep(parseYaml(readFileSync(join(FIXTURES_DIR, collection, file), 'utf-8'), { schema: 'core' })));
+      .map((file) =>
+        trimDeep(parseYaml(readFileSync(join(FIXTURES_DIR, collection, file), 'utf-8'), { schema: 'core' })),
+      );
 
   const entidades = read('entidades');
   const entidadesById = new Map(entidades.map((entidad) => [entidad.id, entidad]));
@@ -695,11 +777,18 @@ function loadOracle() {
     incidentes,
     entidadOf: (incidente) => entidadesById.get(incidente.entidad_id),
     urlOf: (incidente) => `${SITE}/incidente/${incidente.id}/`,
-    actualizado: incidentes.map((incidente) => incidente.fecha_revision).sort().at(-1),
+    actualizado: incidentes
+      .map((incidente) => incidente.fecha_revision)
+      .sort()
+      .at(-1),
   };
 }
 
-const ESTADO_TEXT = { confirmado: 'confirmado', reportado_sin_confirmar: 'reportado sin confirmar', desmentido: 'desmentido' };
+const ESTADO_TEXT = {
+  confirmado: 'confirmado',
+  reportado_sin_confirmar: 'reportado sin confirmar',
+  desmentido: 'desmentido',
+};
 const RIESGO_TEXT = { critico: 'crítico', alto: 'alto', medio: 'medio', bajo: 'bajo' };
 
 const SECURITY_HEADERS = {
@@ -795,7 +884,10 @@ test('the built site serves the open data exports as static assets on workerd', 
       assert.deepEqual([...bytes.subarray(0, 3)], [0xef, 0xbb, 0xbf]);
 
       const rows = readCsv(bytes.toString('utf-8'));
-      assert.deepEqual(rows.map((row) => row.id.value), oracle.incidentes.map((incidente) => incidente.id));
+      assert.deepEqual(
+        rows.map((row) => row.id.value),
+        oracle.incidentes.map((incidente) => incidente.id),
+      );
 
       const expectedCell = (value) => {
         if (value === undefined) return { value: '', quoted: false };
@@ -849,7 +941,10 @@ test('the built site serves the open data exports as static assets on workerd', 
         value: "'+12000 pacientes (estimación preliminar de la clínica)",
         quoted: true,
       });
-      assert.deepEqual(rowOf('2024-06-autoridad-tramites-expedientes').personas_afectadas, { value: '150000', quoted: false });
+      assert.deepEqual(rowOf('2024-06-autoridad-tramites-expedientes').personas_afectadas, {
+        value: '150000',
+        quoted: false,
+      });
       for (const row of rows) {
         for (const column of CSV_COLUMNS) {
           assert.ok(!/^[=+\-@\t\r]/.test(row[column].value), `${row.id.value}: ${column} starts a formula`);
@@ -867,7 +962,11 @@ test('the built site serves the open data exports as static assets on workerd', 
       assert.match(xml, /<rss version="2\.0">/);
       assert.match(xml, /<link>https:\/\/esclusas\.org\/<\/link>/);
       assert.match(xml, /<language>es-PA<\/language>/);
-      assert.equal(oracle.actualizado, '2026-06-02', 'The expected lastBuildDate below assumes this latest review date');
+      assert.equal(
+        oracle.actualizado,
+        '2026-06-02',
+        'The expected lastBuildDate below assumes this latest review date',
+      );
       assert.match(xml, /<lastBuildDate>Tue, 02 Jun 2026 12:00:00 -0500<\/lastBuildDate>/);
       assert.ok(xml.includes('&lt;script&gt;'), 'Expected the hostile title to be escaped');
 
@@ -875,7 +974,10 @@ test('the built site serves the open data exports as static assets on workerd', 
       const newest = oracle.incidentes.slice(0, 30);
       assert.ok(oracle.incidentes.length > 30, 'Expected more records than the feed keeps');
       assert.equal(items.length, 30);
-      assert.deepEqual(items.map((item) => item.link), newest.map(oracle.urlOf));
+      assert.deepEqual(
+        items.map((item) => item.link),
+        newest.map(oracle.urlOf),
+      );
       // The feed is cut between two records that share their publication date.
       assert.equal(newest.at(-1).fecha_publicacion, oracle.incidentes[30].fecha_publicacion);
 
@@ -896,28 +998,43 @@ test('the built site serves the open data exports as static assets on workerd', 
       }
     });
 
-    await t.test('GET /actualizaciones.xml is a well-formed feed of the developments and corrections, newest first', async () => {
-      const bytes = await getBytes('/actualizaciones.xml');
-      assert.ok(bytes.equals(built['actualizaciones.xml']), 'Expected workerd to serve the built file unchanged');
-      const xml = bytes.toString('utf-8');
-      assertWellFormedXml(xml);
-      const expected = oracle.incidentes.flatMap((incidente) => [
-        ...(incidente.eventos ?? []).map((entry) => ({ ...entry, link: `${oracle.urlOf(incidente)}#evento-${entry.fecha}` })),
-        ...(incidente.correcciones ?? []).map((entry) => ({ ...entry, link: `${oracle.urlOf(incidente)}#correccion-${entry.fecha}` })),
-      ]);
-      assert.ok(expected.some(({ link }) => link.includes('#evento-')), 'Expected a fixture with developments');
-      const items = rssItems(xml);
-      assert.deepEqual(items.map((item) => item.link).sort(), expected.map((entry) => entry.link).sort());
-      const dates = items.map((item) => new Date(item.pubDate).getTime());
-      assert.deepEqual(dates, dates.toSorted((a, b) => b - a));
+    await t.test(
+      'GET /actualizaciones.xml is a well-formed feed of the developments and corrections, newest first',
+      async () => {
+        const bytes = await getBytes('/actualizaciones.xml');
+        assert.ok(bytes.equals(built['actualizaciones.xml']), 'Expected workerd to serve the built file unchanged');
+        const xml = bytes.toString('utf-8');
+        assertWellFormedXml(xml);
+        const expected = oracle.incidentes.flatMap((incidente) => [
+          ...(incidente.eventos ?? []).map((entry) => ({
+            ...entry,
+            link: `${oracle.urlOf(incidente)}#evento-${entry.fecha}`,
+          })),
+          ...(incidente.correcciones ?? []).map((entry) => ({
+            ...entry,
+            link: `${oracle.urlOf(incidente)}#correccion-${entry.fecha}`,
+          })),
+        ]);
+        assert.ok(
+          expected.some(({ link }) => link.includes('#evento-')),
+          'Expected a fixture with developments',
+        );
+        const items = rssItems(xml);
+        assert.deepEqual(items.map((item) => item.link).sort(), expected.map((entry) => entry.link).sort());
+        const dates = items.map((item) => new Date(item.pubDate).getTime());
+        assert.deepEqual(
+          dates,
+          dates.toSorted((a, b) => b - a),
+        );
 
-      // Every link lands on an element of the record page.
-      for (const { link } of items) {
-        const { pathname, hash } = new URL(link);
-        const html = await (await get(pathname)).text();
-        assert.ok(html.includes(`id="${hash.slice(1)}"`), `Expected the target of ${link}`);
-      }
-    });
+        // Every link lands on an element of the record page.
+        for (const { link } of items) {
+          const { pathname, hash } = new URL(link);
+          const html = await (await get(pathname)).text();
+          assert.ok(html.includes(`id="${hash.slice(1)}"`), `Expected the target of ${link}`);
+        }
+      },
+    );
 
     await t.test('GET /datos/ presents the downloads, the counts, the license, and the field dictionary', async () => {
       const html = await (await get('/datos/')).text();
@@ -947,9 +1064,21 @@ test('the built site serves the open data exports as static assets on workerd', 
       for (const href of ['/datos/incidentes.json', '/datos/incidentes.csv', '/rss.xml', '/actualizaciones.xml']) {
         assert.ok(html.includes(`href="${href}"`), `Expected a link to ${href}`);
       }
-      assert.match(html, new RegExp(`<dt(?:\\s[^>]*)?>Entidades registradas</dt>\\s*<dd(?:\\s[^>]*)?>${oracle.entidades.length}</dd>`));
-      assert.match(html, new RegExp(`<dt(?:\\s[^>]*)?>Incidentes documentados</dt>\\s*<dd(?:\\s[^>]*)?>${oracle.incidentes.length}</dd>`));
-      assert.match(html, new RegExp(`<time\\s+datetime="${oracle.actualizado}"(?:\\s[^>]*)?>`), 'Expected the date of the latest review');
+      assert.match(
+        html,
+        new RegExp(`<dt(?:\\s[^>]*)?>Entidades registradas</dt>\\s*<dd(?:\\s[^>]*)?>${oracle.entidades.length}</dd>`),
+      );
+      assert.match(
+        html,
+        new RegExp(
+          `<dt(?:\\s[^>]*)?>Incidentes documentados</dt>\\s*<dd(?:\\s[^>]*)?>${oracle.incidentes.length}</dd>`,
+        ),
+      );
+      assert.match(
+        html,
+        new RegExp(`<time\\s+datetime="${oracle.actualizado}"(?:\\s[^>]*)?>`),
+        'Expected the date of the latest review',
+      );
 
       assert.ok(html.includes('CC BY 4.0'));
       assert.ok(html.includes('Esclusas y colaboradores'));
@@ -998,10 +1127,7 @@ test('the built site serves the open data exports as static assets on workerd', 
       assert.equal(config.main, undefined);
       assert.equal(config.assets.runWorkerFirst, false);
       assert.deepEqual(Object.keys(config.env), ['ASSETS']);
-      assert.deepEqual(
-        readdirSync(join(assets, 'datos')).sort(),
-        ['incidentes.csv', 'incidentes.json', 'index.html'],
-      );
+      assert.deepEqual(readdirSync(join(assets, 'datos')).sort(), ['incidentes.csv', 'incidentes.json', 'index.html']);
     });
 
     await t.test('validate:dist accepts the built output and rejects leaked data or a missing build', async () => {
@@ -1015,7 +1141,8 @@ test('the built site serves the open data exports as static assets on workerd', 
       cpSync(join(dir, 'config'), join(copy, 'config'), { recursive: true });
       cpSync(assets, join(copy, ASSETS_DIR), { recursive: true });
       const builtFile = (file) => join(copy, ASSETS_DIR, file);
-      const reportOf = (file, rule) => new RegExp(`^${escapeRegExp(`${ASSETS_DIR}/${file}`)}:\\d+: \\[${rule}\\] `, 'm');
+      const reportOf = (file, rule) =>
+        new RegExp(`^${escapeRegExp(`${ASSETS_DIR}/${file}`)}:\\d+: \\[${rule}\\] `, 'm');
       const withLeak = async (file, text) => {
         const original = existsSync(builtFile(file)) ? readFileSync(builtFile(file)) : null;
         appendFileSync(builtFile(file), text);
@@ -1052,7 +1179,10 @@ test('the built site serves the open data exports as static assets on workerd', 
       cpSync(join(dir, 'config'), join(unbuilt, 'config'), { recursive: true });
       const missing = await runValidateDist(unbuilt);
       assert.equal(missing.status, 1, missing.output);
-      assert.ok(missing.stderr.includes(ASSETS_DIR), `Expected the error to name the missing directory:\n${missing.output}`);
+      assert.ok(
+        missing.stderr.includes(ASSETS_DIR),
+        `Expected the error to name the missing directory:\n${missing.output}`,
+      );
 
       const typo = await run(process.execPath, [VALIDATE_SCRIPT, '--dits'], dir);
       assert.equal(typo.status, 1, `Expected an unknown argument to fail:\n${typo.output}`);

@@ -143,7 +143,11 @@ function isConsumerEmail(address: string): boolean {
   if (count < 2) return false;
   const secondLast = labels[count - 2] ?? '';
   if (CONSUMER_EMAIL_PROVIDERS.has(secondLast)) return true;
-  if (count >= 3 && (secondLast === 'co' || secondLast === 'com') && CONSUMER_EMAIL_PROVIDERS.has(labels[count - 3] ?? '')) {
+  if (
+    count >= 3 &&
+    (secondLast === 'co' || secondLast === 'com') &&
+    CONSUMER_EMAIL_PROVIDERS.has(labels[count - 3] ?? '')
+  ) {
     return true;
   }
   return false;
@@ -210,22 +214,18 @@ function findBlockedHosts(text: string): Hit[] {
 }
 
 function findDumpTraces(text: string): Hit[] {
-  const hexStrings = [...text.matchAll(HEX_STRING)].map(
-    (found): Hit => ({
-      rule: 'hex-string',
-      index: found.index,
-      match: found[0],
-      message: `"${found[0]}" is a ${found[0].length}-character hex string that looks like a hash or key from a dump`,
-    }),
-  );
-  const bcryptHashes = [...text.matchAll(BCRYPT_PREFIX)].map(
-    (found): Hit => ({
-      rule: 'bcrypt-hash',
-      index: found.index,
-      match: found[0],
-      message: `"${found[0]}" is a bcrypt hash prefix`,
-    }),
-  );
+  const hexStrings = [...text.matchAll(HEX_STRING)].map((found): Hit => ({
+    rule: 'hex-string',
+    index: found.index,
+    match: found[0],
+    message: `"${found[0]}" is a ${found[0].length}-character hex string that looks like a hash or key from a dump`,
+  }));
+  const bcryptHashes = [...text.matchAll(BCRYPT_PREFIX)].map((found): Hit => ({
+    rule: 'bcrypt-hash',
+    index: found.index,
+    match: found[0],
+    message: `"${found[0]}" is a bcrypt hash prefix`,
+  }));
   return [...hexStrings, ...bcryptHashes];
 }
 
@@ -249,7 +249,13 @@ export function scanText(filePath: string, content: string, allowlist: readonly 
   return [...findCedulas(text), ...findEmails(text), ...findBlockedHosts(text), ...findDumpTraces(text)]
     .filter((hit) => hit.neverAllowed || !allowed.has(hit.match))
     .sort((a, b) => a.index - b.index)
-    .map((hit) => ({ file: filePath, line: lineAt(hit.index), rule: hit.rule, match: hit.match, message: hit.message }));
+    .map((hit) => ({
+      file: filePath,
+      line: lineAt(hit.index),
+      rule: hit.rule,
+      match: hit.match,
+      message: hit.message,
+    }));
 }
 
 /**

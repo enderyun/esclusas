@@ -29,7 +29,9 @@
 
   /** The logo of the row that links to a page. The clicked link wins when several rows do. */
   const logoOf = (/** @type {string | null} */ pathname) => {
-    const links = [...document.querySelectorAll('main :is(article, tr) a')].filter((link) => link.getAttribute('href') === pathname);
+    const links = [...document.querySelectorAll('main :is(article, tr) a')].filter(
+      (link) => link.getAttribute('href') === pathname,
+    );
     const link = clicked && links.includes(clicked) ? clicked : links[0];
     const logo = link?.closest('article, tr')?.querySelector('.entity-logo');
     return logo && isInView(logo) ? logo : null;
@@ -43,7 +45,10 @@
 
   const travel = (/** @type {string | null} */ pathname, /** @type {ViewTransition | null} */ transition) => {
     if (!transition) return;
-    for (const [element, name] of /** @type {const} */ ([[logoOf(pathname), 'entity-logo'], [homeMark(), 'brand-mark']])) {
+    for (const [element, name] of /** @type {const} */ ([
+      [logoOf(pathname), 'entity-logo'],
+      [homeMark(), 'brand-mark'],
+    ])) {
       if (!(element instanceof HTMLElement || element instanceof SVGElement)) continue;
       element.style.viewTransitionName = name;
       // The page may come back from the cache of the browser: it must not keep the name.

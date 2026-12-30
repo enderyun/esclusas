@@ -80,10 +80,7 @@ const text = () =>
     .trim()
     .min(1, 'Expected non-empty text')
     .refine((value) => value === value.normalize('NFC'), 'Expected NFC-normalized text')
-    .refine(
-      (value) => !FORBIDDEN_TEXT_CHARS.test(value),
-      'Unexpected control, zero-width, or bidirectional character',
-    );
+    .refine((value) => !FORBIDDEN_TEXT_CHARS.test(value), 'Unexpected control, zero-width, or bidirectional character');
 
 /** Text that fills a single spreadsheet cell in the CSV export: it must not start a formula. */
 const shortText = () =>
@@ -91,9 +88,7 @@ const shortText = () =>
 
 const isoDate = z.iso.date('Expected a valid YYYY-MM-DD calendar date');
 
-const slug = z
-  .string()
-  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Expected a lowercase slug with single hyphens');
+const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Expected a lowercase slug with single hyphens');
 
 /** Returns the reason `value` is not an acceptable public URL, or undefined when it is. */
 export function publicUrlProblem(value: string, protocols: readonly string[]): string | undefined {
@@ -183,7 +178,11 @@ function archiveUrlProblem(value: string): string | undefined {
     if (archivedUrl.port !== '') {
       return 'Wayback archived URL must not specify a port';
     }
-    if (!PUBLIC_HOSTNAME.test(archivedUrl.hostname) || archivedUrl.hostname === 'localhost' || archivedUrl.hostname.endsWith('.localhost')) {
+    if (
+      !PUBLIC_HOSTNAME.test(archivedUrl.hostname) ||
+      archivedUrl.hostname === 'localhost' ||
+      archivedUrl.hostname.endsWith('.localhost')
+    ) {
       return 'Wayback archived URL host must be a public domain name';
     }
     const blockedTarget = findBlockedDomain(archivedUrl.hostname);

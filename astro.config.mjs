@@ -9,11 +9,7 @@ const SITE_URL = 'https://esclusas.org';
 const VIRTUAL_LOGOS_ID = 'virtual:esclusas-logos';
 const RESOLVED_VIRTUAL_LOGOS_ID = `\0${VIRTUAL_LOGOS_ID}`;
 const LOGO_PRIORITY = ['avif', 'webp', 'svg', 'png'];
-const PLACEHOLDER_LOGOS = new Set([
-  'entidad-publica.svg',
-  'entidad-privada.svg',
-  'entidad-multinacional.svg',
-]);
+const PLACEHOLDER_LOGOS = new Set(['entidad-publica.svg', 'entidad-privada.svg', 'entidad-multinacional.svg']);
 
 let sitemapLastmod;
 
@@ -37,12 +33,10 @@ function esclusasEntityLogosPlugin() {
       const ext = file.slice(dot + 1).toLowerCase();
       if (LOGO_PRIORITY.includes(ext)) ids.add(file.slice(0, dot));
     }
-    const entries = [...ids]
-      .sort()
-      .flatMap((id) => {
-        const ext = LOGO_PRIORITY.find((candidate) => files.has(`${id}.${candidate}`));
-        return ext ? [[id, `/logos/${id}.${ext}`]] : [];
-      });
+    const entries = [...ids].sort().flatMap((id) => {
+      const ext = LOGO_PRIORITY.find((candidate) => files.has(`${id}.${candidate}`));
+      return ext ? [[id, `/logos/${id}.${ext}`]] : [];
+    });
     return Object.fromEntries(entries);
   };
 
@@ -79,7 +73,11 @@ function esclusasOgImagesPlugin() {
     load(id) {
       if (id !== `\0${VIRTUAL_OG_ID}`) return null;
       const dir = join(publicDir, 'og');
-      const files = existsSync(dir) ? readdirSync(dir).filter((file) => file.endsWith('.png')).sort() : [];
+      const files = existsSync(dir)
+        ? readdirSync(dir)
+            .filter((file) => file.endsWith('.png'))
+            .sort()
+        : [];
       return `export const OG_IMAGE_FILES = Object.freeze(${JSON.stringify(files)});\n`;
     },
   };

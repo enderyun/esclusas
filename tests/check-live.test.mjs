@@ -25,7 +25,9 @@ const ARTIFACT_DIR = join(REPO_ROOT, 'test-results', 'live');
 const STRICT_ORIGIN = 'https://example.org';
 
 // A faithful deployment serves the policy that public/_headers declares.
-const CSP = /^\s+Content-Security-Policy:\s*(.+)$/m.exec(readFileSync(join(REPO_ROOT, 'public', '_headers'), 'utf-8'))[1];
+const CSP = /^\s+Content-Security-Policy:\s*(.+)$/m.exec(
+  readFileSync(join(REPO_ROOT, 'public', '_headers'), 'utf-8'),
+)[1];
 const SECURITY_HEADERS = {
   'content-security-policy': CSP,
   'x-frame-options': 'DENY',
@@ -36,7 +38,16 @@ const SECURITY_HEADERS = {
   'cross-origin-opener-policy': 'same-origin',
   'cross-origin-resource-policy': 'same-origin',
 };
-const HTML_ROUTES = ['/', '/entidades/', '/incidentes/', '/datos/', '/criterios/', '/declaracion/', '/que-hacer/', '/sectores/'];
+const HTML_ROUTES = [
+  '/',
+  '/entidades/',
+  '/incidentes/',
+  '/datos/',
+  '/criterios/',
+  '/declaracion/',
+  '/que-hacer/',
+  '/sectores/',
+];
 const DATA_ROUTES = ['/datos/incidentes.json', '/datos/incidentes.csv', '/rss.xml', '/actualizaciones.xml'];
 const NOT_FOUND = '/ruta-inexistente-esclusas-check/';
 const ALL_CHECKS = [
@@ -84,12 +95,18 @@ function productionResponse(path) {
   }
   switch (path) {
     case '/datos/incidentes.json':
-      return data('application/json; charset=utf-8', JSON.stringify({ esquema: 'esclusas/incidentes@1', total: 0, incidentes: [] }));
+      return data(
+        'application/json; charset=utf-8',
+        JSON.stringify({ esquema: 'esclusas/incidentes@1', total: 0, incidentes: [] }),
+      );
     case '/datos/incidentes.csv':
       return data('text/csv; charset=utf-8', '\uFEFFid,url,entidad_id\r\n');
     case '/rss.xml':
     case '/actualizaciones.xml':
-      return data('application/rss+xml; charset=utf-8', '<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel></channel></rss>');
+      return data(
+        'application/rss+xml; charset=utf-8',
+        '<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel></channel></rss>',
+      );
     case '/speculation-rules.json':
       return {
         status: 200,
@@ -180,7 +197,10 @@ test('a faithful deployment passes every check, and a loopback target gets no Or
     assert.deepEqual(passedChecks(result.stdout), ALL_CHECKS);
     assert.deepEqual(failedChecks(result.stdout), []);
     assert.deepEqual(new Set(site.requests.map((request) => request.path)), new Set(ALL_CHECKS));
-    assert.deepEqual(site.requests.filter((request) => request.origin !== undefined), []);
+    assert.deepEqual(
+      site.requests.filter((request) => request.origin !== undefined),
+      [],
+    );
   } finally {
     await site.close();
   }
@@ -204,7 +224,8 @@ test('each broken contract fails the check that owns it, and only that check', a
         ...response,
         headers: { ...response.headers, 'content-security-policy': `script-src 'unsafe-inline'; ${CSP}` },
       }),
-      problem: /content-security-policy: script-src is "'unsafe-inline'", expected "'self'"[\s\S]*duplicate directive script-src/,
+      problem:
+        /content-security-policy: script-src is "'unsafe-inline'", expected "'self'"[\s\S]*duplicate directive script-src/,
     },
     {
       name: 'HSTS asks for preload',
@@ -220,7 +241,10 @@ test('each broken contract fails the check that owns it, and only that check', a
       path: '/incidentes/',
       mutate: (response) => ({
         ...response,
-        headers: { ...response.headers, 'permissions-policy': 'camera=(), microphone=(), geolocation=(), interest-cohort=()' },
+        headers: {
+          ...response.headers,
+          'permissions-policy': 'camera=(), microphone=(), geolocation=(), interest-cohort=()',
+        },
       }),
       problem: /permissions-policy must not include interest-cohort/,
     },
@@ -245,13 +269,19 @@ test('each broken contract fails the check that owns it, and only that check', a
     {
       name: 'CORP blocks cross-origin reads on the JSON export',
       path: '/datos/incidentes.json',
-      mutate: (response) => ({ ...response, headers: { ...response.headers, 'cross-origin-resource-policy': 'same-origin' } }),
+      mutate: (response) => ({
+        ...response,
+        headers: { ...response.headers, 'cross-origin-resource-policy': 'same-origin' },
+      }),
       problem: /cross-origin-resource-policy must be "cross-origin", got "same-origin"/,
     },
     {
       name: 'CORP blocks cross-origin embeds on /og-image.png',
       path: '/og-image.png',
-      mutate: (response) => ({ ...response, headers: { ...response.headers, 'cross-origin-resource-policy': 'same-origin' } }),
+      mutate: (response) => ({
+        ...response,
+        headers: { ...response.headers, 'cross-origin-resource-policy': 'same-origin' },
+      }),
       problem: /cross-origin-resource-policy must be "cross-origin", got "same-origin"/,
     },
     {
@@ -274,20 +304,30 @@ test('each broken contract fails the check that owns it, and only that check', a
     {
       name: 'Speculation-Rules leaks onto robots.txt',
       path: '/robots.txt',
-      mutate: (response) => ({ ...response, headers: { ...response.headers, 'speculation-rules': '"/speculation-rules.json"' } }),
+      mutate: (response) => ({
+        ...response,
+        headers: { ...response.headers, 'speculation-rules': '"/speculation-rules.json"' },
+      }),
       problem: /speculation-rules must be absent/,
     },
     {
       name: 'the 404 page is indexable',
       path: NOT_FOUND,
-      mutate: (response) => ({ ...response, body: response.body.replace('<meta name="robots" content="noindex">', '') }),
+      mutate: (response) => ({
+        ...response,
+        body: response.body.replace('<meta name="robots" content="noindex">', ''),
+      }),
       problem: /body must contain "noindex"/,
     },
     {
       name: 'the JSON export breaks its schema',
       path: '/datos/incidentes.json',
-      mutate: (response) => ({ ...response, body: JSON.stringify({ esquema: 'esclusas/incidentes@2', incidentes: {} }) }),
-      problem: /esquema must be "esclusas\/incidentes@1", got "esclusas\/incidentes@2"[\s\S]*incidentes must be an array/,
+      mutate: (response) => ({
+        ...response,
+        body: JSON.stringify({ esquema: 'esclusas/incidentes@2', incidentes: {} }),
+      }),
+      problem:
+        /esquema must be "esclusas\/incidentes@1", got "esclusas\/incidentes@2"[\s\S]*incidentes must be an array/,
     },
     {
       name: 'the CSV export loses its byte order mark',
@@ -360,10 +400,21 @@ test('--strict-cors-origin sends the Origin header on loopback and catches a ref
 test('the command line fails closed on bad arguments, before any request, and on an unreachable site', async () => {
   const site = await startSite();
   try {
-    for (const args of [[], ['--verbose', site.origin], [site.origin, site.origin], ['ftp://example.org'], ['esclusas.org'], [`${site.origin}/datos/`]]) {
+    for (const args of [
+      [],
+      ['--verbose', site.origin],
+      [site.origin, site.origin],
+      ['ftp://example.org'],
+      ['esclusas.org'],
+      [`${site.origin}/datos/`],
+    ]) {
       const result = await checkLive(args);
       assert.equal(result.status, 1, `${JSON.stringify(args)}: expected exit 1:\n${result.output}`);
-      assert.match(result.stderr, /^usage: bun run check:live <base URL> \[--strict-cors-origin\]$/m, JSON.stringify(args));
+      assert.match(
+        result.stderr,
+        /^usage: bun run check:live <base URL> \[--strict-cors-origin\]$/m,
+        JSON.stringify(args),
+      );
     }
     assert.deepEqual(site.requests, [], 'Expected no request after an argument error');
   } finally {
@@ -381,14 +432,25 @@ test('the deploy workflow waits for a new route to reach the edge, and still fai
   const step = workflow.jobs.deploy.steps.find(({ name }) => name === 'Verify the live site');
   const dir = mkdtempSync(join(tmpdir(), 'esclusas-deploy-step-'));
   // The step runs as written, with the real check and without the real waits.
-  writeFileSync(join(dir, 'bun'), `#!/bin/sh\n[ "$1 $2" = "run check:live" ] && shift 2 && exec "${process.execPath}" "${CHECK_LIVE}" "$@"\n`, { mode: 0o755 });
+  writeFileSync(
+    join(dir, 'bun'),
+    `#!/bin/sh\n[ "$1 $2" = "run check:live" ] && shift 2 && exec "${process.execPath}" "${CHECK_LIVE}" "$@"\n`,
+    { mode: 0o755 },
+  );
   writeFileSync(join(dir, 'sleep'), '#!/bin/sh\n', { mode: 0o755 });
   const runStep = (site) =>
-    run('bash', ['-e', '-c', step.run], { cwd: REPO_ROOT, env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, SITE_URL: site.origin } });
+    run('bash', ['-e', '-c', step.run], {
+      cwd: REPO_ROOT,
+      env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, SITE_URL: site.origin },
+    });
 
   let missing = 2;
-  const settling = await startSite((path, response) => (path === '/que-hacer/' && missing-- > 0 ? productionResponse(NOT_FOUND) : response));
-  const broken = await startSite((path, response) => (path === '/que-hacer/' ? productionResponse(NOT_FOUND) : response));
+  const settling = await startSite((path, response) =>
+    path === '/que-hacer/' && missing-- > 0 ? productionResponse(NOT_FOUND) : response,
+  );
+  const broken = await startSite((path, response) =>
+    path === '/que-hacer/' ? productionResponse(NOT_FOUND) : response,
+  );
   try {
     const recovered = await runStep(settling);
     assert.equal(recovered.status, 0, recovered.output);
@@ -418,7 +480,15 @@ function freePort() {
 
 /** Copies the site with the records of the repository into `dir`. */
 function populateWorkspace(dir) {
-  for (const entry of ['package.json', 'tsconfig.json', 'astro.config.mjs', 'cloudflare.config.ts', 'public', 'src', 'config']) {
+  for (const entry of [
+    'package.json',
+    'tsconfig.json',
+    'astro.config.mjs',
+    'cloudflare.config.ts',
+    'public',
+    'src',
+    'config',
+  ]) {
     cpSync(join(REPO_ROOT, entry), join(dir, entry), { recursive: true });
   }
   // One symlink per package keeps Astro's content cache (node_modules/.astro) private to the workspace.
@@ -458,8 +528,14 @@ test('the real build served by astro preview passes the live check, with and wit
     assert.deepEqual(passedChecks(strict.stdout), ALL_CHECKS);
 
     mkdirSync(ARTIFACT_DIR, { recursive: true });
-    const evidence = [`$ bun run check:live <base>\n${plain.output}`, `$ bun run check:live <base> --strict-cors-origin\n${strict.output}`];
-    writeFileSync(join(ARTIFACT_DIR, 'check-live.txt'), `${evidence.join('\n').replaceAll(baseUrl, '<base>').trimEnd()}\n`);
+    const evidence = [
+      `$ bun run check:live <base>\n${plain.output}`,
+      `$ bun run check:live <base> --strict-cors-origin\n${strict.output}`,
+    ];
+    writeFileSync(
+      join(ARTIFACT_DIR, 'check-live.txt'),
+      `${evidence.join('\n').replaceAll(baseUrl, '<base>').trimEnd()}\n`,
+    );
   } finally {
     stopped = await astro(['preview', 'stop']);
     rmSync(dir, { recursive: true, force: true });

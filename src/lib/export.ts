@@ -220,7 +220,9 @@ export function buildRssData(
   const latest = latestRevision(incidentes);
   // toUTCString() gives "Wed, 20 May 2026 17:00:00 GMT": its date part is also the date in Panama.
   const lastBuildDate =
-    latest === null ? '' : `<lastBuildDate>${panamaNoon(latest).toUTCString().slice(0, 16)} 12:00:00 -0500</lastBuildDate>`;
+    latest === null
+      ? ''
+      : `<lastBuildDate>${panamaNoon(latest).toUTCString().slice(0, 16)} 12:00:00 -0500</lastBuildDate>`;
 
   return {
     title: 'Esclusas: filtraciones de datos en Panamá',
@@ -267,7 +269,11 @@ export function buildUpdatesRssData(
   const { site, customData } = buildRssData(entidades, incidentes, options);
   const updates = resolveIncidents(entidades, incidentes, options).flatMap(({ incidente, entidad, url }) => {
     const name = entidad.siglas || entidad.nombre;
-    const entriesOf = (kind: 'evento' | 'correccion', label: string, entries: readonly { fecha: string; descripcion: string }[]) => {
+    const entriesOf = (
+      kind: 'evento' | 'correccion',
+      label: string,
+      entries: readonly { fecha: string; descripcion: string }[],
+    ) => {
       const anchors = datedAnchors(kind, entries);
       return entries.map(({ fecha, descripcion }, index) => ({
         fecha,

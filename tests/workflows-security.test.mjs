@@ -50,7 +50,9 @@ function expressionsOf(value, key) {
 
 /** The secrets that `value` reads, by name; a reference without a plain name is listed as "secrets". */
 function secretsReadBy(value) {
-  return expressionsOf(value).flatMap((text) => [...text.matchAll(SECRETS_CONTEXT)].map((match) => match[1] ?? 'secrets'));
+  return expressionsOf(value).flatMap((text) =>
+    [...text.matchAll(SECRETS_CONTEXT)].map((match) => match[1] ?? 'secrets'),
+  );
 }
 
 const stepsOf = (workflow) => Object.values(workflow.jobs).flatMap((job) => job.steps ?? []);
@@ -59,11 +61,16 @@ const sorted = (list) => [...list].sort();
 test('every action is pinned to a full commit SHA, jobs keep the top-level permissions, and nothing runs on pull_request_target', () => {
   for (const file of WORKFLOW_FILES) {
     const { workflow } = load(file);
-    assert.ok(!triggersOf(workflow).includes('pull_request_target'), `${file}: pull_request_target runs with secrets on untrusted code`);
+    assert.ok(
+      !triggersOf(workflow).includes('pull_request_target'),
+      `${file}: pull_request_target runs with secrets on untrusted code`,
+    );
 
     const references = Object.entries(workflow.jobs).flatMap(([name, job]) => [
       ...(job.uses ? [{ where: name, uses: job.uses }] : []),
-      ...(job.steps ?? []).filter((step) => step.uses).map((step) => ({ where: `${name}: ${step.name}`, uses: step.uses })),
+      ...(job.steps ?? [])
+        .filter((step) => step.uses)
+        .map((step) => ({ where: `${name}: ${step.name}`, uses: step.uses })),
     ]);
     assert.ok(references.length > 0, `${file}: expected at least one action`);
     for (const { where, uses } of references) {
@@ -118,7 +125,11 @@ test('deploy.yml deploys main only, from a build job without secrets to the prod
   assert.equal(build.environment, undefined);
   const upload = build.steps.find((step) => step.uses?.startsWith('actions/upload-artifact@'));
   assert.equal(upload?.with?.path, '.cloudflare/output/v1');
-  assert.equal(upload?.with?.['include-hidden-files'], true, 'The .cloudflare directory is hidden: upload-artifact skips it by default');
+  assert.equal(
+    upload?.with?.['include-hidden-files'],
+    true,
+    'The .cloudflare directory is hidden: upload-artifact skips it by default',
+  );
 
   const deploy = workflow.jobs.deploy;
   assert.deepEqual([deploy.needs].flat(), ['build-and-verify']);
@@ -128,15 +139,24 @@ test('deploy.yml deploys main only, from a build job without secrets to the prod
   assert.doesNotMatch(text, ACCOUNT_ID, 'The Cloudflare account ID belongs in a secret, not in the workflow');
 });
 
-for (const file of ['links.yml', 'candidates.yml']) test(`${file} runs on a schedule, reads the code, writes issues only, scopes issue lookup to github-actions, and reads no secret`, () => {
-  const { workflow } = load(file);
-  assert.deepEqual(workflow.permissions, { contents: 'read', issues: 'write' });
-  assert.deepEqual(sorted(triggersOf(workflow)), ['schedule', 'workflow_dispatch']);
-  assert.deepEqual(secretsReadBy(workflow), []);
+for (const file of ['links.yml', 'candidates.yml'])
+  test(`${file} runs on a schedule, reads the code, writes issues only, scopes issue lookup to github-actions, and reads no secret`, () => {
+    const { workflow } = load(file);
+    assert.deepEqual(workflow.permissions, { contents: 'read', issues: 'write' });
+    assert.deepEqual(sorted(triggersOf(workflow)), ['schedule', 'workflow_dispatch']);
+    assert.deepEqual(secretsReadBy(workflow), []);
 
-  const issueStep = stepsOf(workflow).find((step) => (step.run ?? '').includes('gh issue list'));
-  assert.ok(issueStep, 'Expected a step that looks up the tracking issue with gh issue list');
-  assert.match(issueStep.run, /--app\s+github-actions/, 'Issue lookup must filter by --app github-actions on public repos');
-  assert.match(issueStep.run, /\.author\.is_bot\s*==\s*true/, 'Issue lookup jq filter must verify author.is_bot');
-  assert.match(issueStep.run, /\.author\.login\s*==\s*"app\/github-actions"/, 'Issue lookup jq filter must verify app/github-actions author');
-});
+    const issueStep = stepsOf(workflow).find((step) => (step.run ?? '').includes('gh issue list'));
+    assert.ok(issueStep, 'Expected a step that looks up the tracking issue with gh issue list');
+    assert.match(
+      issueStep.run,
+      /--app\s+github-actions/,
+      'Issue lookup must filter by --app github-actions on public repos',
+    );
+    assert.match(issueStep.run, /\.author\.is_bot\s*==\s*true/, 'Issue lookup jq filter must verify author.is_bot');
+    assert.match(
+      issueStep.run,
+      /\.author\.login\s*==\s*"app\/github-actions"/,
+      'Issue lookup jq filter must verify app/github-actions author',
+    );
+  });

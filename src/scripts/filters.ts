@@ -405,7 +405,9 @@ function initEntityFilters(): void {
   type Dimension = keyof typeof tests;
   type Values = Record<Dimension, string>;
   const matchesFilters = (row: Row, values: Values) =>
-    (Object.keys(tests) as Dimension[]).every((dimension) => !values[dimension] || tests[dimension](row, values[dimension]));
+    (Object.keys(tests) as Dimension[]).every(
+      (dimension) => !values[dimension] || tests[dimension](row, values[dimension]),
+    );
 
   const syncCounts = (values: Values) => {
     const countWith = (dimension: Dimension, value: string) =>

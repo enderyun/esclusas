@@ -12,7 +12,17 @@
     transition: background-size 0.32s var(--ease-out);
   }
 
-  :is(.copy-button, .jump a, .filter-toggle, .filter-select-wrap select, .archive-link, .mobile-menu-trigger, .help-tip-trigger, .chip, .my-clear) {
+  :is(
+    .copy-button,
+    .jump a,
+    .filter-toggle,
+    .filter-select-wrap select,
+    .archive-link,
+    .mobile-menu-trigger,
+    .help-tip-trigger,
+    .chip,
+    .my-clear
+  ) {
     transition:
       background-color 0.18s,
       border-color 0.18s,
@@ -62,7 +72,16 @@
       color: var(--navy);
     }
 
-    :is(.copy-button, .jump a, .filter-toggle, .filter-select-wrap select, .archive-link, .help-tip-trigger, .chip, .my-clear):hover {
+    :is(
+      .copy-button,
+      .jump a,
+      .filter-toggle,
+      .filter-select-wrap select,
+      .archive-link,
+      .help-tip-trigger,
+      .chip,
+      .my-clear
+    ):hover {
       border-color: var(--navy);
       background-color: var(--tint-strong);
       color: var(--navy);

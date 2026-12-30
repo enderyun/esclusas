@@ -62,8 +62,12 @@ async function startServer(handler) {
   };
 }
 
-const target = (url) => ({ url, references: [{ incidentId: '2026-01-prueba', title: 'Nota de prueba', kind: 'source' }] });
-const methodsFor = (server, path) => server.requests.filter((request) => request.url === path).map((request) => request.method);
+const target = (url) => ({
+  url,
+  references: [{ incidentId: '2026-01-prueba', title: 'Nota de prueba', kind: 'source' }],
+});
+const methodsFor = (server, path) =>
+  server.requests.filter((request) => request.url === path).map((request) => request.method);
 
 test('HEAD comes first, GET only after 405 or 501, and every answer is ok, blocked, or broken', async () => {
   let bodyDropped;
@@ -135,7 +139,13 @@ test('HEAD comes first, GET only after 405 or 501, and every answer is ok, block
     '/server-error': { status: 'broken', httpStatus: 500, method: 'HEAD', redirects: 0, reason: 'HTTP 500' },
     '/loop-a': { status: 'broken', httpStatus: 302, method: 'HEAD', redirects: 1, reason: 'redirect loop' },
     '/chain/0': { status: 'broken', httpStatus: 302, method: 'HEAD', redirects: 5, reason: 'more than 5 redirects' },
-    '/bad-redirect': { status: 'broken', httpStatus: 302, method: 'HEAD', redirects: 0, reason: 'invalid redirect target' },
+    '/bad-redirect': {
+      status: 'broken',
+      httpStatus: 302,
+      method: 'HEAD',
+      redirects: 0,
+      reason: 'invalid redirect target',
+    },
     '/slow': { status: 'broken', httpStatus: null, method: 'HEAD', redirects: 0, reason: 'timeout after 300 ms' },
   };
 
@@ -161,11 +171,19 @@ test('HEAD comes first, GET only after 405 or 501, and every answer is ok, block
     assert.deepEqual(methodsFor(site, '/not-found'), ['HEAD']);
     assert.deepEqual(methodsFor(site, '/head-not-allowed'), ['HEAD', 'GET']);
     assert.deepEqual(methodsFor(site, '/head-not-implemented'), ['HEAD', 'GET']);
-    assert.deepEqual(methodsFor(site, '/chain/6'), ['HEAD'], 'Expected /chain/6 to be reached by the five redirect chain only');
+    assert.deepEqual(
+      methodsFor(site, '/chain/6'),
+      ['HEAD'],
+      'Expected /chain/6 to be reached by the five redirect chain only',
+    );
     assert.deepEqual(methodsFor(site, '/chain/0'), ['HEAD']);
 
     const timeout = new Promise((done) => setTimeout(() => done('still open'), 2_000));
-    assert.equal(await Promise.race([droppedBody, timeout]), true, 'Expected the GET body to be dropped before it ended');
+    assert.equal(
+      await Promise.race([droppedBody, timeout]),
+      true,
+      'Expected the GET body to be dropped before it ended',
+    );
 
     for (const request of site.requests) {
       assert.equal(request.userAgent, USER_AGENT, `${request.method} ${request.url}: expected the honest user agent`);
@@ -390,23 +408,26 @@ test('the command line checks the records, writes the Markdown and JSON reports,
     );
 
     // Every HTTP request went to the local proxy, once per unique URL and hop, honestly identified.
-    assert.deepEqual(
-      proxy.requests.map((request) => `${request.method} ${request.url}`).sort(),
-      [
-        'HEAD http://diario-nuevo.example.org/nota-nueva',
-        'HEAD http://diario-viejo.example.org/nota-movida',
-        'HEAD http://diario.example.org/nota-vigente',
-        'HEAD http://gobierno.example.org/comunicado-retirado',
-        'HEAD http://revista.example.org/nota-protegida',
-      ],
-    );
+    assert.deepEqual(proxy.requests.map((request) => `${request.method} ${request.url}`).sort(), [
+      'HEAD http://diario-nuevo.example.org/nota-nueva',
+      'HEAD http://diario-viejo.example.org/nota-movida',
+      'HEAD http://diario.example.org/nota-vigente',
+      'HEAD http://gobierno.example.org/comunicado-retirado',
+      'HEAD http://revista.example.org/nota-protegida',
+    ]);
     for (const request of proxy.requests) assert.equal(request.userAgent, USER_AGENT);
     assert.deepEqual(proxy.tunnels, ['web.archive.org:443']);
 
     const markdown = readFileSync(markdownPath, 'utf-8');
     assert.match(markdown, /\| 5 \| 2 \| 1 \| 0 \| 2 \| 4 \|/);
-    assert.match(markdown, /^\| `2026-02-filtracion-dos` \| source \| <http:\/\/gobierno\.example\.org\/comunicado-retirado> \| HTTP 404 \|$/m);
-    assert.match(markdown, /^\| `2026-01-filtracion-uno` \| archive \| <https:\/\/web\.archive\.org\/web\/20260105101010\/http:\/\/diario\.example\.org\/nota-vigente> \| network error/m);
+    assert.match(
+      markdown,
+      /^\| `2026-02-filtracion-dos` \| source \| <http:\/\/gobierno\.example\.org\/comunicado-retirado> \| HTTP 404 \|$/m,
+    );
+    assert.match(
+      markdown,
+      /^\| `2026-01-filtracion-uno` \| archive \| <https:\/\/web\.archive\.org\/web\/20260105101010\/http:\/\/diario\.example\.org\/nota-vigente> \| network error/m,
+    );
     assert.ok(!markdown.includes('revista.example.org'), 'Blocked links are counted, not listed as broken');
     assert.match(markdown, /\b0 unavailable sources have an active url_archivo snapshot\b/);
     assert.match(markdown, /\b1 link answered 403 or 429\b/);
@@ -426,8 +447,13 @@ test('the command line checks the records, writes the Markdown and JSON reports,
     assert.equal(strict.status, 1, `Expected --fail-on-broken to fail with broken links:\n${strict.output}`);
     assert.match(strict.stdout, /http:\/\/gobierno\.example\.org\/comunicado-retirado/);
 
-    writeIncident(join(healthy, 'src', 'content', 'incidentes'), '2026-01-filtracion-uno', [{ titulo: 'Nota vigente', url: vigente }]);
-    const clean = await checkLinksCli(['--fail-on-broken', '--format', 'markdown'], { cwd: healthy, proxy: proxy.origin });
+    writeIncident(join(healthy, 'src', 'content', 'incidentes'), '2026-01-filtracion-uno', [
+      { titulo: 'Nota vigente', url: vigente },
+    ]);
+    const clean = await checkLinksCli(['--fail-on-broken', '--format', 'markdown'], {
+      cwd: healthy,
+      proxy: proxy.origin,
+    });
     assert.equal(clean.status, 0, clean.output);
     assert.match(clean.stdout, /No broken links/);
     assert.doesNotMatch(clean.stdout, TYPOGRAPHIC_DASHES);
@@ -612,10 +638,7 @@ test('the CLI refuses redirects to IP literals, localhost, single labels, explic
     }
 
     // No request was ever sent for any disallowed redirect target.
-    assert.deepEqual(
-      proxy.requests.map((request) => request.url).sort(),
-      Object.keys(answers).sort(),
-    );
+    assert.deepEqual(proxy.requests.map((request) => request.url).sort(), Object.keys(answers).sort());
     assert.deepEqual(proxy.tunnels, []);
   } finally {
     await proxy.close();
@@ -833,10 +856,19 @@ test('unavailable sources backed by an ok url_archivo on every citing record are
     assert.match(markdown, /\| 13 \| 5 \| 1 \| 2 \| 5 \| 1 \|/);
     assert.match(markdown, /### Archived sources/);
     assert.match(markdown, /\b2 unavailable sources have an active url_archivo snapshot\b/);
-    assert.match(markdown, new RegExp(`^\\| \`2026-01-caso-uno\` \\| <${retiredWithArchive.replaceAll('/', '\\/')}> \\| HTTP 503 \\|$`, 'm'));
-    const brokenSection = markdown.slice(markdown.indexOf('### Broken links'), markdown.indexOf('### Archived sources'));
+    assert.match(
+      markdown,
+      new RegExp(`^\\| \`2026-01-caso-uno\` \\| <${retiredWithArchive.replaceAll('/', '\\/')}> \\| HTTP 503 \\|$`, 'm'),
+    );
+    const brokenSection = markdown.slice(
+      markdown.indexOf('### Broken links'),
+      markdown.indexOf('### Archived sources'),
+    );
     assert.ok(!brokenSection.includes(retiredWithArchive), 'Archived source must not appear in Broken links');
-    assert.ok(!brokenSection.includes(sharedAllArchived), 'Fully archived shared source must not appear in Broken links');
+    assert.ok(
+      !brokenSection.includes(sharedAllArchived),
+      'Fully archived shared source must not appear in Broken links',
+    );
     assert.ok(brokenSection.includes(sharedPartial), 'Partially archived shared source must appear in Broken links');
     assert.ok(brokenSection.includes(blockedArchiveSource), 'Source with blocked archive must appear in Broken links');
     assert.ok(brokenSection.includes(deadArchive), 'Broken archive must appear in Broken links');
@@ -940,16 +972,13 @@ test('ECONNREFUSED on archive hosts is classified as blocked, while regular host
     const archiveNotFound = `http://web.archive.org:${openPort}/web/20260101000000/https://example.org/missing`;
     const archiveDnsFail = `http://archive.ph:${openPort}/missing`;
 
-    const results = await checkLinks(
-      [archiveRefused, regularRefused, archiveNotFound, archiveDnsFail].map(target),
-      {
-        hostDelayMs: 0,
-        archiveHostDelayMs: 0,
-        timeoutMs: 2_000,
-        allowPrivateTargets: true,
-        lookup,
-      },
-    );
+    const results = await checkLinks([archiveRefused, regularRefused, archiveNotFound, archiveDnsFail].map(target), {
+      hostDelayMs: 0,
+      archiveHostDelayMs: 0,
+      timeoutMs: 2_000,
+      allowPrivateTargets: true,
+      lookup,
+    });
 
     const byUrl = new Map(results.map((result) => [result.url, result]));
     assert.equal(byUrl.get(archiveRefused).status, 'blocked');
@@ -974,7 +1003,8 @@ test('a timeout on an archive host is blocked and vouches for no source, while o
   const server = await startServer((req, res) => {
     // Paths under /hang never get an answer: only the timeout of the checker ends them.
     if (req.url.includes('/hang')) return;
-    if (req.url === '/moved') return res.writeHead(302, { location: `http://diario.example.org:${port}/hang/moved` }).end();
+    if (req.url === '/moved')
+      return res.writeHead(302, { location: `http://diario.example.org:${port}/hang/moved` }).end();
     res.writeHead(404).end();
   });
   const port = new URL(server.origin).port;
@@ -1008,12 +1038,19 @@ test('a timeout on an archive host is blocked and vouches for no source, while o
       [slowSource]: { status: 'broken', httpStatus: null, reason: 'timeout after 300 ms' },
       [missingSource]: { status: 'broken', httpStatus: 404, reason: 'HTTP 404' },
     });
-    assert.deepEqual(methodsFor(server, new URL(slowArchive).pathname), ['HEAD'], 'Expected no second attempt after a timeout');
+    assert.deepEqual(
+      methodsFor(server, new URL(slowArchive).pathname),
+      ['HEAD'],
+      'Expected no second attempt after a timeout',
+    );
 
     // The workflow opens or closes the tracking issue on summary.broken alone.
     assert.equal(report.summary.broken, 4);
     assert.equal(report.summary.blocked, 1);
-    assert.ok(!formatMarkdown(report).includes(`<${slowArchive}>`), 'Expected the slow archive link out of the broken table');
+    assert.ok(
+      !formatMarkdown(report).includes(`<${slowArchive}>`),
+      'Expected the slow archive link out of the broken table',
+    );
   } finally {
     await server.close();
   }

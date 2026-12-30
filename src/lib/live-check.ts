@@ -11,7 +11,16 @@
 export const STRICT_CORS_ORIGIN = 'https://example.org';
 
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
-const HTML_ROUTES = ['/', '/entidades/', '/incidentes/', '/datos/', '/criterios/', '/declaracion/', '/que-hacer/', '/sectores/'];
+const HTML_ROUTES = [
+  '/',
+  '/entidades/',
+  '/incidentes/',
+  '/datos/',
+  '/criterios/',
+  '/declaracion/',
+  '/que-hacer/',
+  '/sectores/',
+];
 const JSON_SCHEMA_ID = 'esclusas/incidentes@1';
 const CSV_START = [0xef, 0xbb, 0xbf, ...new TextEncoder().encode('id,url,')];
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
@@ -69,7 +78,9 @@ function jsonExportProblems(body: Uint8Array): string[] {
   const { esquema, incidentes } = data as Record<string, unknown>;
   const problems: string[] = [];
   if (esquema !== JSON_SCHEMA_ID) {
-    problems.push(`esquema must be "${JSON_SCHEMA_ID}", got ${esquema === undefined ? 'none' : JSON.stringify(esquema)}`);
+    problems.push(
+      `esquema must be "${JSON_SCHEMA_ID}", got ${esquema === undefined ? 'none' : JSON.stringify(esquema)}`,
+    );
   }
   if (!Array.isArray(incidentes)) problems.push('incidentes must be an array');
   return problems;
@@ -118,16 +129,14 @@ function ogImageProblems(body: Uint8Array): string[] {
 
 // The order of the checks is the order of the report.
 const ROUTES: readonly RouteCheck[] = [
-  ...HTML_ROUTES.map(
-    (path): RouteCheck => ({
-      path,
-      status: [200],
-      contentType: 'text/html',
-      cors: 'none',
-      speculationRules: 'present',
-      securityHeaders: true,
-    }),
-  ),
+  ...HTML_ROUTES.map((path): RouteCheck => ({
+    path,
+    status: [200],
+    contentType: 'text/html',
+    cors: 'none',
+    speculationRules: 'present',
+    securityHeaders: true,
+  })),
   {
     path: '/datos/incidentes.json',
     status: [200],
@@ -146,17 +155,15 @@ const ROUTES: readonly RouteCheck[] = [
     securityHeaders: true,
     inspect: csvExportProblems,
   },
-  ...['/rss.xml', '/actualizaciones.xml'].map(
-    (path): RouteCheck => ({
-      path,
-      status: [200],
-      contentType: 'application/rss+xml',
-      cors: 'wildcard',
-      speculationRules: 'none',
-      securityHeaders: true,
-      inspect: bodyContains('<rss'),
-    }),
-  ),
+  ...['/rss.xml', '/actualizaciones.xml'].map((path): RouteCheck => ({
+    path,
+    status: [200],
+    contentType: 'application/rss+xml',
+    cors: 'wildcard',
+    speculationRules: 'none',
+    securityHeaders: true,
+    inspect: bodyContains('<rss'),
+  })),
   {
     path: '/speculation-rules.json',
     status: [200],
@@ -176,7 +183,13 @@ const ROUTES: readonly RouteCheck[] = [
     securityHeaders: true,
     inspect: ogImageProblems,
   },
-  { path: '/robots.txt', status: [200], speculationRules: 'none', securityHeaders: false, inspect: bodyContains('Sitemap:') },
+  {
+    path: '/robots.txt',
+    status: [200],
+    speculationRules: 'none',
+    securityHeaders: false,
+    inspect: bodyContains('Sitemap:'),
+  },
   {
     path: '/sitemap-index.xml',
     status: [200],
@@ -301,7 +314,8 @@ function securityHeaderProblems(
   ] as const;
   for (const [name, expected] of exact) {
     const value = headers.get(name);
-    if (value?.trim().toLowerCase() !== expected.toLowerCase()) problems.push(`${name} must be "${expected}", got ${describe(value)}`);
+    if (value?.trim().toLowerCase() !== expected.toLowerCase())
+      problems.push(`${name} must be "${expected}", got ${describe(value)}`);
   }
 
   const hsts = tokensOf(headers.get('strict-transport-security'), ';');
@@ -321,7 +335,8 @@ function securityHeaderProblems(
 
 function corsProblem(headers: Headers, expected: 'wildcard' | 'none'): string | undefined {
   const value = headers.get('access-control-allow-origin');
-  if (expected === 'none') return value === null ? undefined : `access-control-allow-origin must be absent, got "${value}"`;
+  if (expected === 'none')
+    return value === null ? undefined : `access-control-allow-origin must be absent, got "${value}"`;
   return value === '*' ? undefined : `access-control-allow-origin must be "*", got ${describe(value)}`;
 }
 

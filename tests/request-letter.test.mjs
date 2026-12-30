@@ -28,7 +28,12 @@ it('offers the letter only when the decree reaches the incident', () => {
 
 it('names the entity and the incident, and asks for the five points of article 37', () => {
   const letter = buildRequestLetter(incidente());
-  for (const text of ['en Autoridad Ficticia:', 'el 15 de marzo de 2026: "Filtración de expedientes"', 'artículos 24 y 25', 'artículo 37']) {
+  for (const text of [
+    'en Autoridad Ficticia:',
+    'el 15 de marzo de 2026: "Filtración de expedientes"',
+    'artículos 24 y 25',
+    'artículo 37',
+  ]) {
     assert.ok(letter.includes(text), `Expected "${text}"`);
   }
   assert.equal(letter.split('artículo 37')[1].match(/^\d\. /gm).length, 5);

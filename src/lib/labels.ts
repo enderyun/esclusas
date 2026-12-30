@@ -90,7 +90,12 @@ const LONG_DATE = /*#__PURE__*/ new Intl.DateTimeFormat('es-PA', { dateStyle: 'l
 /** "2026-03-09" becomes "9 de marzo de 2026". The date is read as UTC, so no time zone can shift the day. */
 export const formatDate = (isoDate: string): string => LONG_DATE.format(new Date(`${isoDate}T00:00:00Z`));
 
-const SHORT_DATE = /*#__PURE__*/ new Intl.DateTimeFormat('es-PA', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+const SHORT_DATE = /*#__PURE__*/ new Intl.DateTimeFormat('es-PA', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
 
 /** "2024-06-12" becomes "12 jun 2024", the compact date of the entity directory. */
 export const formatShortDate = (isoDate: string): string => SHORT_DATE.format(new Date(`${isoDate}T00:00:00Z`));

@@ -247,7 +247,9 @@ function initSearch(): void {
       indexPromise = (async () => {
         const init: RequestInit = {
           headers: { Accept: 'application/json' },
-          ...(typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal ? { signal: AbortSignal.timeout(10_000) } : {}),
+          ...(typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal
+            ? { signal: AbortSignal.timeout(10_000) }
+            : {}),
         };
         const res = await fetch('/datos/incidentes.json', init);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
