@@ -1,17 +1,21 @@
 name: validate
 
-# Runs on pull requests and on main without any secret. Never switch this
-# workflow to pull_request_target: it builds and runs code from the pull request.
+# Runs on pull requests and on main without any secret, and deploy.yml calls it
+# before publishing. Never switch this workflow to pull_request_target: it
+# builds and runs code from the pull request.
 on:
   pull_request:
   push:
     branches: [main]
+  workflow_call:
 
 permissions:
   contents: read
 
+# github.workflow is the caller: a push to main runs this workflow on its own and
+# from deploy.yml, and in one shared group each run would cancel the other.
 concurrency:
-  group: validate-${{ github.ref }}
+  group: ${{ github.workflow }}-checks-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

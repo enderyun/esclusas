@@ -13,6 +13,8 @@ import { parse } from 'yaml';
 const WORKFLOWS_DIR = join(resolve(import.meta.dirname, '..'), '.github', 'workflows');
 const WORKFLOW_FILES = ['validate.yml', 'deploy.yml', 'links.yml', 'candidates.yml'];
 const PINNED_ACTION = /^[^\s@]+@[0-9a-f]{40}$/;
+// GitHub reads a workflow of this repository from the commit that calls it, so it needs no pin.
+const CHECKS_WORKFLOW = './.github/workflows/validate.yml';
 const EXPRESSION = /\$\{\{([\s\S]*?)\}\}/g;
 // Any use of the secrets context in an expression: secrets.NAME, secrets['NAME'], or toJSON(secrets).
 const SECRETS_CONTEXT = /\bsecrets\b(?:\s*\.\s*([A-Za-z_][A-Za-z0-9_]*))?/g;
@@ -73,7 +75,7 @@ test('every action is pinned to a full commit SHA, jobs keep the top-level permi
         .map((step) => ({ where: `${name}: ${step.name}`, uses: step.uses })),
     ]);
     assert.ok(references.length > 0, `${file}: expected at least one action`);
-    for (const { where, uses } of references) {
+    for (const { where, uses } of references.filter(({ uses }) => uses !== CHECKS_WORKFLOW)) {
       assert.match(uses, PINNED_ACTION, `${file}: ${where} must pin a 40 character commit SHA`);
     }
 
@@ -86,10 +88,14 @@ test('every action is pinned to a full commit SHA, jobs keep the top-level permi
 test('validate.yml stays read only, reads no secret, and dry runs the Cloudflare deploy after the build checks', () => {
   const { workflow } = load('validate.yml');
   assert.deepEqual(workflow.permissions, { contents: 'read' });
-  assert.deepEqual(sorted(triggersOf(workflow)), ['pull_request', 'push']);
+  assert.deepEqual(sorted(triggersOf(workflow)), ['pull_request', 'push', 'workflow_call']);
   assert.deepEqual(secretsReadBy(workflow), []);
+  // Called from deploy.yml, github.ref is also main: without the caller in the group, each run would cancel the other.
+  assert.match(workflow.concurrency.group, /github\.workflow\b/);
 
   const runs = stepsOf(workflow).map((step) => step.run ?? '');
+  assert.ok(runs.includes('bun run test'), 'The deploy waits for this workflow because it runs the tests');
+  assert.ok(!JSON.stringify(workflow).includes('continue-on-error'), 'A failed check must fail the workflow');
   const dryRun = runs.findIndex((run) => run.includes('cf deploy --prebuilt --dry-run'));
   const validateDist = runs.findIndex((run) => run.includes('bun run validate:dist'));
   assert.ok(dryRun >= 0, 'Expected a step that runs cf deploy --prebuilt --dry-run');
@@ -118,7 +124,8 @@ test('deploy.yml deploys main only, from a build job without secrets to the prod
   ]);
   assert.deepEqual(workflow.permissions, { contents: 'read' });
   assert.equal(workflow.concurrency['cancel-in-progress'], false);
-  assert.deepEqual(sorted(Object.keys(workflow.jobs)), ['build-and-verify', 'deploy']);
+  assert.deepEqual(sorted(Object.keys(workflow.jobs)), ['build-and-verify', 'deploy', 'validate']);
+  assert.deepEqual(workflow.jobs.validate, { uses: CHECKS_WORKFLOW }, 'The checks run whole and receive no secret');
 
   const build = workflow.jobs['build-and-verify'];
   assert.deepEqual(secretsReadBy(build), [], 'build-and-verify runs the build and must not see any secret');
@@ -132,7 +139,8 @@ test('deploy.yml deploys main only, from a build job without secrets to the prod
   );
 
   const deploy = workflow.jobs.deploy;
-  assert.deepEqual([deploy.needs].flat(), ['build-and-verify']);
+  assert.deepEqual(sorted([deploy.needs].flat()), ['build-and-verify', 'validate']);
+  assert.equal(deploy.if, undefined, 'A condition could deploy after a failed check');
   assert.equal(deploy.environment?.name ?? deploy.environment, 'production');
   assert.deepEqual(sorted(new Set(secretsReadBy(deploy))), ['CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_API_TOKEN']);
   assert.deepEqual(sorted(new Set(secretsReadBy(workflow))), ['CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_API_TOKEN']);

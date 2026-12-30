@@ -209,7 +209,7 @@ git config user.email "<id>+<su-usuario>@users.noreply.github.com"
 
 1. Cree una rama desde `main`, realice sus cambios y ejecute la verificación local completa.
 2. Abra un Pull Request hacia `main`. La administración del repositorio y la fusión final corresponden al mantenedor bajo protección de rama.
-3. El flujo `.github/workflows/validate.yml` se ejecuta sin secretos en cada Pull Request y en cada envío a `main`, y exige que pasen todas estas comprobaciones:
+3. El flujo `.github/workflows/validate.yml` se ejecuta sin secretos en cada Pull Request y en cada envío a `main`. El despliegue (`deploy.yml`) también lo ejecuta y no publica nada si falla. Exige que pasen todas estas comprobaciones:
    - Instalación reproducible (`bun install --frozen-lockfile`).
    - Revisión del código TypeScript y JavaScript (`bun lint`).
    - Formato del código, los estilos y las fichas (`bun fmt --check`).

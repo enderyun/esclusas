@@ -72,10 +72,11 @@ Complete these steps before pushing `main` or enabling deployments:
 ## 4. First deploy and attaching `esclusas.org`
 
 ### How `.github/workflows/deploy.yml` works
-The deploy workflow runs on pushes to `main` that touch deployable files (skipping documentation, license, `.gitignore`, test, and non-deploy workflow changes via `paths-ignore`) and via manual `workflow_dispatch`, serialized under concurrency group `deploy-production` (`cancel-in-progress: false`). It splits building from deployment so untrusted build steps never see Cloudflare credentials:
+The deploy workflow runs on pushes to `main` that touch deployable files (skipping documentation, license, `.gitignore`, test, and non-deploy workflow changes via `paths-ignore`) and via manual `workflow_dispatch`, serialized under concurrency group `deploy-production` (`cancel-in-progress: false`). It splits building from deployment so untrusted build steps never see Cloudflare credentials, and it publishes only after every check of `validate.yml` passes, tests included:
 
 | Job | Environment / Secrets | Steps |
 | :--- | :--- | :--- |
+| `validate` | None (credential-free) | Calls `.github/workflows/validate.yml`, tests included; only the check of immutable slugs is left to pull requests. It runs in parallel with `build-and-verify`, and `deploy` waits for both. |
 | `build-and-verify` | None (credential-free) | Runs `bun run validate`, `bun run check`, `bun run build`, `bun run validate:dist`, and `bun run cf deploy --prebuilt --dry-run`. Uploads `.cloudflare/output/v1` as artifact `cloudflare-prebuilt` with `include-hidden-files: true` (`retention-days: 1`). |
 | `deploy` | `production` (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, optional `SITE_URL`) | Downloads `cloudflare-prebuilt` into `.cloudflare/output/v1`, verifies both secrets are non-empty without printing values, runs `bun run cf deploy --prebuilt`, and runs `bun run check:live "${SITE_URL}"` when `SITE_URL` is configured. |
 
@@ -134,6 +135,7 @@ bun run check:live https://esclusas.org
 
 | Symptom | Cause | Fix |
 | :--- | :--- | :--- |
+| The deploy failed on a test, and the fix did not start a new one | `paths-ignore` skips changes that only touch `tests/**`, documentation, or `validate.yml` | Run the `deploy` workflow by hand on `main` (`gh workflow run deploy.yml`). |
 | Want to test packaging without Cloudflare credentials | Offline verification before pushing | Run `bun run build && bun run validate:dist && bun run cf deploy --prebuilt --dry-run`. |
 | `deploy.yml` fails with `CLOUDFLARE_API_TOKEN is empty` or `CLOUDFLARE_ACCOUNT_ID is empty` | Missing secret in the `production` environment (the script fails cleanly without printing values) | Add the missing secret under `Settings > Environments > production > Environment secrets`. |
 | `deploy.yml` fails during `cf deploy --prebuilt` with authentication or permission error | Token is revoked, scoped to the wrong account, or lacks `Workers Scripts: Edit` | Verify `CLOUDFLARE_ACCOUNT_ID` and recreate the custom token with `Account > Workers Scripts > Edit`. |

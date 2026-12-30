@@ -32,6 +32,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # The checks of validate.yml, tests included. A failure stops the deploy.
+  validate:
+    uses: ./.github/workflows/validate.yml
+
   # Builds and checks the site without any credential, then hands the exact
   # build output to the deploy job.
   build-and-verify:
@@ -90,7 +94,7 @@ jobs:
   # production environment, so its protection rules gate this job, and only
   # the deploy step sees them.
   deploy:
-    needs: build-and-verify
+    needs: [validate, build-and-verify]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: production
