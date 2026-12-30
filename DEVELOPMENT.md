@@ -37,6 +37,7 @@ Todos los scripts están definidos en `package.json`. Escriba siempre `bun run`:
 | `bun run validate` | Valida esquemas YAML, reglas cruzadas del catálogo e higiene de datos en `src/content/**`, `src/pages/**`, `src/layouts/**`, `src/components/**`, `src/styles/**` y `src/scripts/**` (`node scripts/validate.ts`). |
 | `bun run check` | Ejecuta la comprobación de tipos de Astro y TypeScript (`astro check`). |
 | `bun lint` | Revisa el código TypeScript y JavaScript con el linter de Bun. No analiza los archivos `.astro`; sus tipos se comprueban con `bun run check`. |
+| `bun fmt` | Da formato al código TypeScript y JavaScript, a los estilos y a las fichas YAML, con las opciones de `bunfig.toml`. No cambia los archivos `.astro` ni la documentación. Con `--check` solo revisa, sin escribir. |
 | `bun run build` | Compila el paquete 100 % estático para Workers Static Assets (`astro build --force`). |
 | `bun run validate:dist` | Escanea la higiene de datos sobre los activos compilados en `.cloudflare/output/v1/workers/default/assets/**` (`node scripts/validate.ts --dist`). |
 | `bun run test` | Ejecuta pruebas unitarias, de higiene, de exportación y E2E con Playwright y axe (`node --test --test-concurrency=1 tests/*.test.mjs`). |
@@ -173,7 +174,7 @@ Si añadió un incidente o cambió su título, riesgo, estado, fecha de publicac
 Ejecute la secuencia completa en local y confirme que todos los pasos terminen sin errores:
 
 ```bash
-bun lint && bun run validate && bun run check && bun run build && bun run validate:dist && bun run test
+bun lint && bun fmt --check && bun run validate && bun run check && bun run build && bun run validate:dist && bun run test
 ```
 
 ## 5. Logotipos de entidades y licencias
@@ -211,6 +212,7 @@ git config user.email "<id>+<su-usuario>@users.noreply.github.com"
 3. El flujo `.github/workflows/validate.yml` se ejecuta sin secretos en cada Pull Request y en cada envío a `main`, y exige que pasen todas estas comprobaciones:
    - Instalación reproducible (`bun install --frozen-lockfile`).
    - Revisión del código TypeScript y JavaScript (`bun lint`).
+   - Formato del código, los estilos y las fichas (`bun fmt --check`).
    - Validación de esquemas, reglas cruzadas e higiene (`bun run validate`).
    - Comprobación de tipos (`bun run check`).
    - Compilación estática e higiene de activos generados (`bun run build` y `bun run validate:dist`).
@@ -224,7 +226,7 @@ git config user.email "<id>+<su-usuario>@users.noreply.github.com"
 - [ ] Configuré autor y correo de Git adecuados para privacidad.
 - [ ] No renombré ni eliminé ningún `.yaml` ya publicado en `src/content/` (salvo retirada excepcional y documentada por criterio de inclusión).
 - [ ] Si añadí un logotipo de Wikimedia Commons con licencia Creative Commons, actualicé `src/pages/datos/index.astro` y `README.md`.
-- [ ] Ejecuté `bun lint && bun run validate && bun run check && bun run build && bun run validate:dist && bun run test` sin errores.
+- [ ] Ejecuté `bun lint && bun fmt --check && bun run validate && bun run check && bun run build && bun run validate:dist && bun run test` sin errores.
 - [ ] Probé `bun run cf deploy --prebuilt --dry-run` si modifiqué configuración de compilación o rutas.
 
 ### Documentación relacionada

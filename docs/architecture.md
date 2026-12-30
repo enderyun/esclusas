@@ -136,7 +136,7 @@ What to know when a check fails:
 - **Stale content cache.** The loader revalidates every record on every run and `bun run build` runs `astro build --force`, so Astro's persisted content store cannot hide a tightened rule.
 - **Cedula format.** The pattern follows third-party references. It has not been confirmed against an official Tribunal Electoral specification.
 
-CI (`.github/workflows/validate.yml`) runs `bun lint`, `bun run validate`, `bun run check`, `bun run build`, `bun run validate:dist`, `bun run cf deploy --prebuilt --dry-run`, and `bun run test` on every pull request and on `main` without secrets. It also rejects pull requests that rename or delete a `.yaml` record under `src/content`, because slugs are permanent URLs, and scans the full Git history with gitleaks.
+CI (`.github/workflows/validate.yml`) runs `bun lint`, `bun fmt --check`, `bun run validate`, `bun run check`, `bun run build`, `bun run validate:dist`, `bun run cf deploy --prebuilt --dry-run`, and `bun run test` on every pull request and on `main` without secrets. It also rejects pull requests that rename or delete a `.yaml` record under `src/content`, because slugs are permanent URLs, and scans the full Git history with gitleaks.
 
 ### Deployment and operational monitoring
 

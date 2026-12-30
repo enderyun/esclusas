@@ -1,3 +1,14 @@
 [install]
 # Wait one day before installing a newly published version: most malicious releases are found within hours.
 minimumReleaseAge = 86400
+
+[fmt]
+printWidth = 120
+singleQuote = true
+# The prose of the guides is laid out by hand.
+ignorePatterns = ["*.md"]
+
+# The records and the issue forms are written with double quotes.
+[[fmt.overrides]]
+files = ["*.yaml", ".github/ISSUE_TEMPLATE/*.yml"]
+options = { singleQuote = false }

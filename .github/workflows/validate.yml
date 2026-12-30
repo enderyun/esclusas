@@ -48,6 +48,11 @@ jobs:
       - name: Lint
         run: bun lint
 
+      # Covers the code, the styles and the YAML records, with the options of
+      # bunfig.toml. Bun does not format .astro files.
+      - name: Check the format
+        run: bun fmt --check
+
       - name: Validate records, catalog rules, and data hygiene
         run: bun run validate
 
