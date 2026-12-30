@@ -1,5 +1,5 @@
 /**
- * Social preview images behind `pnpm og`. Node runs this file directly.
+ * Social preview images behind `bun run og`. Node runs this file directly.
  *
  * Draws one 1200x630 PNG per incident in public/og/ with the Chromium of
  * Playwright and the typeface of the site, and deletes the images that no

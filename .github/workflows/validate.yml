@@ -27,10 +27,14 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      # Installs the pnpm version pinned in the packageManager field of package.json.
-      - name: Set up pnpm
-        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      # Installs the Bun version pinned in the packageManager field of package.json.
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          no-cache: true
 
+      # Bun installs and launches; Astro, cf and the tests run on Node, because
+      # the Cloudflare config loader does not support Bun.
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -38,32 +42,36 @@ jobs:
           package-manager-cache: false
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: bun install --frozen-lockfile
+
+      # Covers TypeScript and JavaScript: Bun does not read .astro files.
+      - name: Lint
+        run: bun lint
 
       - name: Validate records, catalog rules, and data hygiene
-        run: pnpm validate
+        run: bun run validate
 
       - name: Type check
-        run: pnpm check
+        run: bun run check
 
       - name: Build
-        run: pnpm build
+        run: bun run build
 
       - name: Validate built output
-        run: pnpm validate:dist
+        run: bun run validate:dist
 
       # Checks that the build output is a deployable Cloudflare static assets
       # bundle. The dry run uploads nothing and needs no credentials.
       - name: Dry-run Cloudflare deploy
-        run: pnpm exec cf deploy --prebuilt --dry-run
+        run: bun run cf deploy --prebuilt --dry-run
 
       # The end-to-end tests drive Chromium through Playwright. The version is
-      # the one pinned in pnpm-lock.yaml.
+      # the one pinned in bun.lock.
       - name: Install Chromium for Playwright
-        run: pnpm exec playwright install --with-deps chromium
+        run: bun run playwright install --with-deps chromium
 
       - name: Test
-        run: pnpm test
+        run: bun run test
 
       # Evidence of the end-to-end run: response headers, CSP violations, and
       # the axe report. Uploaded even when a test fails.

@@ -8,7 +8,7 @@ This guide covers the first production launch and ongoing operations of **Esclus
 2. Create an independent Cloudflare account, register `esclusas.org`, and mint a least-privilege API token.
 3. Add `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to the GitHub `production` environment, then push `main` (or trigger `deploy.yml`) to create the `esclusas` Worker.
 4. Attach `esclusas.org` as a Custom Domain on the `esclusas` Worker and verify the Cloudflare WAF baseline.
-5. Set the optional `SITE_URL` environment variable to `https://esclusas.org` and run `pnpm check:live https://esclusas.org`.
+5. Set the optional `SITE_URL` environment variable to `https://esclusas.org` and run `bun run check:live https://esclusas.org`.
 
 ## 1. Overview and Cloudflare components
 
@@ -22,7 +22,7 @@ Esclusas v1 is 100% prerendered and served as static assets (`workersDev: false`
 | `public/_headers` | Applies security headers across `/*` (including Trusted Types CSP, COOP `same-origin`, CORP `same-origin`), `Speculation-Rules` on HTML routes only, static asset `Cache-Control` (`public, max-age=86400, stale-while-revalidate=604800`), `Cross-Origin-Resource-Policy: cross-origin` on `/og-image.png`, and scopes `Access-Control-Allow-Origin: *`, `Cross-Origin-Resource-Policy: cross-origin`, and `Content-Type` to `/datos/incidentes.json`, `/datos/incidentes.csv`, and `/rss.xml` |
 | Custom Domain TLS | Automatically provisions the DNS record and TLS certificate when attaching `esclusas.org` to the `esclusas` Worker |
 | Cloudflare WAF | Baseline managed security rules and perimeter protection |
-| `cf` CLI (`cloudflare.config.ts`) | Local `workerd` preview (`pnpm preview`), dry-run packaging (`pnpm exec cf deploy --prebuilt --dry-run`), and prebuilt deployment (`pnpm exec cf deploy --prebuilt`) |
+| `cf` CLI (`cloudflare.config.ts`) | Local `workerd` preview (`bun run preview`), dry-run packaging (`bun run cf deploy --prebuilt --dry-run`), and prebuilt deployment (`bun run cf deploy --prebuilt`) |
 
 ## 2. GitHub repository hardening (before first push)
 
@@ -47,7 +47,7 @@ Complete these steps before pushing `main` or enabling deployments:
      - `CLOUDFLARE_API_TOKEN`: least-privilege token created in Section 3.
      - `CLOUDFLARE_ACCOUNT_ID`: Cloudflare Account ID from Section 3.
    - Add this optional **Environment variable** (after attaching the custom domain in Section 4):
-     - `SITE_URL`: `https://esclusas.org`. When set, `.github/workflows/deploy.yml` automatically runs `pnpm check:live "${SITE_URL}"` right after deployment, for up to six attempts.
+     - `SITE_URL`: `https://esclusas.org`. When set, `.github/workflows/deploy.yml` automatically runs `bun run check:live "${SITE_URL}"` right after deployment, for up to six attempts.
 
 ## 3. Cloudflare account, domain, and API token setup
 
@@ -76,8 +76,8 @@ The deploy workflow runs on pushes to `main` that touch deployable files (skippi
 
 | Job | Environment / Secrets | Steps |
 | :--- | :--- | :--- |
-| `build-and-verify` | None (credential-free) | Runs `pnpm validate`, `pnpm check`, `pnpm build`, `pnpm validate:dist`, and `pnpm exec cf deploy --prebuilt --dry-run`. Uploads `.cloudflare/output/v1` as artifact `cloudflare-prebuilt` with `include-hidden-files: true` (`retention-days: 1`). |
-| `deploy` | `production` (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, optional `SITE_URL`) | Downloads `cloudflare-prebuilt` into `.cloudflare/output/v1`, verifies both secrets are non-empty without printing values, runs `pnpm exec cf deploy --prebuilt`, and runs `pnpm check:live "${SITE_URL}"` when `SITE_URL` is configured. |
+| `build-and-verify` | None (credential-free) | Runs `bun run validate`, `bun run check`, `bun run build`, `bun run validate:dist`, and `bun run cf deploy --prebuilt --dry-run`. Uploads `.cloudflare/output/v1` as artifact `cloudflare-prebuilt` with `include-hidden-files: true` (`retention-days: 1`). |
+| `deploy` | `production` (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, optional `SITE_URL`) | Downloads `cloudflare-prebuilt` into `.cloudflare/output/v1`, verifies both secrets are non-empty without printing values, runs `bun run cf deploy --prebuilt`, and runs `bun run check:live "${SITE_URL}"` when `SITE_URL` is configured. |
 
 ### Attach `esclusas.org` after the first deploy
 The first successful run of `deploy.yml` creates the `esclusas` Worker in Cloudflare. Attach the custom domain once that Worker exists:
@@ -102,7 +102,7 @@ Esclusas serves both human-facing HTML pages and public machine-readable data. C
   - `/speculation-rules.json`
   - `/robots.txt`
   - `/sitemap-index.xml`
-- **Test Bot Fight Mode (or Super Bot Fight Mode) before leaving it enabled.** Aggressive bot challenges can intercept non-browser clients and break `curl`, `pnpm check:live`, open data scripts, and RSS feed readers. After toggling any bot rule, verify with `pnpm check:live https://esclusas.org` and an RSS client.
+- **Test Bot Fight Mode (or Super Bot Fight Mode) before leaving it enabled.** Aggressive bot challenges can intercept non-browser clients and break `curl`, `bun run check:live`, open data scripts, and RSS feed readers. After toggling any bot rule, verify with `bun run check:live https://esclusas.org` and an RSS client.
 - **Enable Always Use HTTPS** (`SSL/TLS > Edge Certificates`) so plain HTTP requests redirect to HTTPS at the edge.
 - **Set Minimum TLS Version to TLS 1.2** (`SSL/TLS > Edge Certificates`) to disable legacy TLS 1.0 and 1.1 handshakes.
 - **Enable Cloudflare DNSSEC** (`DNS > Settings`). Because `esclusas.org` is registered on Cloudflare Registrar, Cloudflare publishes the DS record automatically.
@@ -110,11 +110,11 @@ Esclusas serves both human-facing HTML pages and public machine-readable data. C
 
 ## 6. Post-deploy verification and ongoing operations
 
-### Manual live verification (`pnpm check:live`)
+### Manual live verification (`bun run check:live`)
 Run the live verifier after launch or after changing `public/_headers`, DNS, or WAF settings:
 
 ```bash
-pnpm check:live https://esclusas.org
+bun run check:live https://esclusas.org
 ```
 
 `scripts/check-live.ts` runs 18 route checks verifying:
@@ -126,7 +126,7 @@ pnpm check:live https://esclusas.org
 
 ### Weekly source and archive link check (`.github/workflows/links.yml`)
 - **Schedule**: runs every Monday at 11:17 UTC (06:17 Panama time) and supports manual `workflow_dispatch`.
-- **Non-blocking behavior**: `pnpm check:links` exits `0` by default even when broken links are found (pass `--fail-on-broken` locally if you want a non-zero exit code).
+- **Non-blocking behavior**: `bun run check:links` exits `0` by default even when broken links are found (pass `--fail-on-broken` locally if you want a non-zero exit code).
 - **Polite requests and classification**: identifies itself with `EsclusasLinkChecker/1.0 (+https://esclusas.org/criterios/)`, sends `HEAD` first (falling back to `GET` only on 405 or 501), limits concurrency to 3 requests total and 1 per host with a 30-second timeout and a 1-second per-host delay (3 seconds for archive hosts such as `web.archive.org`), classifies HTTP 403, HTTP 429, and, on archive hosts only, TCP `ECONNREFUSED` and timeouts as `blocked` rather than `broken` without retrying or bypassing access controls, and classifies an unavailable source URL as `archived` (informational) when every citing record has an active (`ok`) `url_archivo` snapshot. Broken archive links (such as HTTP 404 or DNS errors) always stay `broken`.
 - **Single tracking issue**: when broken links exist, the workflow creates or updates one GitHub issue titled `[links] Broken source or archive links` with the Markdown report and workflow run URL. When a later run finds zero broken links, the workflow closes that issue automatically.
 
@@ -134,11 +134,11 @@ pnpm check:live https://esclusas.org
 
 | Symptom | Cause | Fix |
 | :--- | :--- | :--- |
-| Want to test packaging without Cloudflare credentials | Offline verification before pushing | Run `pnpm build && pnpm validate:dist && pnpm exec cf deploy --prebuilt --dry-run`. |
+| Want to test packaging without Cloudflare credentials | Offline verification before pushing | Run `bun run build && bun run validate:dist && bun run cf deploy --prebuilt --dry-run`. |
 | `deploy.yml` fails with `CLOUDFLARE_API_TOKEN is empty` or `CLOUDFLARE_ACCOUNT_ID is empty` | Missing secret in the `production` environment (the script fails cleanly without printing values) | Add the missing secret under `Settings > Environments > production > Environment secrets`. |
 | `deploy.yml` fails during `cf deploy --prebuilt` with authentication or permission error | Token is revoked, scoped to the wrong account, or lacks `Workers Scripts: Edit` | Verify `CLOUDFLARE_ACCOUNT_ID` and recreate the custom token with `Account > Workers Scripts > Edit`. |
-| `pnpm check:live` fails on `/datos/*` or `/rss.xml` with HTTP 403 or HTML challenge page | Cloudflare Bot Fight Mode or custom WAF rule is challenging automated clients | Disable or narrow the bot challenge rule for open data and feed routes, then re-run `pnpm check:live https://esclusas.org`. |
-| `pnpm check:live http://localhost:4321` behaves differently from production CORS checks | `astro preview` (Vite) applies its own loopback CORS headers | Loopback skips `Origin` by default; test strict CORS against the live Cloudflare deployment or pass `--strict-cors-origin`. |
+| `bun run check:live` fails on `/datos/*` or `/rss.xml` with HTTP 403 or HTML challenge page | Cloudflare Bot Fight Mode or custom WAF rule is challenging automated clients | Disable or narrow the bot challenge rule for open data and feed routes, then re-run `bun run check:live https://esclusas.org`. |
+| `bun run check:live http://localhost:4321` behaves differently from production CORS checks | `astro preview` (Vite) applies its own loopback CORS headers | Loopback skips `Origin` by default; test strict CORS against the live Cloudflare deployment or pass `--strict-cors-origin`. |
 
 ## Launch readiness checklist
 
@@ -149,6 +149,6 @@ pnpm check:live https://esclusas.org
 - [ ] GitHub `production` environment restricts deploys to `main` and contains `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 - [ ] First `deploy.yml` run succeeded and created the `esclusas` Worker.
 - [ ] Custom Domain `esclusas.org` is attached and serving valid TLS.
-- [ ] `SITE_URL` is set to `https://esclusas.org` and `pnpm check:live https://esclusas.org` passes all 18 checks.
+- [ ] `SITE_URL` is set to `https://esclusas.org` and `bun run check:live https://esclusas.org` passes all 18 checks.
 - [ ] Cloudflare WAF baseline is verified not to block `/datos/*`, `/rss.xml`, `/speculation-rules.json`, `/robots.txt`, or `/sitemap-index.xml`.
 - [ ] Always Use HTTPS is enabled, Minimum TLS Version is set to TLS 1.2, DNSSEC is enabled, and Cloudflare Web Analytics automatic RUM injection is disabled.

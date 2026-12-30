@@ -1,5 +1,5 @@
 /**
- * Weekly link check behind `pnpm check:links`. Node runs this file directly
+ * Weekly link check behind `bun run check:links`. Node runs this file directly
  * (TypeScript type stripping).
  *
  * It checks every source and archive URL of the records in

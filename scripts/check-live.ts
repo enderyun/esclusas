@@ -1,5 +1,5 @@
 /**
- * Post-deploy verification behind `pnpm check:live <base URL>`. Node runs
+ * Post-deploy verification behind `bun run check:live <base URL>`. Node runs
  * this file directly (TypeScript type stripping).
  *
  * It requests the public routes of the site at the base URL and checks their
@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { baseUrlProblem, corsOriginFor, cspFromHeadersFile, runLiveChecks } from '../src/lib/live-check.ts';
 
-const USAGE = 'usage: pnpm check:live <base URL> [--strict-cors-origin]';
+const USAGE = 'usage: bun run check:live <base URL> [--strict-cors-origin]';
 const HEADERS_FILE = new URL('../public/_headers', import.meta.url);
 
 function fail(message: string): never {

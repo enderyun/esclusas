@@ -363,7 +363,7 @@ test('the command line fails closed on bad arguments, before any request, and on
     for (const args of [[], ['--verbose', site.origin], [site.origin, site.origin], ['ftp://example.org'], ['esclusas.org'], [`${site.origin}/datos/`]]) {
       const result = await checkLive(args);
       assert.equal(result.status, 1, `${JSON.stringify(args)}: expected exit 1:\n${result.output}`);
-      assert.match(result.stderr, /^usage: pnpm check:live <base URL> \[--strict-cors-origin\]$/m, JSON.stringify(args));
+      assert.match(result.stderr, /^usage: bun run check:live <base URL> \[--strict-cors-origin\]$/m, JSON.stringify(args));
     }
     assert.deepEqual(site.requests, [], 'Expected no request after an argument error');
   } finally {
@@ -381,7 +381,7 @@ test('the deploy workflow waits for a new route to reach the edge, and still fai
   const step = workflow.jobs.deploy.steps.find(({ name }) => name === 'Verify the live site');
   const dir = mkdtempSync(join(tmpdir(), 'esclusas-deploy-step-'));
   // The step runs as written, with the real check and without the real waits.
-  writeFileSync(join(dir, 'pnpm'), `#!/bin/sh\n[ "$1" = check:live ] && shift && exec "${process.execPath}" "${CHECK_LIVE}" "$@"\n`, { mode: 0o755 });
+  writeFileSync(join(dir, 'bun'), `#!/bin/sh\n[ "$1 $2" = "run check:live" ] && shift 2 && exec "${process.execPath}" "${CHECK_LIVE}" "$@"\n`, { mode: 0o755 });
   writeFileSync(join(dir, 'sleep'), '#!/bin/sh\n', { mode: 0o755 });
   const runStep = (site) =>
     run('bash', ['-e', '-c', step.run], { cwd: REPO_ROOT, env: { ...process.env, PATH: `${dir}:${process.env.PATH}`, SITE_URL: site.origin } });
@@ -458,7 +458,7 @@ test('the real build served by astro preview passes the live check, with and wit
     assert.deepEqual(passedChecks(strict.stdout), ALL_CHECKS);
 
     mkdirSync(ARTIFACT_DIR, { recursive: true });
-    const evidence = [`$ pnpm check:live <base>\n${plain.output}`, `$ pnpm check:live <base> --strict-cors-origin\n${strict.output}`];
+    const evidence = [`$ bun run check:live <base>\n${plain.output}`, `$ bun run check:live <base> --strict-cors-origin\n${strict.output}`];
     writeFileSync(join(ARTIFACT_DIR, 'check-live.txt'), `${evidence.join('\n').replaceAll(baseUrl, '<base>').trimEnd()}\n`);
   } finally {
     stopped = await astro(['preview', 'stop']);

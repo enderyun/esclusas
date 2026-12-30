@@ -84,7 +84,7 @@ test('validate.yml stays read only, reads no secret, and dry runs the Cloudflare
 
   const runs = stepsOf(workflow).map((step) => step.run ?? '');
   const dryRun = runs.findIndex((run) => run.includes('cf deploy --prebuilt --dry-run'));
-  const validateDist = runs.findIndex((run) => run.includes('pnpm validate:dist'));
+  const validateDist = runs.findIndex((run) => run.includes('bun run validate:dist'));
   assert.ok(dryRun >= 0, 'Expected a step that runs cf deploy --prebuilt --dry-run');
   assert.ok(validateDist >= 0 && dryRun > validateDist, 'Expected the dry run after the built output is validated');
 });

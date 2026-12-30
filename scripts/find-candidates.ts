@@ -1,5 +1,5 @@
 /**
- * News search behind `pnpm find:candidates`. Node runs this file directly.
+ * News search behind `bun run find:candidates`. Node runs this file directly.
  *
  * Reads the feeds listed in src/lib/candidates.ts and reports the news that
  * may describe an incident missing from the register. It never writes a record.

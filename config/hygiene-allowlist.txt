@@ -1,4 +1,4 @@
-# Hygiene allowlist for `pnpm validate` (scripts/validate.ts).
+# Hygiene allowlist for `bun run validate` (scripts/validate.ts).
 #
 # Each entry suppresses one exact finding of the hygiene scan and must carry a
 # reason, so that every exception stays visible in code review:

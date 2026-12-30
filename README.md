@@ -39,7 +39,7 @@ El catálogo completo se publica como datos abiertos bajo licencia **CC BY 4.0**
 
 El sitio se construye con **Astro** y **TypeScript** a partir de registros en **YAML 1.2** validados en tiempo de compilación con **Zod**. Se despliega como activos 100 % estáticos sobre **Cloudflare Workers Static Assets**, protegido con cabeceras HTTP estrictas de seguridad y **Cloudflare WAF**.
 
-- [Guía de desarrollo y contribución](DEVELOPMENT.md): instalación local, comandos de `pnpm`, estructura del proyecto, alta de registros YAML y flujo de CI.
+- [Guía de desarrollo y contribución](DEVELOPMENT.md): instalación local, comandos de Bun, estructura del proyecto, alta de registros YAML y flujo de CI.
 - [Arquitectura y decisiones técnicas](docs/architecture.md): modelo de datos, decisiones de arquitectura estática, componentes de Cloudflare y contratos de exportación.
 - [Guía de despliegue y operaciones](docs/deploy.md): despliegue en producción, endurecimiento de Cloudflare y monitoreo de enlaces.
 

@@ -60,8 +60,10 @@ export const ARCHIVE_HOSTS: readonly string[] = [
 
 // Control characters except "\n", plus zero-width, grapheme joiner, and bidirectional format characters.
 const FORBIDDEN_TEXT_CHARS =
+  // eslint-disable-next-line no-misleading-character-class, no-control-regex -- each forbidden character is matched on its own
   /[\u0000-\u0009\u000B-\u001F\u007F-\u009F\u034F\u061C\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/;
 export const FORBIDDEN_URL_CHARS =
+  // eslint-disable-next-line no-misleading-character-class, no-control-regex -- each forbidden character is matched on its own
   /[\s\u0000-\u001F\u007F-\u009F\u034F\u061C\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/;
 const FORMULA_TRIGGER = /^[=+\-@]/;
 // A dotted name whose last label starts with a letter: excludes IPv4, IPv6,

@@ -560,9 +560,8 @@ function run(file, args, cwd) {
 }
 
 /**
- * Runs the command behind `pnpm validate:dist` with `cwd` as the repository
- * root. pnpm itself is skipped: inside a scratch workspace it would write a
- * lockfile and may reach the network.
+ * Runs the command behind `bun run validate:dist` with `cwd` as the repository
+ * root. It calls Node directly, as the script does.
  */
 function runValidateDist(cwd) {
   const { scripts } = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf-8'));

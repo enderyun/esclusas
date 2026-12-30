@@ -38,7 +38,7 @@ let cached: Promise<ValidatedCatalog> | undefined;
 /**
  * The only entry point to the collections: pages and endpoints call this
  * instead of `getCollection()`, so the cross-record rules of `checkCatalog`
- * always run. `pnpm validate` rejects `astro:content` imports anywhere else.
+ * always run. `bun run validate` rejects `astro:content` imports anywhere else.
  *
  * The result is computed once per build. `astro dev` revalidates on every call
  * so that content edits are picked up without restarting the server.

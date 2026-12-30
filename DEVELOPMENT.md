@@ -7,49 +7,50 @@ Esta guía explica cómo levantar **Esclusas** (`esclusas.org`) en local, añadi
 | Herramienta | Versión requerida | Notas |
 | :--- | :--- | :--- |
 | Node.js | `>= 22.23.4` | CI fija `26.15.1` en `.github/workflows/validate.yml`. |
-| `pnpm` | `12.31.0` | Fijado mediante `packageManager` en `package.json` (habilitable con `corepack enable`). |
-| Chromium (Playwright) | Gestionado por `pnpm-lock.yaml` | Necesario para `pnpm test`; instalar una vez con `pnpm exec playwright install chromium`. |
-| Herramientas de compilación | Astro 7.5 + `@astrojs/cloudflare` 15 + CLI `cf` | Instaladas vía `pnpm install`; la CLI `cf` gestiona tipos y empaquetado local sin requerir una cuenta de pago. |
+| Bun | `1.5.0` | Instala las dependencias, lanza los comandos y revisa el código. Fijado mediante `packageManager` en `package.json` ([instalación](https://bun.com/docs/installation)). No sustituye a Node.js: Astro, la CLI `cf` y las pruebas se ejecutan con Node, porque Cloudflare no admite Bun para leer `cloudflare.config.ts`. |
+| Chromium (Playwright) | Gestionado por `bun.lock` | Necesario para `bun run test`; instalar una vez con `bun run playwright install chromium`. |
+| Herramientas de compilación | Astro 7.5 + `@astrojs/cloudflare` 15 + CLI `cf` | Instaladas vía `bun install`; la CLI `cf` gestiona tipos y empaquetado local sin requerir una cuenta de pago. |
 
 Pasos para iniciar en local:
 
 ```bash
-pnpm install
-pnpm dev
+bun install
+bun run dev
 ```
 
 Para compilar y previsualizar el paquete estático final tal como se ejecuta en producción:
 
 ```bash
-pnpm build
-pnpm preview
+bun run build
+bun run preview
 ```
 
-`pnpm preview` levanta el sitio localmente sobre `workerd` (el entorno de ejecución local de Cloudflare) sin necesidad de crear ni autenticar una cuenta de Cloudflare.
+`bun run preview` levanta el sitio localmente sobre `workerd` (el entorno de ejecución local de Cloudflare) sin necesidad de crear ni autenticar una cuenta de Cloudflare.
 
 ## 2. Comandos disponibles
 
-Todos los scripts están definidos en `package.json`:
+Todos los scripts están definidos en `package.json`. Escriba siempre `bun run`: `bun test`, `bun check` y `bun build` son herramientas propias de Bun y no ejecutan los scripts del proyecto.
 
 | Comando | Acción |
 | :--- | :--- |
-| `pnpm dev` | Inicia el servidor de desarrollo local (`astro dev`). |
-| `pnpm validate` | Valida esquemas YAML, reglas cruzadas del catálogo e higiene de datos en `src/content/**`, `src/pages/**`, `src/layouts/**`, `src/components/**`, `src/styles/**` y `src/scripts/**` (`node scripts/validate.ts`). |
-| `pnpm check` | Ejecuta la comprobación de tipos de Astro y TypeScript (`astro check`). |
-| `pnpm build` | Compila el paquete 100 % estático para Workers Static Assets (`astro build --force`). |
-| `pnpm validate:dist` | Escanea la higiene de datos sobre los activos compilados en `.cloudflare/output/v1/workers/default/assets/**` (`node scripts/validate.ts --dist`). |
-| `pnpm test` | Ejecuta pruebas unitarias, de higiene, de exportación y E2E con Playwright y axe (`node --test --test-concurrency=1 tests/*.test.mjs`). |
-| `pnpm preview` | Sirve el paquete compilado localmente sobre `workerd` (`astro preview`). |
-| `pnpm check:live <URL>` | Verifica en 18 comprobaciones cabeceras de seguridad, CSP con Trusted Types, COOP/CORP, `Speculation-Rules`, `Cache-Control` de activos, la vista previa `/og-image.png`, aislamiento CORS, redirecciones, página 404 y formatos de datos abiertos contra un servidor local o desplegado (`node scripts/check-live.ts`). |
-| `pnpm check:links` | Comprueba de forma respetuosa todas las URL de fuentes y archivos (tiempo límite de 30 s y pausa de 3 s en servidores de archivo); clasifica como `blocked` las respuestas HTTP 403 y 429 y, solo en servidores de archivo (`web.archive.org`, `archive.ph`, `archive.today`, `archive.is`, `perma.cc`, `ghostarchive.org`), los errores TCP `ECONNREFUSED` y los tiempos de espera agotados; clasifica como `archived` las fuentes retiradas con `url_archivo` activa, aparte de los enlaces rotos (`node scripts/check-links.ts`; acepta `--fail-on-broken`). |
-| `pnpm find:candidates` | Lee los canales RSS de medios e instituciones y lista noticias que podrían describir un incidente ausente del registro. Solo propone enlaces: nunca crea fichas (`node scripts/find-candidates.ts`; acepta `--days`). |
-| `pnpm og` | Genera en `public/og/` la imagen social de cada incidente y borra las que ya no corresponden a ninguna ficha. Requiere Chromium de Playwright (`node scripts/generate-og.ts`). |
-| `pnpm cf-typegen` | Regenera las definiciones de tipos del entorno de Cloudflare con la CLI `cf` (`cf workers types`). |
+| `bun run dev` | Inicia el servidor de desarrollo local (`astro dev`). |
+| `bun run validate` | Valida esquemas YAML, reglas cruzadas del catálogo e higiene de datos en `src/content/**`, `src/pages/**`, `src/layouts/**`, `src/components/**`, `src/styles/**` y `src/scripts/**` (`node scripts/validate.ts`). |
+| `bun run check` | Ejecuta la comprobación de tipos de Astro y TypeScript (`astro check`). |
+| `bun lint` | Revisa el código TypeScript y JavaScript con el linter de Bun. No analiza los archivos `.astro`; sus tipos se comprueban con `bun run check`. |
+| `bun run build` | Compila el paquete 100 % estático para Workers Static Assets (`astro build --force`). |
+| `bun run validate:dist` | Escanea la higiene de datos sobre los activos compilados en `.cloudflare/output/v1/workers/default/assets/**` (`node scripts/validate.ts --dist`). |
+| `bun run test` | Ejecuta pruebas unitarias, de higiene, de exportación y E2E con Playwright y axe (`node --test --test-concurrency=1 tests/*.test.mjs`). |
+| `bun run preview` | Sirve el paquete compilado localmente sobre `workerd` (`astro preview`). |
+| `bun run check:live <URL>` | Verifica en 18 comprobaciones cabeceras de seguridad, CSP con Trusted Types, COOP/CORP, `Speculation-Rules`, `Cache-Control` de activos, la vista previa `/og-image.png`, aislamiento CORS, redirecciones, página 404 y formatos de datos abiertos contra un servidor local o desplegado (`node scripts/check-live.ts`). |
+| `bun run check:links` | Comprueba de forma respetuosa todas las URL de fuentes y archivos (tiempo límite de 30 s y pausa de 3 s en servidores de archivo); clasifica como `blocked` las respuestas HTTP 403 y 429 y, solo en servidores de archivo (`web.archive.org`, `archive.ph`, `archive.today`, `archive.is`, `perma.cc`, `ghostarchive.org`), los errores TCP `ECONNREFUSED` y los tiempos de espera agotados; clasifica como `archived` las fuentes retiradas con `url_archivo` activa, aparte de los enlaces rotos (`node scripts/check-links.ts`; acepta `--fail-on-broken`). |
+| `bun run find:candidates` | Lee los canales RSS de medios e instituciones y lista noticias que podrían describir un incidente ausente del registro. Solo propone enlaces: nunca crea fichas (`node scripts/find-candidates.ts`; acepta `--days`). |
+| `bun run og` | Genera en `public/og/` la imagen social de cada incidente y borra las que ya no corresponden a ninguna ficha. Requiere Chromium de Playwright (`node scripts/generate-og.ts`). |
+| `bun run cf-typegen` | Regenera las definiciones de tipos del entorno de Cloudflare con la CLI `cf` (`cf workers types`). |
 
 Además, para verificar el empaquetado de Cloudflare sin credenciales ni publicación mediante la CLI `cf`, ejecute:
 
 ```bash
-pnpm exec cf deploy --prebuilt --dry-run
+bun run cf deploy --prebuilt --dry-run
 ```
 
 ## 3. Estructura del proyecto
@@ -66,7 +67,7 @@ pnpm exec cf deploy --prebuilt --dry-run
 | `src/styles/` | Hojas externas de estilo: `global.css` (tokens semánticos `light-dark()`, base y orden de cascada `@layer`), `filter-bar.css` (campo de búsqueda y barra compacta de filtros), `charts.css` (gráficas por nivel de riesgo), `hover.css` (respuesta al puntero de todo el sitio) y `no-js.css` (reglas sin capas cargadas vía `<noscript>`). |
 | `public/logos/` | Logotipos propios de entidades y los tres SVG genéricos por tipo de entidad. |
 | `public/og-image.png` | Imagen estática propia (`1200x630` PNG) para vistas previas Open Graph y Twitter Card. |
-| `public/og/` | Imagen social de cada incidente, generada con `pnpm og`. Su nombre incluye un código que cambia con los datos de la ficha; mientras falte, se usa `/og-image.png`. |
+| `public/og/` | Imagen social de cada incidente, generada con `bun run og`. Su nombre incluye un código que cambia con los datos de la ficha; mientras falte, se usa `/og-image.png`. |
 | `public/speculation-rules.json` | Reglas de precarga (`prefetch` moderado) anunciadas por la cabecera `Speculation-Rules` en rutas HTML. |
 | `public/_headers` | Cabeceras HTTP de seguridad, CSP con Trusted Types, COOP/CORP, `Speculation-Rules`, `Cache-Control` de activos y reglas CORS para Cloudflare Workers Static Assets. |
 | `scripts/` | Herramientas ejecutables en Node: validador (`validate.ts`), verificador en vivo (`check-live.ts`), comprobador de enlaces (`check-links.ts`), buscador de noticias candidatas (`find-candidates.ts`) y generador de imágenes sociales (`generate-og.ts`). |
@@ -167,12 +168,12 @@ seguimiento:
 
 ### Verificación obligatoria antes de abrir PR
 
-Si añadió un incidente o cambió su título, riesgo, estado, fecha de publicación o entidad, ejecute antes `pnpm og` e incluya las imágenes en el PR (`pnpm validate` avisa cuando falta alguna).
+Si añadió un incidente o cambió su título, riesgo, estado, fecha de publicación o entidad, ejecute antes `bun run og` e incluya las imágenes en el PR (`bun run validate` avisa cuando falta alguna).
 
 Ejecute la secuencia completa en local y confirme que todos los pasos terminen sin errores:
 
 ```bash
-pnpm validate && pnpm check && pnpm build && pnpm validate:dist && pnpm test
+bun lint && bun run validate && bun run check && bun run build && bun run validate:dist && bun run test
 ```
 
 ## 5. Logotipos de entidades y licencias
@@ -190,7 +191,7 @@ pnpm validate && pnpm check && pnpm build && pnpm validate:dist && pnpm test
   - No incluya código JavaScript en línea dentro de `<script>`. Solo se permiten: (1) la etiqueta externa clásica y vacía `<script is:inline src={...}></script>` que apunta a un activo empaquetado del mismo origen mediante `?url` de Vite (como `src/scripts/theme-init.js` y `src/scripts/page-transitions.js` en `src/layouts/BaseLayout.astro`), y (2) bloques inertes de datos estructurados `<script type="application/ld+json">` serializados con `serializeJsonLd()` (`src/lib/seo.ts`) para escapar `<`, `>`, `&` y separadores de línea.
   - No use URIs `data:` en CSS ni HTML (`astro.config.mjs` fija `build.inlineStylesheets: 'never'` y `vite.build.assetsInlineLimit: 0`).
   - No cargue fuentes, scripts ni imágenes desde terceros.
-- **Pruebas E2E y accesibilidad:** `pnpm test` corre con `--test-concurrency=1` para ejecutar pruebas unitarias, validaciones de exportación y pruebas E2E de Playwright contra el sitio compilado en `workerd`, verificando cabeceras, ausencia de violaciones de CSP y cumplimiento de WCAG 2.1 niveles A y AA con `@axe-core/playwright`.
+- **Pruebas E2E y accesibilidad:** `bun run test` corre con `--test-concurrency=1` para ejecutar pruebas unitarias, validaciones de exportación y pruebas E2E de Playwright contra el sitio compilado en `workerd`, verificando cabeceras, ausencia de violaciones de CSP y cumplimiento de WCAG 2.1 niveles A y AA con `@axe-core/playwright`.
 
 ## 7. Flujo de contribución y CI
 
@@ -208,12 +209,13 @@ git config user.email "<id>+<su-usuario>@users.noreply.github.com"
 1. Cree una rama desde `main`, realice sus cambios y ejecute la verificación local completa.
 2. Abra un Pull Request hacia `main`. La administración del repositorio y la fusión final corresponden al mantenedor bajo protección de rama.
 3. El flujo `.github/workflows/validate.yml` se ejecuta sin secretos en cada Pull Request y en cada envío a `main`, y exige que pasen todas estas comprobaciones:
-   - Instalación reproducible (`pnpm install --frozen-lockfile`).
-   - Validación de esquemas, reglas cruzadas e higiene (`pnpm validate`).
-   - Comprobación de tipos (`pnpm check`).
-   - Compilación estática e higiene de activos generados (`pnpm build` y `pnpm validate:dist`).
-   - Empaquetado en seco para Cloudflare Workers Static Assets (`pnpm exec cf deploy --prebuilt --dry-run`).
-   - Pruebas E2E con Playwright y accesibilidad con axe (`pnpm test`).
+   - Instalación reproducible (`bun install --frozen-lockfile`).
+   - Revisión del código TypeScript y JavaScript (`bun lint`).
+   - Validación de esquemas, reglas cruzadas e higiene (`bun run validate`).
+   - Comprobación de tipos (`bun run check`).
+   - Compilación estática e higiene de activos generados (`bun run build` y `bun run validate:dist`).
+   - Empaquetado en seco para Cloudflare Workers Static Assets (`bun run cf deploy --prebuilt --dry-run`).
+   - Pruebas E2E con Playwright y accesibilidad con axe (`bun run test`).
    - Verificación de slugs inmutables (falla si el PR renombra o borra archivos `.yaml` en `src/content/`).
    - Escaneo del historial completo de Git en busca de secretos con `gitleaks`.
 
@@ -222,8 +224,8 @@ git config user.email "<id>+<su-usuario>@users.noreply.github.com"
 - [ ] Configuré autor y correo de Git adecuados para privacidad.
 - [ ] No renombré ni eliminé ningún `.yaml` ya publicado en `src/content/` (salvo retirada excepcional y documentada por criterio de inclusión).
 - [ ] Si añadí un logotipo de Wikimedia Commons con licencia Creative Commons, actualicé `src/pages/datos/index.astro` y `README.md`.
-- [ ] Ejecuté `pnpm validate && pnpm check && pnpm build && pnpm validate:dist && pnpm test` sin errores.
-- [ ] Probé `pnpm exec cf deploy --prebuilt --dry-run` si modifiqué configuración de compilación o rutas.
+- [ ] Ejecuté `bun lint && bun run validate && bun run check && bun run build && bun run validate:dist && bun run test` sin errores.
+- [ ] Probé `bun run cf deploy --prebuilt --dry-run` si modifiqué configuración de compilación o rutas.
 
 ### Documentación relacionada
 

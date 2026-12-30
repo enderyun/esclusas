@@ -1,5 +1,5 @@
 /**
- * Standalone validator behind `pnpm validate`. Node runs this file directly
+ * Standalone validator behind `bun run validate`. Node runs this file directly
  * (TypeScript type stripping), without Astro, in under a second.
  *
  * It checks the repository rooted at the current working directory:
@@ -12,8 +12,8 @@
  *
  * Every problem is printed as `path:line: [rule] message` and the exit code is 1.
  *
- * With `--dist` (`pnpm validate:dist`) it runs the hygiene scan over the files
- * that `pnpm build` publishes instead; see scanBuiltOutput().
+ * With `--dist` (`bun run validate:dist`) it runs the hygiene scan over the files
+ * that `bun run build` publishes instead; see scanBuiltOutput().
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join, relative } from 'node:path';
@@ -112,7 +112,7 @@ async function loadCollection<T>(
 function scanBuiltOutput(): never {
   const files = listFiles(DIST_ASSETS_DIR).filter((file) => DIST_TEXT_FILE.test(file));
   if (files.length === 0) {
-    console.error(`validate: no built files found in ${DIST_ASSETS_DIR}; run "pnpm build" first`);
+    console.error(`validate: no built files found in ${DIST_ASSETS_DIR}; run "bun run build" first`);
     process.exit(1);
   }
 
@@ -195,13 +195,13 @@ if (recordsAreValid && unarchived.length > 0) {
   );
 }
 
-// Non-blocking reminder: these incidents are shared with the image of the site until `pnpm og` runs.
+// Non-blocking reminder: these incidents are shared with the image of the site until `bun run og` runs.
 const withoutImage = incidentes.filter(({ data }) => {
   const entidad = entidades.find((entity) => entity.data.id === data.entidad_id)?.data;
   return entidad && !existsSync(join(ROOT, 'public', 'og', ogImageFile({ ...data, entidad })));
 });
 if (recordsAreValid && withoutImage.length > 0) {
-  console.log(`validate: note: ${withoutImage.length} of ${incidentes.length} incidentes have no up-to-date social image (run pnpm og)`);
+  console.log(`validate: note: ${withoutImage.length} of ${incidentes.length} incidentes have no up-to-date social image (run bun run og)`);
 }
 
 if (problems.length > 0) {

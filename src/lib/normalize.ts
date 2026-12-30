@@ -7,6 +7,7 @@
 // Invisible format characters: soft hyphen, combining grapheme joiner, Arabic
 // letter mark, zero-width and bidi marks, bidi embeddings and isolates, word
 // joiner, and the byte order mark.
+// eslint-disable-next-line no-misleading-character-class -- each invisible character is matched on its own
 const INVISIBLE_CHARS = /[\u00AD\u034F\u061C\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g;
 
 // Hyphen, non-breaking hyphen, figure dash, en dash, em dash, horizontal bar,
