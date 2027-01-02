@@ -735,6 +735,31 @@ test('the built site serves every static route without JavaScript, under a stric
         assert.deepEqual([...ico.body.subarray(0, 4)], [0, 0, 1, 0]);
         assert.ok(ico.body.readUInt16LE(4) >= 1, 'Expected at least one image in favicon.ico');
 
+        const manifest = await probe('/site.webmanifest');
+        assert.equal(manifest.response.status, 200);
+        assert.equal(manifest.response.headers.get('content-type'), 'application/manifest+json; charset=utf-8');
+        assert.equal(
+          manifest.response.headers.get('cache-control'),
+          'public, max-age=86400, stale-while-revalidate=604800',
+        );
+        assert.equal(manifest.response.headers.get('speculation-rules'), null);
+        const app = JSON.parse(manifest.text);
+        assert.deepEqual(
+          [app.name, app.lang, app.id, app.start_url, app.scope, app.display],
+          ['Esclusas', 'es-PA', '/', '/', '/', 'standalone'],
+        );
+        assert.deepEqual(
+          app.icons.map(({ sizes, purpose }) => `${sizes} ${purpose}`),
+          ['192x192 any', '512x512 any', '512x512 maskable'],
+        );
+        for (const { src, sizes } of [...app.icons, { src: '/icons/apple-touch-icon.png', sizes: '180x180' }]) {
+          const icon = await probe(src);
+          assert.equal(icon.response.status, 200, src);
+          assert.equal(icon.response.headers.get('content-type'), 'image/png', src);
+          assert.equal(icon.response.headers.get('speculation-rules'), null, src);
+          assert.equal(`${icon.body.readUInt32BE(16)}x${icon.body.readUInt32BE(20)}`, sizes, src);
+        }
+
         const ogImage = await probe('/og-image.png');
         assert.equal(ogImage.response.status, 200);
         assert.equal(ogImage.response.headers.get('content-type'), 'image/png');
@@ -1008,12 +1033,34 @@ test('the built site serves every static route without JavaScript, under a stric
 
         // Every route is reachable by links from the home page, and nothing else is.
         assert.deepEqual(sorted(rendered), sorted(oracle.routes));
-        for (const file of [...DATA_FILES, '/favicon.ico?v=2', '/favicon.svg?v=2', ...stylesheets]) {
+        for (const file of [
+          ...DATA_FILES,
+          '/favicon.ico?v=2',
+          '/favicon.svg?v=2',
+          '/icons/apple-touch-icon.png',
+          '/site.webmanifest',
+          ...stylesheets,
+        ]) {
           assert.ok(linked.has(file), `Expected a link to ${file}`);
         }
         assert.ok(externalLinks > 0, 'Expected the crawl to meet the external source links and leave them alone');
       },
     );
+
+    await t.test('Chromium accepts the site as an installable app', async () => {
+      const cdp = await page.context().newCDPSession(page);
+      await open(page, '/');
+      const { url, errors } = await cdp.send('Page.getAppManifest');
+      assert.equal(new URL(url).pathname, '/site.webmanifest');
+      assert.deepEqual(errors, []);
+      const { installabilityErrors } = await cdp.send('Page.getInstallabilityErrors');
+      assert.deepEqual(
+        // A test context is private browsing, where no site can be installed.
+        installabilityErrors.map(({ errorId }) => errorId).filter((id) => id !== 'in-incognito'),
+        [],
+      );
+      await cdp.detach();
+    });
 
     await t.test('every visitor reads the site in its own typeface, not in a font of the device', async () => {
       const cdp = await page.context().newCDPSession(page);

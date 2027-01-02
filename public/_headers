@@ -39,6 +39,15 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
   ! Speculation-Rules
 
+/site.webmanifest
+  Content-Type: application/manifest+json; charset=utf-8
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  ! Speculation-Rules
+
+/icons/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+  ! Speculation-Rules
+
 /og-image.png
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
   ! Cross-Origin-Resource-Policy

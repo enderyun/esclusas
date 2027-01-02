@@ -149,6 +149,8 @@ const structuredData: readonly JsonLdObject[] = noindex
     {/* Browsers keep these for days: raise the version whenever the drawing changes. */}
     <link rel="icon" href="/favicon.ico?v=2" sizes="32x32" />
     <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="preload" href={typefaceUrl} as="font" type="font/woff2" crossorigin />
     <noscript><link rel="stylesheet" href={noJsStylesUrl} /></noscript>
     {structuredData.map((entry) => <script is:inline type="application/ld+json" set:html={serializeJsonLd(entry)} />)}
